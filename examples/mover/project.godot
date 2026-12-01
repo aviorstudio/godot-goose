@@ -1,0 +1,15 @@
+config_version=5
+
+[application]
+config/name="GooseMover"
+run/main_scene="res://mover.tscn"
+run/main_scene.smoke_test="res://tests/smoke.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[display]
+window/size/viewport_width=640
+window/size/viewport_height=240
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.06, 0.08, 0.12, 1)
