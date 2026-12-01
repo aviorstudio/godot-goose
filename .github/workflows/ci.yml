@@ -98,5 +98,5 @@ jobs:
           framework=$(find "$RUNNER_TEMP/GooseIOS/dylibs" -name 'libgoose_game-*.framework' -type d)
           test -n "$framework"
           name=$(basename "$framework" .framework)
-          lipo -verify_arch arm64 "$framework/$name"
+          lipo "$framework/$name" -verify_arch arm64
           nm -gU "$framework/$name" | grep '_goose_project_init'
