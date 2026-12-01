@@ -13,12 +13,16 @@ from zipfile import ZipFile
 GOOSE = "v2026.4"
 GODOT = "4.7.2-stable"
 TEMPLATES = "f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011"
+COMPATIBILITY = {
+    "4.7-stable": "0b1a6c54c2c619c12e169fe9241edda4b81080b519451cec2984bf0d2c6cb73c",
+    "4.8-rc1": "6c388a62dc899d1cf37334fd28733d4277aeea99d71918b9a5810af50cd38eba",
+}
 
 PLATFORMS = {
     "Linux": (
         "linux-x64.tar.gz", "559ad7572df89fcd1273512d8679528bcdf876c252ec1f31608d3808b24125b3",
         "linux.x86_64.zip", "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4",
-        ("linux_release.x86_64",),
+        ("linux_release.x86_64", "android_release.apk"),
     ),
     "Windows": (
         "windows-x64.zip", "87ceb0ff2394e0ac4154b6c6b865c084cadbf236558cc956b114f37d6e619cdb",
@@ -109,5 +113,20 @@ def install(platform):
         file.write(f"{goose_binary.parent}\n{godot_binary.parent}\n")
 
 
+def install_compatibility_engines():
+    directory = Path(os.environ["RUNNER_TEMP"]) / "compat-godot"
+    directory.mkdir()
+    for version, digest in COMPATIBILITY.items():
+        name = f"Godot_v{version}_linux.x86_64"
+        archive = download(directory, "godotengine/godot-builds", version, f"{name}.zip", digest)
+        with ZipFile(archive) as godot:
+            godot.extract(name, directory)
+        (directory / name).chmod(0o755)
+        archive.unlink()
+
+
 if __name__ == "__main__":
-    install(sys.argv[1])
+    if sys.argv[1] == "compatibility":
+        install_compatibility_engines()
+    else:
+        install(sys.argv[1])

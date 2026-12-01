@@ -46,12 +46,16 @@ configure_file("${starter}/plugin.cfg" "${addon}/plugin.cfg" COPYONLY)
 configure_file("${starter}/editor.gd" "${addon}/editor.gd" COPYONLY)
 
 set(build "${project_dir}/.godot/goose-build")
-set(configure_args)
+set(tool_args)
 foreach(tool GOOSE_EXECUTABLE GODOT_EXECUTABLE)
     if(DEFINED ${tool})
-        list(APPEND configure_args "-D${tool}:FILEPATH=${${tool}}")
+        list(APPEND tool_args "-D${tool}:FILEPATH=${${tool}}")
     endif()
 endforeach()
+set(configure_args ${tool_args})
+if(DEFINED GOOSE_DEBUG)
+    list(APPEND configure_args "-DGOOSE_DEBUG:BOOL=${GOOSE_DEBUG}")
+endif()
 if(DEFINED CMAKE_GENERATOR)
     list(APPEND configure_args -G "${CMAKE_GENERATOR}")
 endif()
@@ -66,4 +70,18 @@ execute_process(
     COMMAND "${CMAKE_COMMAND}" --build "${build}" --config Release --parallel
     COMMAND_ERROR_IS_FATAL ANY
 )
+if(DEFINED ANDROID_NDK)
+    get_filename_component(ndk "${ANDROID_NDK}" ABSOLUTE)
+    if(NOT EXISTS "${ndk}/build/cmake/android.toolchain.cmake")
+        message(FATAL_ERROR "ANDROID_NDK must point to an installed Android NDK.")
+    endif()
+    foreach(abi arm64-v8a x86_64)
+        set(android_build "${project_dir}/.godot/goose-android-${abi}")
+        execute_process(COMMAND "${CMAKE_COMMAND}" -S "${addon}" -B "${android_build}" -G Ninja
+            "-DCMAKE_TOOLCHAIN_FILE=${ndk}/build/cmake/android.toolchain.cmake" "-DANDROID_ABI=${abi}"
+            -DANDROID_PLATFORM=android-28 -DCMAKE_BUILD_TYPE=Release ${tool_args} COMMAND_ERROR_IS_FATAL ANY)
+        execute_process(COMMAND "${CMAKE_COMMAND}" --build "${android_build}" --parallel
+            COMMAND_ERROR_IS_FATAL ANY)
+    endforeach()
+endif()
 message(STATUS "Open ${project_dir}/project.godot in Godot.")

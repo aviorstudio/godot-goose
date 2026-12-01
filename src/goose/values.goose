@@ -40,9 +40,10 @@ struct PackedScene {
     value: Variant,
 }
 
-let TYPE_STRING_NAME: u8 = 21;
-let TYPE_NODE_PATH:   u8 = 22;
-let TYPE_CALLABLE:    u8 = 25;
+let TYPE_STRING_NAME:         u8 = 21;
+let TYPE_NODE_PATH:           u8 = 22;
+let TYPE_CALLABLE:            u8 = 25;
+let TYPE_PACKED_STRING_ARRAY: u8 = 34;
 
 extern fn native_int(value: i64) -> u64 = "goose_value_int";
 extern fn native_float(value: f64) -> u64 = "goose_value_float";
@@ -70,6 +71,8 @@ extern fn native_call(id: u64, method: const u8[:], arguments: const u64[:]) -> 
 extern fn engine_call(method: u32, owner: u64, arguments: const u64[:]) -> u64 = "goose_engine_call";
 extern fn native_argument(index: i64) -> u64 = "goose_host_argument_at";
 extern fn native_return(value: u64) = "goose_host_return_variant";
+extern fn native_debug_point(source: const u8[:], line: i64, scope: const u8[:], locals: u64, force: bool) -> bool =
+    "goose_scripts_debug_point";
 extern fn native_define_property(class_id: i64, name: const u8[:], id: u64, hint: i64,
     hint_string: const u8[:]) -> bool = "goose_host_define_value_property";
 
@@ -77,6 +80,29 @@ fn valid(value: Variant) -> bool { native_valid(value.id) }
 fn argument(index: i64) -> Variant { Variant { native_argument(index) } }
 fn argument() -> Variant { argument(0) }
 fn return_value(value: Variant) { native_return(value.id); }
+
+fn debugger_locals(locals: Variant) -> Variant {
+    guard kind(locals) == TYPE_DICTIONARY else { return Variant { 0 }; }
+    let keys = call(locals, "keys", []);
+    let count = as_int(call(keys, "size", []));
+    let names = Variant { new_collection(TYPE_PACKED_STRING_ARRAY) };
+    for i in count {
+        let name = at(keys, i);
+        guard kind(name) == TYPE_STRING && valid(call(names, "append", [name])) else { return Variant { 0 }; }
+    }
+    let snapshot = dictionary();
+    set(snapshot, box("locals"), names);
+    set(snapshot, box("values"), call(locals, "values", []));
+    return snapshot;
+}
+
+fn debug_break(source: const u8[:], line: i64, scope: const u8[:], locals: Variant) -> bool {
+    native_debug_point(source, line, scope, debugger_locals(locals).id, true)
+}
+
+fn debug_point(source: const u8[:], line: i64, scope: const u8[:], locals: Variant) -> bool {
+    native_debug_point(source, line, scope, debugger_locals(locals).id, false)
+}
 fn kind(value: Variant) -> u8 { native_type(value.id) }
 fn box(value: i64) -> Variant { Variant { native_int(value) } }
 fn box(value: f64) -> Variant { Variant { native_float(value) } }

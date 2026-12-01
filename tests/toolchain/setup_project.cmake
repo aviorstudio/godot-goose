@@ -80,6 +80,33 @@ if(NOT status EQUAL 0 OR "${output}\n${errors}" MATCHES "ERROR:" OR NOT output M
 endif()
 
 if(MODE STREQUAL "new")
+    file(COPY "${CMAKE_CURRENT_LIST_DIR}/editor_attached.goose" DESTINATION "${addon}")
+    file(READ "${addon}/game.goose" game)
+    string(REGEX MATCH "^[^\n]+" godot_import "${game}")
+    file(WRITE "${addon}/game.goose" "${godot_import}\n" [=[
+import .editor_attached;
+
+export fn goose_project_register() -> bool {
+    godot::define_class(1, "GooseGame", "Label", godot::READY_MASK) &&
+        godot::define_script(2, "res://addons/goose_game/editor_attached.goose", "Node",
+            embed_file("editor_attached.goose"), godot::READY_MASK)
+}
+
+export fn goose_project_event(class_id: i64, id: u64, event: i64, delta: f64, method: i64) {
+    guard event == godot::READY else { return; }
+    if class_id == 2 { editor_attached::ready(); } else { print("Hello from Goose!"); }
+}
+]=])
+    file(WRITE "${project}/main.tscn" [=[[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/goose_game/editor_attached.goose" id="1"]
+
+[node name="Main" type="GooseGame"]
+
+[node name="Attached" type="Node" parent="."]
+script = ExtResource("1")
+]=])
+    setup()
     file(MAKE_DIRECTORY "${project}/addons/editor_build_test")
     file(COPY "${CMAKE_CURRENT_LIST_DIR}/editor_build.gd" DESTINATION "${project}/addons/editor_build_test")
     file(WRITE "${project}/addons/editor_build_test/plugin.cfg"
@@ -100,7 +127,7 @@ if(MODE STREQUAL "new")
         --log-file "${project}/.godot/after-rebuild.log"
         RESULT_VARIABLE status OUTPUT_VARIABLE output ERROR_VARIABLE errors)
     if(NOT status STREQUAL "0" OR "${output}\n${errors}" MATCHES "ERROR:"
-        OR NOT output MATCHES "Rebuilt from the editor!")
+        OR NOT output MATCHES "Rebuilt from the editor!" OR NOT output MATCHES "Attached revision two")
         message(FATAL_ERROR "Godot did not load the rebuilt extension\n${output}\n${errors}")
     endif()
 endif()

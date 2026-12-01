@@ -8,7 +8,7 @@ goose_godot_add_project(mover examples/mover/mover.goose "project.godot;mover.ts
 goose_godot_add_project(arena examples/arena/arena.goose
     "project.godot;arena.tscn;projectile.tscn;projectile.goose;launch_settings.tres")
 goose_godot_add_project(integration tests/integration/fixture.goose
-    "project.godot;test_driver.gd;test_driver.tscn;child.tscn;attached.goose")
+    "project.godot;test_driver.gd;test_driver.tscn;child.tscn;attached.goose;fixture.goose")
 
 enable_testing()
 
@@ -39,6 +39,13 @@ foreach(target mover arena integration)
         set_tests_properties(run_${target}_export PROPERTIES FIXTURES_REQUIRED ${target}_export TIMEOUT 45)
     endif()
 endforeach()
+
+add_test(NAME script_debugger COMMAND "${GODOT_EXECUTABLE}" --headless
+    --path "${CMAKE_CURRENT_BINARY_DIR}/integration"
+    --script "${CMAKE_CURRENT_SOURCE_DIR}/tests/integration/debugger_probe.gd"
+    --log-file "${CMAKE_CURRENT_BINARY_DIR}/integration-generated/debugger.log")
+set_tests_properties(script_debugger PROPERTIES FIXTURES_REQUIRED integration_import TIMEOUT 45
+    PASS_REGULAR_EXPRESSION "Goose debugger integration passed" FAIL_REGULAR_EXPRESSION "ERROR:")
 
 option(GODOT_RELOAD_TEST "Verify native reload in the Godot editor" OFF)
 if(GODOT_RELOAD_TEST)

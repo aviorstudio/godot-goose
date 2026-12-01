@@ -4,14 +4,15 @@ extends EditorPlugin
 const BUILD_DIR := "res://.godot/goose-build"
 
 func _build() -> bool:
-	var tools := FileAccess.get_file_as_string(BUILD_DIR + "/goose_game-tools").split("\n", false)
+	var tools := FileAccess.get_file_as_string(BUILD_DIR + "/goose_game-tools").replace("\r", "").split("\n", false)
 	if tools.size() != 3:
 		push_error("Goose build is missing. Run the godot-goose setup command again.")
 		return false
 
 	var output: Array = []
 	var status := OS.execute(tools[1], ["check", "--offline", "--diagnostics", "json", tools[2]], output, true)
-	var diagnostics = JSON.parse_string("".join(output))
+	var parser := JSON.new()
+	var diagnostics = parser.data if parser.parse("".join(output)) == OK else null
 	if diagnostics is Array:
 		for issue in diagnostics:
 			var location := "%s:%d:%d" % [issue.get("file", tools[2]), int(issue.get("line", 1)),

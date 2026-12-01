@@ -6,6 +6,8 @@ Godot 4 bindings for [Goose](https://github.com/aardappel/goose). Define classes
 
 Use Goose `v2026.4`, the official single-precision Godot `4.7.2`, CMake 3.22 or later, and a C compiler. The desktop targets are Linux x86-64, Windows x64, and macOS arm64. Put the compilers on your PATH or pass absolute paths as `GOOSE_EXECUTABLE` and `GODOT_EXECUTABLE`.
 
+The extension targets Godot 4.7 and later. CI builds against 4.7.2 and also runs the Linux integration project on 4.7 and 4.8 RC1.
+
 From a checkout of this repository, run:
 
 ```sh
@@ -64,6 +66,12 @@ Goose loads [`godot.goose`](godot.goose) and [`godot.build`](godot.build) from t
 Run `cmake --build build --target arena_check` for JSON compiler diagnostics. Rebuild the extension after changing code. Pass `HOT_RELOAD` to the project helper for projects that register native classes. The build stages each revision at a distinct library path. Reload the `.gdextension` with `GDExtensionManager.reload_extension` from an editor script. Godot restores saved properties when the library reloads, and Goose starts with fresh runtime state.
 
 Attachable scripts use build-time compilation. Import the script from your Goose entry point and register its resource path and base class with `define_script`. If you use a staged build, list the script among its resources. With **Goose Build** enabled, the next **Run Project** compiles the script and starts a fresh game with that revision. Reopen the editor to refresh the loaded extension's classes and script metadata.
+
+Rerun setup with `-DGOOSE_DEBUG=ON` for Goose runtime checks, native debug symbols, and Godot debugger support in native-only projects. Projects with attached Goose scripts already have debugger support. Call `godot::debug_break("res://path/to/script.goose", line, "function_name", locals)` from a callback to pause in Godot’s debugger. Pass a Dictionary of string names to values for the Locals view. Use `debug_point` to pause only when a breakpoint is set at that source location. These calls instrument explicit locations in Goose code.
+
+## Export to Android
+
+Install the Android NDK and Ninja, then rerun the setup command with `-DANDROID_NDK=/path/to/ndk`. Setup adds arm64-v8a and x86-64 libraries alongside the desktop library. Rebuild with the same option after changing Goose code. Configure the Android SDK, JDK, and matching Godot templates, then export from Godot with those architectures selected. Enable ETC2/ASTC texture importing in existing projects.
 
 ## Tests
 

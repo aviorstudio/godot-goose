@@ -179,7 +179,7 @@ uint64_t goose_value_text(uint8_t type, GooseBytes text)
 uint64_t goose_value_new_collection(uint8_t type)
 {
     if (type != GDEXTENSION_VARIANT_TYPE_ARRAY && type != GDEXTENSION_VARIANT_TYPE_DICTIONARY &&
-        type != GDEXTENSION_VARIANT_TYPE_PACKED_BYTE_ARRAY) {
+        type != GDEXTENSION_VARIANT_TYPE_PACKED_BYTE_ARRAY && type != GDEXTENSION_VARIANT_TYPE_PACKED_STRING_ARRAY) {
         return 0;
     }
     Value *result = allocate_value();

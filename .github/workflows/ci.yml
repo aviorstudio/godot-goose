@@ -30,7 +30,7 @@ jobs:
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: ${{ runner.temp }}/godot-export-cache
-          key: godot-template-${{ matrix.os }}-4.7.2-stable-f298490b
+          key: godot-template-${{ matrix.os }}-4.7.2-stable-f298490b-v2
 
       - name: Install pinned toolchain
         run: python tools/ci_install.py "${{ runner.os }}"
@@ -47,3 +47,40 @@ jobs:
         run: |
           cmake --build build --config Release --parallel 3
           ctest --test-dir build -C Release --output-on-failure
+
+      - name: Verify the same Linux binary on additional Godot versions
+        if: runner.os == 'Linux'
+        run: |
+          python tools/ci_install.py compatibility
+          for version in 4.7-stable 4.8-rc1; do
+            project="$RUNNER_TEMP/compat-$version"
+            cp -R build/integration "$project"
+            godot="$RUNNER_TEMP/compat-godot/Godot_v${version}_linux.x86_64"
+            "$godot" --headless --path "$project" --import --log-file "$project/import.log"
+            if grep -F 'ERROR:' "$project/import.log"; then exit 1; fi
+            cmake "-DARTIFACT=$godot" "-DPROJECT_DIR=$project" "-DLOG=$project/run.log" -DINTEGRATION=1 -P tests/run_game.cmake
+          done
+
+      - name: Build and verify an Android APK
+        if: runner.os == 'Linux'
+        run: |
+          project="$RUNNER_TEMP/goose-android"
+          cmake "-DPROJECT_DIR=$project" "-DANDROID_NDK=$ANDROID_NDK_LATEST_HOME" -P tools/setup.cmake
+          cp tests/toolchain/android_export_presets.cfg "$project/export_presets.cfg"
+          settings="$RUNNER_TEMP/goose-android-config"
+          mkdir -p "$settings/godot"
+          cat > "$settings/godot/editor_settings-4.7.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME_17_X64"
+          EOF
+          export XDG_CONFIG_HOME="$settings"
+          godot --headless --path "$project" --import --log-file "$project/import.log"
+          godot --headless --path "$project" --export-release Android "$RUNNER_TEMP/goose.apk" --log-file "$project/export.log"
+          if grep -F 'ERROR:' "$project/import.log" "$project/export.log"; then exit 1; fi
+          for abi in arm64-v8a x86_64; do
+            unzip -p "$RUNNER_TEMP/goose.apk" "lib/$abi/libgoose_game-*.so" > "$RUNNER_TEMP/goose-$abi.so"
+            readelf -Ws "$RUNNER_TEMP/goose-$abi.so" | grep 'goose_project_init'
+          done

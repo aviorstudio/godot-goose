@@ -219,7 +219,12 @@ export fn goose_project_event(class_id: i64, owner: u64, event: i64, delta: f64,
         if event == godot::PROCESS {
             attached::advance(owner, delta);
         }
-        if event == godot::INPUT && action_pressed() { attached_inputs++; }
+        if event == godot::INPUT && action_pressed() {
+            attached_inputs++;
+            let locals = godot::dictionary();
+            godot::set(locals, godot::box("attached_inputs"), godot::box(attached_inputs));
+            godot::debug_break("res://fixture.goose", 1, "goose_project_event", locals);
+        }
         return;
     }
     if class_id == INTEROP {

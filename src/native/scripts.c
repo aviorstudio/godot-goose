@@ -42,6 +42,14 @@ typedef struct {
     GDExtensionObjectPtr script;
 } AttachedInstance;
 
+typedef struct {
+    GodotString source, scope;
+    GDExtensionConstVariantPtr locals;
+    int64_t line;
+} DebugFrame;
+
+static const DebugFrame *debug_frame;
+
 #define HELPER(name, parent, methods) { name, parent, methods, sizeof(methods) / sizeof(methods[0]), {{0}}, {{0}} }
 
 static HelperClass helpers[] = {
@@ -393,6 +401,18 @@ static void call_virtual(GDExtensionClassInstancePtr data, GDExtensionConstStrin
         godot.destroy_name(&script);
     } else if (strcmp(key, "_load") == 0) {
         load_script(ret, args[0]);
+    } else if (debug_frame && strcmp(key, "_debug_get_stack_level_count") == 0) {
+        *(int64_t *)ret = 1;
+    } else if (debug_frame && strcmp(key, "_debug_get_error") == 0) {
+        godot.new_string(ret, "Goose breakpoint");
+    } else if (debug_frame && strcmp(key, "_debug_get_stack_level_line") == 0) {
+        *(int64_t *)ret = debug_frame->line;
+    } else if (debug_frame && strcmp(key, "_debug_get_stack_level_source") == 0) {
+        copy_builtin(GDEXTENSION_VARIANT_TYPE_STRING, ret, (void *)&debug_frame->source);
+    } else if (debug_frame && strcmp(key, "_debug_get_stack_level_function") == 0) {
+        copy_builtin(GDEXTENSION_VARIANT_TYPE_STRING, ret, (void *)&debug_frame->scope);
+    } else if (debug_frame && debug_frame->locals && strcmp(key, "_debug_get_stack_level_locals") == 0) {
+        godot.type_from_variant(GDEXTENSION_VARIANT_TYPE_DICTIONARY)(ret, (void *)debug_frame->locals);
     } else {
         ScriptObject *script = data;
         if (!script || !script->source) {
@@ -501,9 +521,11 @@ static void object_call(GDExtensionMethodBindPtr method, GDExtensionObjectPtr re
 
 bool goose_scripts_start(GDExtensionInterfaceGetProcAddress lookup, GDExtensionClassLibraryPtr owner, bool editor)
 {
+#ifndef GOOSE_SCRIPT_DEBUG
     if (!sources) {
         return true;
     }
+#endif
     library = owner;
     in_editor = editor;
     create_script_instance = (GDExtensionInterfaceScriptInstanceCreate3)lookup("script_instance_create3");
@@ -547,6 +569,59 @@ bool goose_scripts_start(GDExtensionInterfaceGetProcAddress lookup, GDExtensionC
     object_call(add_loader, resource_loader, loader);
     forget_initial_reference(loader);
     return true;
+}
+
+uint8_t goose_scripts_debug_point(GooseBytes source, int64_t line, GooseBytes scope, uint64_t locals, uint8_t force)
+{
+    if (!language || debug_frame || !goose_host_running() || line < 1 || source.len == 0) {
+        return false;
+    }
+    GDExtensionObjectPtr debugger = singleton("EngineDebugger");
+    GDExtensionMethodBindPtr is_active = goose_host_method("EngineDebugger", "is_active", 2240911060);
+    GDExtensionMethodBindPtr check = goose_host_method("EngineDebugger", "is_breakpoint", 921227809);
+    GDExtensionMethodBindPtr debug = goose_host_method("EngineDebugger", "script_debug", 2442343672);
+    if (!debugger || !is_active || !check || !debug) {
+        return false;
+    }
+    GDExtensionBool active = false;
+    godot.ptrcall(is_active, debugger, NULL, &active);
+    if (!active) {
+        return false;
+    }
+    if (!force) {
+        GodotStringName path;
+        godot.new_name_bytes(&path, (const char *)source.data, source.len);
+        const GDExtensionConstTypePtr args[] = { &line, &path };
+        GDExtensionBool found = false;
+        godot.ptrcall(check, debugger, args, &found);
+        godot.destroy_name(&path);
+        if (!found) {
+            return false;
+        }
+    }
+    DebugFrame frame = { .locals = goose_value_lookup(locals), .line = line };
+    if (frame.locals && godot.variant_type(frame.locals) != GDEXTENSION_VARIANT_TYPE_DICTIONARY) {
+        return false;
+    }
+    godot.new_string_bytes(&frame.source, (const char *)source.data, source.len);
+    godot.new_string_bytes(&frame.scope, (const char *)scope.data, scope.len);
+    debug_frame = &frame;
+    GodotVariant language_value, continue_value, error_value, result;
+    GDExtensionBool can_continue = true, is_error = false;
+    godot.variant_from_type(GDEXTENSION_VARIANT_TYPE_OBJECT)(&language_value, &language);
+    godot.variant_from_type(GDEXTENSION_VARIANT_TYPE_BOOL)(&continue_value, &can_continue);
+    godot.variant_from_type(GDEXTENSION_VARIANT_TYPE_BOOL)(&error_value, &is_error);
+    const GDExtensionConstVariantPtr args[] = { &language_value, &continue_value, &error_value };
+    GDExtensionCallError error;
+    godot.call(debug, debugger, args, 3, &result, &error);
+    godot.destroy_variant(&result);
+    godot.destroy_variant(&error_value);
+    godot.destroy_variant(&continue_value);
+    godot.destroy_variant(&language_value);
+    debug_frame = NULL;
+    godot.destroy_string(&frame.scope);
+    godot.destroy_string(&frame.source);
+    return error.error == GDEXTENSION_CALL_OK;
 }
 
 void goose_scripts_stop(void)
