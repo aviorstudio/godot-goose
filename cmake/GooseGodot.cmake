@@ -25,31 +25,47 @@ else()
     message(FATAL_ERROR "The desktop binding supports Linux x86-64, Windows x64, and macOS arm64.")
 endif()
 
-# source is the Goose entry point. resources lists files copied into the Godot project.
+# resources lists files to stage. PROJECT_DIR builds into an existing Godot project.
 function(goose_godot_add_project target source resources)
-    cmake_parse_arguments(PARSE_ARGV 3 GAME "HOT_RELOAD" "" "")
+    cmake_parse_arguments(PARSE_ARGV 3 GAME "HOT_RELOAD" "PROJECT_DIR" "")
     get_filename_component(source "${source}" ABSOLUTE BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
     get_filename_component(project_source "${source}" DIRECTORY)
     get_filename_component(binding "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/.." ABSOLUTE)
     set(engine_bindings "${binding}/src/goose/engine.goose")
     set(native_sources "${binding}/src/native")
     set(generated "${CMAKE_CURRENT_BINARY_DIR}/${target}-generated")
-    set(project_dir "${CMAKE_CURRENT_BINARY_DIR}/${target}")
-    file(MAKE_DIRECTORY "${generated}" "${project_dir}/bin")
-    foreach(resource IN LISTS resources)
-        configure_file("${project_source}/${resource}" "${project_dir}/${resource}" COPYONLY)
-    endforeach()
-    file(GENERATE OUTPUT "${project_dir}/.godot/extension_list.cfg" CONTENT "res://${target}.gdextension\n")
-    if(NOT GAME_HOT_RELOAD)
-        file(GENERATE OUTPUT "${project_dir}/${target}.gdextension" CONTENT
-            "[configuration]\nentry_symbol = \"goose_project_init\"\ncompatibility_minimum = \"4.7.2\"\n\n[libraries]\n${GOOSE_GODOT_FEATURE} = \"res://bin/$<TARGET_FILE_NAME:${target}>\"\n")
+    if(DEFINED GAME_PROJECT_DIR)
+        if(resources OR GAME_HOT_RELOAD)
+            message(FATAL_ERROR "PROJECT_DIR cannot be used with staged resources or HOT_RELOAD.")
+        endif()
+        get_filename_component(project_dir "${GAME_PROJECT_DIR}" ABSOLUTE BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
+        if(NOT EXISTS "${project_dir}/project.godot")
+            message(FATAL_ERROR "PROJECT_DIR must contain project.godot: ${project_dir}")
+        endif()
+        set(extension_dir "${project_dir}/addons/${target}")
+        set(library_path "res://addons/${target}/bin")
+        set(descriptor "${generated}/${target}.gdextension")
+    else()
+        set(project_dir "${CMAKE_CURRENT_BINARY_DIR}/${target}")
+        set(extension_dir "${project_dir}")
+        set(library_path "res://bin")
+        set(descriptor "${extension_dir}/${target}.gdextension")
+        foreach(resource IN LISTS resources)
+            configure_file("${project_source}/${resource}" "${project_dir}/${resource}" COPYONLY)
+        endforeach()
+        file(GENERATE OUTPUT "${project_dir}/.godot/extension_list.cfg" CONTENT "res://${target}.gdextension\n")
+        if(NOT "export_presets.cfg" IN_LIST resources)
+            set(export_platform "${GOOSE_GODOT_PLATFORM}")
+            set(export_arch "${GOOSE_GODOT_ARCH}")
+            set(export_id "${target}")
+            configure_file("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/export_presets.cfg.in"
+                "${project_dir}/export_presets.cfg" @ONLY)
+        endif()
     endif()
-    if(NOT "export_presets.cfg" IN_LIST resources)
-        set(export_platform "${GOOSE_GODOT_PLATFORM}")
-        set(export_arch "${GOOSE_GODOT_ARCH}")
-        set(export_id "${target}")
-        configure_file("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/export_presets.cfg.in"
-            "${project_dir}/export_presets.cfg" @ONLY)
+    file(MAKE_DIRECTORY "${generated}" "${extension_dir}/bin")
+    if(NOT GAME_HOT_RELOAD)
+        file(GENERATE OUTPUT "${descriptor}" CONTENT
+            "[configuration]\nentry_symbol = \"goose_project_init\"\ncompatibility_minimum = \"4.7.2\"\n\n[libraries]\n${GOOSE_GODOT_FEATURE} = \"${library_path}/$<TARGET_FILE_NAME:${target}>\"\n")
     endif()
 
     add_custom_command(
@@ -107,9 +123,19 @@ function(goose_godot_add_project target source resources)
         C_STANDARD 11
         C_STANDARD_REQUIRED ON
         C_VISIBILITY_PRESET hidden
-        LIBRARY_OUTPUT_DIRECTORY "$<1:${project_dir}/bin>"
-        RUNTIME_OUTPUT_DIRECTORY "$<1:${project_dir}/bin>"
+        LIBRARY_OUTPUT_DIRECTORY "$<1:${extension_dir}/bin>"
+        RUNTIME_OUTPUT_DIRECTORY "$<1:${extension_dir}/bin>"
     )
+    if(DEFINED GAME_PROJECT_DIR)
+        # Load the new extension at editor startup. Godot 4.7.2 can crash when
+        # a first headless import loads a GDExtension during the filesystem scan.
+        add_custom_target(${target}_register ALL
+            COMMAND "${CMAKE_COMMAND}" "-DPROJECT=${project_dir}" "-DEXTENSION=addons/${target}/${target}.gdextension"
+                "-DDESCRIPTOR=${descriptor}" -P "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/RegisterExtension.cmake"
+            VERBATIM
+        )
+        add_dependencies(${target}_register ${target})
+    endif()
     if(GAME_HOT_RELOAD)
         target_compile_definitions(${target} PRIVATE GOOSE_NATIVE_HOT_RELOAD=1)
         add_custom_command(TARGET ${target} POST_BUILD

@@ -1,0 +1,12 @@
+import godot from "@goose_binding_path@";
+
+export fn goose_project_register() -> bool {
+    godot::define_class(1, "GooseGame", "Label", godot::READY_MASK)
+}
+
+export fn goose_project_event(class_id: i64, id: u64, event: i64, delta: f64, method: i64) {
+    guard event == godot::READY else { return; }
+    let message = "Hello from Goose!";
+    guard godot::set_property(id, "text", godot::box(message)) else { return; }
+    print(message);
+}

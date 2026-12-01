@@ -59,3 +59,13 @@ add_test(NAME toolchain_diagnostics COMMAND "${CMAKE_COMMAND}" "-DGOOSE=${GOOSE_
     "-DFIXTURES=${CMAKE_CURRENT_SOURCE_DIR}/tests/toolchain" "-DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/toolchain/check_errors.cmake")
 set_tests_properties(toolchain_diagnostics PROPERTIES TIMEOUT 45)
+
+foreach(mode new existing)
+    add_test(NAME setup_${mode}_project COMMAND "${CMAKE_COMMAND}"
+        "-DSETUP=${CMAKE_CURRENT_SOURCE_DIR}/tools/setup.cmake"
+        "-DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}" "-DMODE=${mode}"
+        "-DGOOSE=${GOOSE_EXECUTABLE}" "-DGODOT=${GODOT_EXECUTABLE}"
+        "-DGENERATOR=${CMAKE_GENERATOR}" "-DPLATFORM=${CMAKE_GENERATOR_PLATFORM}"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/toolchain/setup_project.cmake")
+    set_tests_properties(setup_${mode}_project PROPERTIES TIMEOUT 150)
+endforeach()

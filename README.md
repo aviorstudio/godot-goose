@@ -2,9 +2,21 @@
 
 Godot 4 bindings for [Goose](https://github.com/aardappel/goose). Define classes, properties, signals, and game behavior in Goose. The CMake helper builds the shared GDExtension with the library's native adapter.
 
-## Build and run
+## Start a Godot project
 
 Use Goose `v2026.4`, the official single-precision Godot `4.7.2`, CMake 3.22 or later, and a C compiler. The desktop targets are Linux x86-64, Windows x64, and macOS arm64. Put the compilers on your PATH or pass absolute paths as `GOOSE_EXECUTABLE` and `GODOT_EXECUTABLE`.
+
+From a checkout of this repository, run:
+
+```sh
+cmake -DPROJECT_DIR=../my-game -P tools/setup.cmake
+```
+
+Open `../my-game/project.godot` in Godot and press **Run Project**. The starter shows “Hello from Goose!” on screen. Edit `addons/goose_game/game.goose` for game code. Close Godot and rerun the same command after changing Goose code, then reopen the project.
+
+Point `PROJECT_DIR` at a directory containing `project.godot` to add Goose to an existing project. Setup adds the `GooseGame` class under `addons/goose_game/`. Add a `GooseGame` node to any scene to try it. Setup creates the build configuration and keeps existing scenes, project settings, and Goose source files.
+
+## Run the examples
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -17,7 +29,7 @@ godot --path build/arena
 
 Open the staged `project.godot` in `build/mover` or `build/arena`. Edit the source projects under `examples/` and rebuild to copy them into the staged projects. The generated `Desktop` preset exports the current platform. On macOS it packages the arm64 binding with Godot's official universal export template.
 
-## Use it in another project
+## Integrate a custom build
 
 Import the binding package in your Goose entry point with `import godot from "path/to/godot-goose";`. The package entry point loads the full binding API. Copy the registration and event callbacks from [the mover](examples/mover/mover.goose). Include the CMake helper from your checkout and pass your Goose entry point and the project files to stage.
 
@@ -28,9 +40,13 @@ include(path/to/godot-goose/cmake/GooseGodot.cmake)
 goose_godot_add_project(my_game game.goose "project.godot;main.tscn")
 ```
 
+Pass an empty resource list and `PROJECT_DIR path/to/godot_project` to build into a Godot project directly. The helper puts the extension under `addons/my_game/`. Use the staged build above for `HOT_RELOAD` and the generated desktop export presets.
+
 Use one Goose entry point per extension and register its classes and compiled scripts there. Node handles store IDs and resolve them before use. Engine values are scoped to a callback. Retain a value before storing it across callbacks, and release it with its owner. Calls into the engine and Goose game callbacks run on the scene thread.
 
 [The typed engine wrappers](src/goose/engine.goose) are generated from Godot's `extension_api.json`. The build checks that regeneration matches the package. The package also provides conversion for vectors, color, UTF-8 strings, scene paths, Variants, arrays, dictionaries, and packed bytes.
+
+The typed API covers selected operations on nodes, resources, input, timers, properties, and signals. Use `godot::call` with supported Variant arguments for additional engine instance methods. Native classes and compiled scripts expose the ready, process, physics process, and exit-tree lifecycle callbacks. Native methods and signals support zero or one argument, and typed Inspector properties support integers, floats, strings, and resources.
 
 ## Repository layout
 
