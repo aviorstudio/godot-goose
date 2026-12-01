@@ -101,11 +101,6 @@ GDExtensionObjectPtr goose_host_object(uint64_t id)
     return id ? godot.get_instance(id) : NULL;
 }
 
-GDExtensionMethodBindPtr goose_host_method(const char *class_name, const char *name, uint32_t hash)
-{
-    return goose_godot_bind(class_name, name, hash);
-}
-
 static bool names_match(GDExtensionConstStringNamePtr left, GDExtensionConstStringNamePtr right)
 {
     GDExtensionBool equal;
@@ -664,8 +659,8 @@ static void initialize(void *userdata, GDExtensionInitializationLevel level)
     if (level != GDEXTENSION_INITIALIZATION_SCENE || !goose_godot_load_api(lookup_api)) {
         return;
     }
-    notification = goose_host_method("Object", "notification", 4023243586);
-    GDExtensionMethodBindPtr editor_hint = goose_host_method("Engine", "is_editor_hint", 36873697);
+    notification = goose_godot_bind("Object", "notification", 4023243586);
+    GDExtensionMethodBindPtr editor_hint = goose_godot_bind("Engine", "is_editor_hint", 36873697);
     GodotStringName engine_name;
     godot.new_name(&engine_name, "Engine", false);
     GDExtensionObjectPtr engine = godot.get_singleton(&engine_name);

@@ -530,13 +530,13 @@ bool goose_scripts_start(GDExtensionInterfaceGetProcAddress lookup, GDExtensionC
     in_editor = editor;
     create_script_instance = (GDExtensionInterfaceScriptInstanceCreate3)lookup("script_instance_create3");
     create_placeholder = (GDExtensionInterfacePlaceHolderScriptInstanceCreate)lookup("placeholder_script_instance_create");
-    notice = goose_host_method("Object", "notification", 4023243586);
-    release_ref = goose_host_method("RefCounted", "unreference", 2240911060);
-    read_file = goose_host_method("FileAccess", "get_file_as_string", 1703090593);
-    GDExtensionMethodBindPtr register_language = goose_host_method("Engine", "register_script_language", 1850254898);
-    unregister_language = goose_host_method("Engine", "unregister_script_language", 1850254898);
-    GDExtensionMethodBindPtr add_loader = goose_host_method("ResourceLoader", "add_resource_format_loader", 2896595483);
-    remove_loader = goose_host_method("ResourceLoader", "remove_resource_format_loader", 405397102);
+    notice = goose_godot_bind("Object", "notification", 4023243586);
+    release_ref = goose_godot_bind("RefCounted", "unreference", 2240911060);
+    read_file = goose_godot_bind("FileAccess", "get_file_as_string", 1703090593);
+    GDExtensionMethodBindPtr register_language = goose_godot_bind("Engine", "register_script_language", 1850254898);
+    unregister_language = goose_godot_bind("Engine", "unregister_script_language", 1850254898);
+    GDExtensionMethodBindPtr add_loader = goose_godot_bind("ResourceLoader", "add_resource_format_loader", 2896595483);
+    remove_loader = goose_godot_bind("ResourceLoader", "remove_resource_format_loader", 405397102);
     engine = singleton("Engine");
     resource_loader = singleton("ResourceLoader");
     if (!create_script_instance || !create_placeholder || !notice || !release_ref || !read_file ||
@@ -577,9 +577,9 @@ uint8_t goose_scripts_debug_point(GooseBytes source, int64_t line, GooseBytes sc
         return false;
     }
     GDExtensionObjectPtr debugger = singleton("EngineDebugger");
-    GDExtensionMethodBindPtr is_active = goose_host_method("EngineDebugger", "is_active", 2240911060);
-    GDExtensionMethodBindPtr check = goose_host_method("EngineDebugger", "is_breakpoint", 921227809);
-    GDExtensionMethodBindPtr debug = goose_host_method("EngineDebugger", "script_debug", 2442343672);
+    GDExtensionMethodBindPtr is_active = goose_godot_bind("EngineDebugger", "is_active", 2240911060);
+    GDExtensionMethodBindPtr check = goose_godot_bind("EngineDebugger", "is_breakpoint", 921227809);
+    GDExtensionMethodBindPtr debug = goose_godot_bind("EngineDebugger", "script_debug", 2442343672);
     if (!debugger || !is_active || !check || !debug) {
         return false;
     }

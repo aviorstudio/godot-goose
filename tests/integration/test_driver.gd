@@ -73,7 +73,9 @@ func exercise_values(first) -> void:
 	var text := "雪 Goose 🪿"
 	var actual = first.round_trip({"text": text})
 	check(actual == {"text": text, "list": [text, Vector3(1, 2, 3), Color(0, 0.5, 1, 1)],
-		"bytes": PackedByteArray([17, 42])}, "Copy UTF-8, structured values and packed arrays through Variant")
+		"bytes": PackedByteArray([17, 42]), "name": &"雪 Goose 🪿", "name_text": text,
+		"path": ^"雪/🪿", "path_text": "雪/🪿", "unsupported_text": ""},
+		"Copy text, names, node paths, structured values and packed arrays through Variant")
 	var weak := hold_temporary_resource(first)
 	check(is_resource_alive(weak), "Retained Goose handles should own engine resources")
 	first.drop_resource()

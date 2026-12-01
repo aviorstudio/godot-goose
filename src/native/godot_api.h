@@ -46,7 +46,6 @@ typedef struct {
     GDExtensionInterfaceClassdbRegisterExtensionClass6 register_class;
     GDExtensionInterfaceClassdbUnregisterExtensionClass unregister_class;
     GDExtensionInterfaceClassdbRegisterExtensionClassMethod register_method;
-    GDExtensionInterfaceClassdbRegisterExtensionClassProperty register_property;
     GDExtensionInterfaceClassdbRegisterExtensionClassSignal register_signal;
     GDExtensionInterfacePrintError print_error;
     GDExtensionInterfaceRegisterMainLoopCallbacks register_loop;

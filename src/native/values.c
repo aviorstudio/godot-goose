@@ -155,54 +155,14 @@ uint64_t goose_value_text(uint8_t type, GooseBytes text)
         godot.destroy_name(&name);
         return id;
     }
+    if (type != GDEXTENSION_VARIANT_TYPE_STRING) {
+        return 0;
+    }
     GodotString string;
     godot.new_string_bytes(&string, (const char *)text.data, text.len);
-    const uint64_t id = from_type(GDEXTENSION_VARIANT_TYPE_STRING, &string);
+    const uint64_t id = from_type(type, &string);
     godot.destroy_string(&string);
-    if (type == GDEXTENSION_VARIANT_TYPE_STRING) {
-        return id;
-    }
-    GDExtensionVariantPtr input = goose_value_lookup(id);
-    if (type != GDEXTENSION_VARIANT_TYPE_NODE_PATH || !input) {
-        return 0;
-    }
-    Value *result = allocate_value();
-    if (!result) {
-        return 0;
-    }
-    const GDExtensionConstVariantPtr args[] = { input };
-    GDExtensionCallError error;
-    godot.construct_variant(type, &result->data, args, 1, &error);
-    return error.error == GDEXTENSION_CALL_OK ? result->id : 0;
-}
-
-uint64_t goose_value_new_collection(uint8_t type)
-{
-    if (type != GDEXTENSION_VARIANT_TYPE_ARRAY && type != GDEXTENSION_VARIANT_TYPE_DICTIONARY &&
-        type != GDEXTENSION_VARIANT_TYPE_PACKED_BYTE_ARRAY && type != GDEXTENSION_VARIANT_TYPE_PACKED_STRING_ARRAY) {
-        return 0;
-    }
-    Value *result = allocate_value();
-    if (!result) {
-        return 0;
-    }
-    GDExtensionCallError error;
-    godot.construct_variant(type, &result->data, NULL, 0, &error);
-    return error.error == GDEXTENSION_CALL_OK ? result->id : 0;
-}
-
-uint64_t goose_value_callable(uint64_t owner, GooseBytes method)
-{
-    GDExtensionVariantPtr object = goose_value_lookup(goose_value_object(owner));
-    GDExtensionVariantPtr name = goose_value_lookup(goose_value_text(GDEXTENSION_VARIANT_TYPE_STRING_NAME, method));
-    Value *result = object && name ? allocate_value() : NULL;
-    if (!result) {
-        return 0;
-    }
-    const GDExtensionConstVariantPtr args[] = { object, name };
-    GDExtensionCallError error;
-    godot.construct_variant(GDEXTENSION_VARIANT_TYPE_CALLABLE, &result->data, args, 2, &error);
-    return error.error == GDEXTENSION_CALL_OK ? result->id : 0;
+    return id;
 }
 
 static bool to_type(uint64_t id, GDExtensionVariantType type, void *result)
@@ -260,30 +220,6 @@ uint8_t goose_value_type(uint64_t id)
 {
     GDExtensionVariantPtr value = goose_value_lookup(id);
     return value ? (uint8_t)godot.variant_type(value) : GDEXTENSION_VARIANT_TYPE_NIL;
-}
-
-int64_t goose_value_utf8(uint64_t id, int64_t capacity, uint8_t *destination)
-{
-    GodotString string;
-    if (!to_type(id, GDEXTENSION_VARIANT_TYPE_STRING, &string)) {
-        GDExtensionConstVariantPtr value = goose_value_lookup(id);
-        const uint8_t kind = goose_value_type(id);
-        if (kind != GDEXTENSION_VARIANT_TYPE_STRING_NAME && kind != GDEXTENSION_VARIANT_TYPE_NODE_PATH) {
-            return 0;
-        }
-        GodotVariant converted;
-        GDExtensionCallError error;
-        godot.construct_variant(GDEXTENSION_VARIANT_TYPE_STRING, &converted, &value, 1, &error);
-        if (error.error != GDEXTENSION_CALL_OK) {
-            godot.destroy_variant(&converted);
-            return 0;
-        }
-        godot.type_from_variant(GDEXTENSION_VARIANT_TYPE_STRING)(&string, &converted);
-        godot.destroy_variant(&converted);
-    }
-    const int64_t size = godot.string_to_bytes(&string, (char *)destination, capacity);
-    godot.destroy_string(&string);
-    return size;
 }
 
 uint64_t goose_value_at(uint64_t id, int64_t index)
@@ -352,6 +288,19 @@ static bool prepare_arguments(GooseWords ids, GDExtensionConstVariantPtr *args)
     return true;
 }
 
+uint64_t goose_value_construct(uint8_t type, GooseWords ids)
+{
+    GDExtensionConstVariantPtr args[MAX_CALL_ARGUMENTS];
+    Value *result = type < GDEXTENSION_VARIANT_TYPE_VARIANT_MAX && prepare_arguments(ids, args)
+        ? allocate_value() : NULL;
+    if (!result) {
+        return 0;
+    }
+    GDExtensionCallError error;
+    godot.construct_variant(type, &result->data, ids.len ? args : NULL, ids.len, &error);
+    return error.error == GDEXTENSION_CALL_OK ? result->id : 0;
+}
+
 uint64_t goose_value_call(uint64_t id, GooseBytes name, GooseWords ids)
 {
     GDExtensionVariantPtr object = goose_value_lookup(id);
@@ -393,7 +342,7 @@ uint64_t goose_engine_call(uint32_t method_index, uint64_t id, GooseWords ids)
         object = goose_host_object(id);
     }
     if (!method->bind) {
-        method->bind = goose_host_method(method->class_name, method->method_name, method->hash);
+        method->bind = goose_godot_bind(method->class_name, method->method_name, method->hash);
         method->tag = class_tag(method->class_name);
     }
     GDExtensionConstVariantPtr args[MAX_CALL_ARGUMENTS];
@@ -417,10 +366,13 @@ typedef struct {
 
 int64_t goose_value_utf8_slice(uint64_t id, int64_t capacity, GooseOutputBytes output)
 {
-    if (capacity < 0 || capacity > output.len) {
+    GodotString string;
+    if (capacity < 0 || capacity > output.len || !to_type(id, GDEXTENSION_VARIANT_TYPE_STRING, &string)) {
         return 0;
     }
-    return goose_value_utf8(id, capacity, capacity ? output.data : NULL);
+    const int64_t size = godot.string_to_bytes(&string, capacity ? (char *)output.data : NULL, capacity);
+    godot.destroy_string(&string);
+    return size;
 }
 
 uint8_t goose_value_object_is(uint64_t id, GooseBytes class_name)

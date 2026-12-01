@@ -51,8 +51,7 @@ extern fn native_bool(value: bool) -> u64 = "goose_value_bool";
 extern fn native_object(id: u64) -> u64 = "goose_value_object";
 extern fn native_vector(kind: u8, a: f32, b: f32, c: f32, d: f32) -> u64 = "goose_value_vector";
 extern fn native_text(kind: u8, text: const u8[:]) -> u64 = "goose_value_text";
-extern fn new_collection(kind: u8) -> u64 = "goose_value_new_collection";
-extern fn native_callable(owner: u64, method: const u8[:]) -> u64 = "goose_value_callable";
+extern fn native_construct(kind: u8, arguments: const u64[:]) -> u64 = "goose_value_construct";
 extern fn native_type(id: u64) -> u8 = "goose_value_type";
 extern fn native_valid(id: u64) -> bool = "goose_value_valid";
 extern fn native_as_int(id: u64) -> i64 = "goose_value_as_int";
@@ -85,7 +84,7 @@ fn debugger_locals(locals: Variant) -> Variant {
     guard kind(locals) == TYPE_DICTIONARY else { return Variant { 0 }; }
     let keys = call(locals, "keys", []);
     let count = as_int(call(keys, "size", []));
-    let names = Variant { new_collection(TYPE_PACKED_STRING_ARRAY) };
+    let names = Variant { native_construct(TYPE_PACKED_STRING_ARRAY, []) };
     for i in count {
         let name = at(keys, i);
         guard kind(name) == TYPE_STRING && valid(call(names, "append", [name])) else { return Variant { 0 }; }
@@ -113,11 +112,13 @@ fn box(value: Color) -> Variant { Variant { native_vector(TYPE_COLOR, value.r, v
 fn box(value: const u8[:]) -> Variant { Variant { native_text(TYPE_STRING, value) } }
 fn object_value(id: u64) -> Variant { Variant { native_object(id) } }
 fn string_name(text: const u8[:]) -> Variant { Variant { native_text(TYPE_STRING_NAME, text) } }
-fn node_path(text: const u8[:]) -> Variant { Variant { native_text(TYPE_NODE_PATH, text) } }
-fn callable(owner: u64, method: const u8[:]) -> Variant { Variant { native_callable(owner, method) } }
-fn array() -> Variant { Variant { new_collection(TYPE_ARRAY) } }
-fn dictionary() -> Variant { Variant { new_collection(TYPE_DICTIONARY) } }
-fn packed_bytes() -> Variant { Variant { new_collection(TYPE_PACKED_BYTE_ARRAY) } }
+fn node_path(text: const u8[:]) -> Variant { Variant { native_construct(TYPE_NODE_PATH, [box(text).id]) } }
+fn callable(owner: u64, method: const u8[:]) -> Variant {
+    Variant { native_construct(TYPE_CALLABLE, [object_value(owner).id, string_name(method).id]) }
+}
+fn array() -> Variant { Variant { native_construct(TYPE_ARRAY, []) } }
+fn dictionary() -> Variant { Variant { native_construct(TYPE_DICTIONARY, []) } }
+fn packed_bytes() -> Variant { Variant { native_construct(TYPE_PACKED_BYTE_ARRAY, []) } }
 
 fn define_property(class_id: i64, name: const u8[:], value: Variant, hint: i64, hint_string: const u8[:]) -> bool {
     native_define_property(class_id, name, value.id, hint, hint_string)
@@ -159,11 +160,15 @@ fn as_color(value: Variant) -> Color {
 }
 
 fn utf8(value: Variant) -> u8[>..] {
+    let value_kind = kind(value);
+    let id = if value_kind == TYPE_STRING_NAME || value_kind == TYPE_NODE_PATH {
+        native_construct(TYPE_STRING, [value.id])
+    } else { value.id };
     var bytes: u8[>..] = [];
-    let size = native_utf8_size(value.id, 0, bytes);
+    let size = native_utf8_size(id, 0, bytes);
     if size > 0 {
         bytes.resize(size, 0);
-        native_utf8_size(value.id, size, bytes);
+        native_utf8_size(id, size, bytes);
     }
     return bytes;
 }

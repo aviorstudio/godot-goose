@@ -2,6 +2,8 @@
 
 Godot 4 bindings for [Goose](https://github.com/aardappel/goose). Define classes, properties, signals, and game behavior in Goose. The CMake helper builds the shared GDExtension with the library's native adapter.
 
+The public API, type conversions, and binding generator live in Goose. The C adapter calls Godot's function pointers, supplies engine callbacks, and manages native value lifetimes. Game projects use the adapter through the Goose API.
+
 ## Start a Godot project
 
 Install a C toolchain for your platform. Use GCC or Clang on Linux x86-64, Visual Studio 2022 Build Tools with **Desktop development with C++** on Windows x64, or Xcode Command Line Tools on macOS arm64. Write game code in Goose.

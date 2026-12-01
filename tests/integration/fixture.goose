@@ -148,6 +148,8 @@ fn round_trip(value: godot::Variant) -> godot::Variant {
     guard godot::kind(input) == godot::TYPE_STRING else { return godot::Variant { 0 }; }
 
     let text = godot::utf8(input);
+    let name = godot::string_name(text);
+    let path = godot::node_path("雪/🪿");
     let list = godot::array();
     godot::call(list, "append", [godot::box(text)]);
     godot::call(list, "append", [godot::box(godot::Vector3 { 1.0, 2.0, 3.0 })]);
@@ -160,6 +162,11 @@ fn round_trip(value: godot::Variant) -> godot::Variant {
     godot::set(report, godot::box("text"), godot::at(list, 0));
     godot::set(report, godot::box("list"), list);
     godot::set(report, godot::box("bytes"), bytes);
+    godot::set(report, godot::box("name"), name);
+    godot::set(report, godot::box("name_text"), godot::box(godot::utf8(name)));
+    godot::set(report, godot::box("path"), path);
+    godot::set(report, godot::box("path_text"), godot::box(godot::utf8(path)));
+    godot::set(report, godot::box("unsupported_text"), godot::box(godot::utf8(bytes)));
     return report;
 }
 
