@@ -33,6 +33,7 @@ jobs:
           key: godot-template-${{ matrix.os }}-4.7.2-stable-f298490b-mobile
 
       - name: Install pinned toolchain
+        id: toolchain
         run: python tools/ci_install.py "${{ runner.os }}"
 
       - name: Configure Windows
@@ -84,7 +85,7 @@ jobs:
           done
 
       - name: Build and verify an iOS Xcode export
-        if: runner.os == 'macOS'
+        if: ${{ !cancelled() && runner.os == 'macOS' && steps.toolchain.outcome == 'success' }}
         run: |
           project="$RUNNER_TEMP/goose-ios"
           cmake "-DPROJECT_DIR=$project" -DGOOSE_IOS=ON -P tools/setup.cmake

@@ -13,8 +13,9 @@ func _run() -> void:
 		_fail("Could not start the test debugger")
 		return
 	var address := "tcp://127.0.0.1:%d" % server.get_local_port()
+	var game_log := ProjectSettings.globalize_path("res://.godot/debugged-game.log")
 	child = OS.create_process(OS.get_executable_path(), ["--headless", "--fixed-fps", "60", "--path", ProjectSettings.globalize_path("res://"),
-		"--remote-debug", address, "--log-file", ProjectSettings.globalize_path("res://.godot/debugged-game.log")])
+		"--remote-debug", address, "--log-file", game_log])
 	deadline = Time.get_ticks_msec() + 15000
 	while not server.is_connection_available() and Time.get_ticks_msec() < deadline:
 		await process_frame
@@ -33,16 +34,16 @@ func _run() -> void:
 	packets.put_var(["get_stack_frame_vars", thread, [0]])
 	var local := await _message("stack_frame_var")
 	packets.put_var(["continue", thread, []])
-	var resumed := await _message("debug_exit")
 	if (stack.is_empty() or not str(stack[2]).contains("res://fixture.goose")
 		or not str(stack[2]).contains("goose_project_event")
-		or local.is_empty() or not str(local[2]).contains("attached_inputs") or resumed.is_empty()):
+		or local.is_empty() or not str(local[2]).contains("attached_inputs")):
 		_fail("Unexpected stack or locals: %s %s" % [stack, local])
 		return
 	while OS.is_process_running(child) and Time.get_ticks_msec() < deadline:
 		await process_frame
-	if OS.is_process_running(child):
-		_fail("The game did not finish after resuming")
+	var transcript := FileAccess.get_file_as_string(game_log)
+	if OS.is_process_running(child) or not transcript.contains("Extension integration passed"):
+		_fail("The game did not finish successfully after resuming.\n%s" % transcript)
 		return
 	print("Goose debugger integration passed")
 	quit()
