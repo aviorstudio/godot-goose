@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[node name="Arena" type="Node2D"]
+
+[node name="Spawner" type="ArenaSpawner" parent="."]
+pace = 83

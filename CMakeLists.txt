@@ -97,3 +97,14 @@ if(GODOT_EXPORT_TEST)
         TIMEOUT 30
     )
 endif()
+
+include(cmake/GooseGodot.cmake)
+goose_godot_add_project(goose_arena examples/arena/arena.goose "project.godot;arena.tscn;tests/smoke.gd;tests/smoke.tscn")
+set(arena "${CMAKE_CURRENT_BINARY_DIR}/goose_arena")
+add_test(NAME import_arena COMMAND "${GODOT_EXECUTABLE}" --headless --path "${arena}" --import
+    --log-file "${arena}/import.log")
+set_tests_properties(import_arena PROPERTIES FIXTURES_SETUP godot_arena FAIL_REGULAR_EXPRESSION "ERROR:" TIMEOUT 30)
+add_test(NAME run_arena COMMAND "${GODOT_EXECUTABLE}" --headless --path "${arena}" --fixed-fps 60
+    --scene res://tests/smoke.tscn --log-file "${arena}/smoke.log")
+set_tests_properties(run_arena PROPERTIES FIXTURES_REQUIRED godot_arena
+    PASS_REGULAR_EXPRESSION "Arena smoke passed" FAIL_REGULAR_EXPRESSION "ERROR:" TIMEOUT 30)

@@ -11,13 +11,18 @@ typedef struct { _Alignas(8) unsigned char storage[24]; } GodotVariant;
 
 typedef struct {
     GDExtensionInterfaceStringNameNewWithLatin1Chars new_name;
+    GDExtensionInterfaceStringNameNewWithUtf8CharsAndLen new_name_bytes;
     GDExtensionInterfaceStringNewWithUtf8Chars new_string;
+    GDExtensionInterfaceStringNewWithUtf8CharsAndLen new_string_bytes;
+    GDExtensionInterfaceStringToUtf8Chars string_to_bytes;
     GDExtensionPtrDestructor destroy_name;
     GDExtensionPtrDestructor destroy_string;
     GDExtensionPtrOperatorEvaluator names_equal;
     GDExtensionInterfaceGetVariantFromTypeConstructor variant_from_type;
     GDExtensionInterfaceGetVariantToTypeConstructor type_from_variant;
     GDExtensionInterfaceVariantGetType variant_type;
+    GDExtensionInterfaceVariantNewNil new_nil;
+    GDExtensionInterfaceVariantNewCopy copy_variant;
     GDExtensionInterfaceVariantDestroy destroy_variant;
     GDExtensionInterfaceGlobalGetSingleton get_singleton;
     GDExtensionInterfaceObjectMethodBindPtrcall ptrcall;
