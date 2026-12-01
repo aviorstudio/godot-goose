@@ -1,0 +1,21 @@
+config_version=5
+
+[application]
+config/name="Lantern Ridge"
+run/main_scene="res://game.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[display]
+window/size/viewport_width=800
+window/size/viewport_height=480
+window/stretch/mode="canvas_items"
+
+[input]
+restart_game={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":82)]
+}
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.09, 0.13, 0.22, 1)

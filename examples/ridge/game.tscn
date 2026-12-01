@@ -1,0 +1,138 @@
+[gd_scene format=3]
+
+[sub_resource type="RectangleShape2D" id="PlayerShape"]
+size = Vector2(20, 32)
+
+[sub_resource type="RectangleShape2D" id="Platform1"]
+size = Vector2(370, 36)
+
+[sub_resource type="RectangleShape2D" id="Platform2"]
+size = Vector2(370, 36)
+
+[sub_resource type="RectangleShape2D" id="Platform3"]
+size = Vector2(290, 36)
+
+[sub_resource type="RectangleShape2D" id="Platform4"]
+size = Vector2(635, 36)
+
+[sub_resource type="RectangleShape2D" id="Platform5"]
+size = Vector2(160, 18)
+
+[sub_resource type="RectangleShape2D" id="Platform6"]
+size = Vector2(160, 18)
+
+[sub_resource type="RectangleShape2D" id="Platform7"]
+size = Vector2(155, 18)
+
+[node name="Game" type="LanternRidge"]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Title" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 14.0
+theme_override_colors/font_color = Color(0.82, 0.96, 0.94, 1)
+theme_override_font_sizes/font_size = 30
+text = "Lantern Ridge"
+
+[node name="Status" type="Label" parent="HUD"]
+offset_left = 26.0
+offset_top = 57.0
+theme_override_font_sizes/font_size = 18
+
+[node name="Controls" type="Label" parent="HUD"]
+offset_left = 26.0
+offset_top = 443.0
+theme_override_colors/font_color = Color(0.68, 0.77, 0.88, 1)
+theme_override_font_sizes/font_size = 16
+text = "Left / Right  Run     Space  Jump     R  Restart"
+
+[node name="Player" type="CharacterBody2D" parent="."]
+position = Vector2(94, 360)
+floor_snap_length = 4.0
+
+[node name="Collision" type="CollisionShape2D" parent="Player"]
+shape = SubResource("PlayerShape")
+
+[node name="Courier" type="Polygon2D" parent="Player"]
+color = Color(0.65, 0.92, 0.98, 1)
+polygon = PackedVector2Array(-12, 14, -10, -6, 0, -16, 10, -6, 12, 14)
+
+[node name="Camera2D" type="Camera2D" parent="Player"]
+position = Vector2(100, 0)
+limit_left = 0
+limit_top = 0
+limit_right = 1840
+limit_bottom = 480
+position_smoothing_enabled = true
+position_smoothing_speed = 5.0
+
+[node name="Platform1" type="StaticBody2D" parent="."]
+position = Vector2(185, 420)
+
+[node name="Collision" type="CollisionShape2D" parent="Platform1"]
+shape = SubResource("Platform1")
+
+[node name="Rock" type="Polygon2D" parent="Platform1"]
+color = Color(0.25, 0.43, 0.49, 1)
+polygon = PackedVector2Array(-185, -18, 185, -18, 177, 18, -177, 18)
+
+[node name="Platform2" type="StaticBody2D" parent="."]
+position = Vector2(615, 432)
+
+[node name="Collision" type="CollisionShape2D" parent="Platform2"]
+shape = SubResource("Platform2")
+
+[node name="Rock" type="Polygon2D" parent="Platform2"]
+color = Color(0.25, 0.43, 0.49, 1)
+polygon = PackedVector2Array(-185, -18, 185, -18, 177, 18, -177, 18)
+
+[node name="Platform3" type="StaticBody2D" parent="."]
+position = Vector2(1010, 414)
+
+[node name="Collision" type="CollisionShape2D" parent="Platform3"]
+shape = SubResource("Platform3")
+
+[node name="Rock" type="Polygon2D" parent="Platform3"]
+color = Color(0.25, 0.43, 0.49, 1)
+polygon = PackedVector2Array(-145, -18, 145, -18, 137, 18, -137, 18)
+
+[node name="Platform4" type="StaticBody2D" parent="."]
+position = Vector2(1522.5, 428)
+
+[node name="Collision" type="CollisionShape2D" parent="Platform4"]
+shape = SubResource("Platform4")
+
+[node name="Rock" type="Polygon2D" parent="Platform4"]
+color = Color(0.25, 0.43, 0.49, 1)
+polygon = PackedVector2Array(-317.5, -18, 317.5, -18, 309.5, 18, -309.5, 18)
+
+[node name="Platform5" type="StaticBody2D" parent="."]
+position = Vector2(320, 351)
+
+[node name="Collision" type="CollisionShape2D" parent="Platform5"]
+shape = SubResource("Platform5")
+
+[node name="Rock" type="Polygon2D" parent="Platform5"]
+color = Color(0.25, 0.43, 0.49, 1)
+polygon = PackedVector2Array(-80, -9, 80, -9, 72, 9, -72, 9)
+
+[node name="Platform6" type="StaticBody2D" parent="."]
+position = Vector2(610, 352)
+
+[node name="Collision" type="CollisionShape2D" parent="Platform6"]
+shape = SubResource("Platform6")
+
+[node name="Rock" type="Polygon2D" parent="Platform6"]
+color = Color(0.25, 0.43, 0.49, 1)
+polygon = PackedVector2Array(-80, -9, 80, -9, 72, 9, -72, 9)
+
+[node name="Platform7" type="StaticBody2D" parent="."]
+position = Vector2(1032.5, 337)
+
+[node name="Collision" type="CollisionShape2D" parent="Platform7"]
+shape = SubResource("Platform7")
+
+[node name="Rock" type="Polygon2D" parent="Platform7"]
+color = Color(0.25, 0.43, 0.49, 1)
+polygon = PackedVector2Array(-77.5, -9, 77.5, -9, 69.5, 9, -69.5, 9)

@@ -128,13 +128,42 @@ mise run setup ../my-game</code></pre>
       <div class="section-intro">
         <h2 id="examples-title">Run the examples</h2>
         <p>Build from the repository root, then open a staged project in Godot. Edit the sources under <code>examples/</code> and build again to try your changes.</p>
+        <p>Press <kbd>R</kbd> to restart any of the four games.</p>
       </div>
       <div class="code-block example-command">
         <div class="code-header"><span>Terminal</span><button type="button" class="copy" data-copy="examples-code" aria-label="Copy example build commands" hidden>Copy</button></div>
         <pre><code id="examples-code">mise exec -- cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-mise exec -- cmake --build build --config Release --target mover arena</code></pre>
+mise exec -- cmake --build build --config Release --target rally circuit ridge beacon mover arena</code></pre>
       </div>
       <div class="examples">
+        <article class="example">
+          <div class="example-image game-image rally-image"><img src="rally.png" alt="Vector Rally in play with two paddles, a ball, and a live scoreboard." width="760" height="460" loading="lazy"></div>
+          <h3>Vector Rally</h3>
+          <p>Win a first-to-seven paddle match against the CPU. Paddle contact changes the return angle, and each return speeds up the rally.</p>
+          <p>Use up and down to move and <kbd>Space</kbd> to serve. Open <code>build/rally/project.godot</code>.</p>
+          <a class="text-link" href="https://github.com/aviorstudio/godot-goose/tree/main/examples/rally">Explore the Vector Rally source</a>
+        </article>
+        <article class="example">
+          <div class="example-image game-image circuit-image"><img src="circuit.png" alt="Circuit Drop with a colored falling piece, an eight-column board, and a next-piece preview." width="680" height="580" loading="lazy"></div>
+          <h3>Circuit Drop</h3>
+          <p>Fill eight horizontal circuits. The landing guide shows where the piece will settle, and clearing several rows at once earns a bonus.</p>
+          <p>Use the arrows to move and rotate and <kbd>Space</kbd> to drop. Open <code>build/circuit/project.godot</code>.</p>
+          <a class="text-link" href="https://github.com/aviorstudio/godot-goose/tree/main/examples/circuit">Explore the Circuit Drop source</a>
+        </article>
+        <article class="example">
+          <div class="example-image game-image ridge-image"><img src="ridge.png" alt="The Lantern Ridge courier crossing a platform under a starry sky after lighting a lantern." width="800" height="480" loading="lazy"></div>
+          <h3>Lantern Ridge</h3>
+          <p>Jump across a scrolling trail, light three lantern checkpoints, and open the gate. Godot’s physics handles the floors and platforms.</p>
+          <p>Use left and right to move and <kbd>Space</kbd> to jump. Open <code>build/ridge/project.godot</code>.</p>
+          <a class="text-link" href="https://github.com/aviorstudio/godot-goose/tree/main/examples/ridge">Explore the Lantern Ridge source</a>
+        </article>
+        <article class="example">
+          <div class="example-image game-image beacon-image"><img src="beacon.png" alt="Beacon Vault showing its maze, one powered beacon, and two moving sentries." width="800" height="540" loading="lazy"></div>
+          <h3>Beacon Vault</h3>
+          <p>Explore a top-down maze, avoid patrolling sentries, and power three beacons to open the exit.</p>
+          <p>Use the arrows to move and <kbd>Space</kbd> to interact. Open <code>build/beacon/project.godot</code>.</p>
+          <a class="text-link" href="https://github.com/aviorstudio/godot-goose/tree/main/examples/beacon">Explore the Beacon Vault source</a>
+        </article>
         <article class="example">
           <div class="example-image mover-image"><img src="mover.png" alt="The Mover example running with two colored nodes on a dark stage." width="640" height="240" loading="lazy"></div>
           <h3>Mover</h3>

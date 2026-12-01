@@ -1,0 +1,168 @@
+[gd_scene format=3]
+
+[sub_resource type="CircleShape2D" id="PlayerShape"]
+radius = 10.0
+
+[sub_resource type="RectangleShape2D" id="Wall1"]
+size = Vector2(764, 12)
+
+[sub_resource type="RectangleShape2D" id="Wall2"]
+size = Vector2(764, 12)
+
+[sub_resource type="RectangleShape2D" id="Wall3"]
+size = Vector2(12, 400)
+
+[sub_resource type="RectangleShape2D" id="Wall4"]
+size = Vector2(12, 400)
+
+[sub_resource type="RectangleShape2D" id="Wall5"]
+size = Vector2(16, 132)
+
+[sub_resource type="RectangleShape2D" id="Wall6"]
+size = Vector2(16, 198)
+
+[sub_resource type="RectangleShape2D" id="Wall7"]
+size = Vector2(16, 250)
+
+[sub_resource type="RectangleShape2D" id="Wall8"]
+size = Vector2(16, 72)
+
+[sub_resource type="RectangleShape2D" id="Wall9"]
+size = Vector2(172, 16)
+
+[sub_resource type="RectangleShape2D" id="Wall10"]
+size = Vector2(166, 16)
+
+[node name="Game" type="BeaconVault"]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Title" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 14.0
+theme_override_colors/font_color = Color(0.82, 0.96, 0.94, 1)
+theme_override_font_sizes/font_size = 30
+text = "Beacon Vault"
+
+[node name="Status" type="Label" parent="HUD"]
+offset_left = 26.0
+offset_top = 57.0
+theme_override_font_sizes/font_size = 18
+
+[node name="Controls" type="Label" parent="HUD"]
+offset_left = 26.0
+offset_top = 503.0
+theme_override_colors/font_color = Color(0.68, 0.77, 0.88, 1)
+theme_override_font_sizes/font_size = 16
+text = "Arrow keys  Move     Space  Interact     R  Restart"
+
+[node name="Player" type="CharacterBody2D" parent="."]
+position = Vector2(78, 155)
+motion_mode = 1
+
+[node name="Collision" type="CollisionShape2D" parent="Player"]
+shape = SubResource("PlayerShape")
+
+[node name="Scout" type="Polygon2D" parent="Player"]
+color = Color(0.66, 0.98, 0.89, 1)
+polygon = PackedVector2Array(0, -12, 12, 0, 0, 12, -12, 0)
+
+[node name="Wall1" type="StaticBody2D" parent="."]
+position = Vector2(400, 97)
+
+[node name="Collision" type="CollisionShape2D" parent="Wall1"]
+shape = SubResource("Wall1")
+
+[node name="Panel" type="Polygon2D" parent="Wall1"]
+color = Color(0.18, 0.34, 0.41, 1)
+polygon = PackedVector2Array(-382, -6, 382, -6, 382, 6, -382, 6)
+
+[node name="Wall2" type="StaticBody2D" parent="."]
+position = Vector2(400, 499)
+
+[node name="Collision" type="CollisionShape2D" parent="Wall2"]
+shape = SubResource("Wall2")
+
+[node name="Panel" type="Polygon2D" parent="Wall2"]
+color = Color(0.18, 0.34, 0.41, 1)
+polygon = PackedVector2Array(-382, -6, 382, -6, 382, 6, -382, 6)
+
+[node name="Wall3" type="StaticBody2D" parent="."]
+position = Vector2(22, 298)
+
+[node name="Collision" type="CollisionShape2D" parent="Wall3"]
+shape = SubResource("Wall3")
+
+[node name="Panel" type="Polygon2D" parent="Wall3"]
+color = Color(0.18, 0.34, 0.41, 1)
+polygon = PackedVector2Array(-6, -200, 6, -200, 6, 200, -6, 200)
+
+[node name="Wall4" type="StaticBody2D" parent="."]
+position = Vector2(778, 298)
+
+[node name="Collision" type="CollisionShape2D" parent="Wall4"]
+shape = SubResource("Wall4")
+
+[node name="Panel" type="Polygon2D" parent="Wall4"]
+color = Color(0.18, 0.34, 0.41, 1)
+polygon = PackedVector2Array(-6, -200, 6, -200, 6, 200, -6, 200)
+
+[node name="Wall5" type="StaticBody2D" parent="."]
+position = Vector2(256, 163)
+
+[node name="Collision" type="CollisionShape2D" parent="Wall5"]
+shape = SubResource("Wall5")
+
+[node name="Panel" type="Polygon2D" parent="Wall5"]
+color = Color(0.18, 0.34, 0.41, 1)
+polygon = PackedVector2Array(-8, -66, 8, -66, 8, 66, -8, 66)
+
+[node name="Wall6" type="StaticBody2D" parent="."]
+position = Vector2(256, 400)
+
+[node name="Collision" type="CollisionShape2D" parent="Wall6"]
+shape = SubResource("Wall6")
+
+[node name="Panel" type="Polygon2D" parent="Wall6"]
+color = Color(0.18, 0.34, 0.41, 1)
+polygon = PackedVector2Array(-8, -99, 8, -99, 8, 99, -8, 99)
+
+[node name="Wall7" type="StaticBody2D" parent="."]
+position = Vector2(522, 224)
+
+[node name="Collision" type="CollisionShape2D" parent="Wall7"]
+shape = SubResource("Wall7")
+
+[node name="Panel" type="Polygon2D" parent="Wall7"]
+color = Color(0.18, 0.34, 0.41, 1)
+polygon = PackedVector2Array(-8, -125, 8, -125, 8, 125, -8, 125)
+
+[node name="Wall8" type="StaticBody2D" parent="."]
+position = Vector2(522, 463)
+
+[node name="Collision" type="CollisionShape2D" parent="Wall8"]
+shape = SubResource("Wall8")
+
+[node name="Panel" type="Polygon2D" parent="Wall8"]
+color = Color(0.18, 0.34, 0.41, 1)
+polygon = PackedVector2Array(-8, -36, 8, -36, 8, 36, -8, 36)
+
+[node name="Wall9" type="StaticBody2D" parent="."]
+position = Vector2(347, 280)
+
+[node name="Collision" type="CollisionShape2D" parent="Wall9"]
+shape = SubResource("Wall9")
+
+[node name="Panel" type="Polygon2D" parent="Wall9"]
+color = Color(0.18, 0.34, 0.41, 1)
+polygon = PackedVector2Array(-86, -8, 86, -8, 86, 8, -86, 8)
+
+[node name="Wall10" type="StaticBody2D" parent="."]
+position = Vector2(605, 306)
+
+[node name="Collision" type="CollisionShape2D" parent="Wall10"]
+shape = SubResource("Wall10")
+
+[node name="Panel" type="Polygon2D" parent="Wall10"]
+color = Color(0.18, 0.34, 0.41, 1)
+polygon = PackedVector2Array(-83, -8, 83, -8, 83, 8, -83, 8)
