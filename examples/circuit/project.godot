@@ -1,7 +1,7 @@
 config_version=5
 
 [application]
-config/name="Circuit Drop"
+config/name="Tetris"
 run/main_scene="res://game.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 

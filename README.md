@@ -42,10 +42,10 @@ godot --path build/arena
 
 - [Mover](examples/mover) is the smallest starter project. Two Goose nodes use independent state and expose speed and a signal in the Inspector.
 - [Arena](examples/arena) loads a configurable projectile scene, launches it with Space, and removes it when a timer expires. The launch settings are a Goose-backed resource that can be edited in Godot.
-- [Vector Rally](examples/rally) is a paddle match with a CPU opponent, angle-based returns, and a first-to-seven scoreboard. Use the up and down arrows and Space to serve.
-- [Circuit Drop](examples/circuit) is an eight-column falling-piece puzzle with a landing guide, next-piece preview, and bonuses for clearing multiple rows. Use the arrows to move and rotate and Space to drop.
-- [Lantern Ridge](examples/ridge) is a scrolling platformer with three lantern checkpoints, Godot body collisions, and a following camera. Use left and right to move and Space to jump.
-- [Beacon Vault](examples/beacon) is a top-down maze with patrols, checkpoints, and a gate powered by three beacons. Use the arrows to move and Space to interact.
+- [Pong](examples/rally) is a paddle match with a CPU opponent, angle-based returns, and a first-to-seven scoreboard. Use the up and down arrows and Space to serve.
+- [Tetris](examples/circuit) is an eight-column falling-piece puzzle with a landing guide, next-piece preview, and bonuses for clearing multiple rows. Use the arrows to move and rotate and Space to drop.
+- [Mario](examples/ridge) is a scrolling platformer with three lantern checkpoints, Godot body collisions, and a following camera. Use left and right to move and Space to jump.
+- [Zelda](examples/beacon) is a top-down maze with patrols, checkpoints, and a gate powered by three beacons. Use the arrows to move and Space to interact.
 
 Open the staged `project.godot` in `build/<example-directory>`. Press **R** to restart any of the four games. Edit the source projects under `examples/` and rebuild to copy them into the staged projects. The generated `Desktop` preset exports the current platform. On macOS it packages the arm64 binding with Godot's official universal export template.
 

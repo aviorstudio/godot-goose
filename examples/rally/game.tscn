@@ -9,7 +9,7 @@ offset_left = 24.0
 offset_top = 14.0
 theme_override_colors/font_color = Color(0.82, 0.96, 0.94, 1)
 theme_override_font_sizes/font_size = 30
-text = "Vector Rally"
+text = "Pong"
 
 [node name="Status" type="Label" parent="HUD"]
 offset_left = 26.0
