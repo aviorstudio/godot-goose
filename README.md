@@ -4,11 +4,17 @@ Godot 4 bindings for [Goose](https://github.com/aardappel/goose). Define classes
 
 ## Start a Godot project
 
-Use Goose `v2026.4`, the official single-precision Godot `4.7.2`, CMake 3.22 or later, and a C compiler. The desktop targets are Linux x86-64, Windows x64, and macOS arm64. Put the compilers on your PATH or pass absolute paths as `GOOSE_EXECUTABLE` and `GODOT_EXECUTABLE`.
+Install a C toolchain for your platform. Use GCC or Clang on Linux x86-64, Visual Studio 2022 Build Tools with **Desktop development with C++** on Windows x64, or Xcode Command Line Tools on macOS arm64. Write game code in Goose.
 
-The minimum Godot version is 4.7. CI builds against 4.7.2 and also runs the Linux integration project on 4.7 and 4.8 RC1.
+Install mise 2026.9.12 or later and run these commands from the repository checkout. Mise installs the same versions of Goose, Godot, CMake, and Ninja as CI. [Toolchain lockfile](mise.lock)
 
-From a checkout of this repository, run:
+```sh
+mise trust
+mise install
+mise run setup ../my-game
+```
+
+For direct CMake setup, install Goose `v2026.4`, official single-precision Godot `4.7.2`, and CMake 3.22 or later. Put Goose and Godot on your PATH or supply their absolute paths as `GOOSE_EXECUTABLE` and `GODOT_EXECUTABLE`.
 
 ```sh
 cmake -DPROJECT_DIR=../my-game -P tools/setup.cmake
@@ -16,7 +22,9 @@ cmake -DPROJECT_DIR=../my-game -P tools/setup.cmake
 
 Open `../my-game/project.godot` in Godot and press **Run Project**. The starter shows “Hello from Goose!” on screen. Edit `addons/goose_game/game.goose` for game code. **Run Project** builds the latest changes and shows Goose compiler diagnostics with source locations in the Output panel.
 
-Point `PROJECT_DIR` at a directory containing `project.godot` to add Goose to an existing project. Enable **Goose Build** in **Project Settings → Plugins** for automatic builds. Add a `GooseGame` node to any scene to try it. Setup creates the build configuration and keeps existing scenes, project settings, and Goose source files.
+Pass the directory of an existing `project.godot` to the setup command to add Goose. Enable **Goose Build** in **Project Settings → Plugins** for automatic builds. Add a `GooseGame` node to any scene to try it. Setup creates the build configuration and keeps existing scenes, project settings, and Goose source files.
+
+The minimum Godot version is 4.7. CI builds against 4.7.2 and also runs the Linux integration project on 4.7 and 4.8 RC1.
 
 ## Run the examples
 
@@ -81,7 +89,9 @@ Web exports require a WebAssembly-compatible Goose runtime. [Goose upstream trac
 
 `tests/` contains independent Godot projects and fixtures for the binding. The integration suite covers lifecycle callbacks, typed properties, signal delivery and disconnection, freed handles, resource ownership and serialization, engine calls, interop values, and attachable scripts. CTest also launches the standalone examples.
 
-Install the matching Godot export template to run the exported-game checks. Enable the separate editor reload fixture to test replacing a native library while an object is live.
+Run the suite with `mise run test`, including the editor reload fixture. Install the matching Godot export templates and run `mise run test --exports` to include the desktop export checks.
+
+To run the same checks directly with CMake, enable the export and reload fixtures.
 
 ```sh
 cmake -S . -B build -DGODOT_EXPORT_TEST=ON -DGODOT_RELOAD_TEST=ON
