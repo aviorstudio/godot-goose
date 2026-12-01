@@ -20,13 +20,15 @@ For direct CMake setup, install Goose `v2026.4`, official single-precision Godot
 cmake -DPROJECT_DIR=../my-game -P tools/setup.cmake
 ```
 
-Open `../my-game/project.godot` in Godot and press **Run Project**. The starter shows “Hello from Goose!” on screen. Edit `addons/goose_game/game.goose` for game code. **Run Project** builds the latest changes and shows Goose compiler diagnostics with source locations in the Output panel.
+Open `../my-game/project.godot` in Godot and press **Run Project**. To launch the editor installed by mise, run `mise exec -- godot --editor --path ../my-game` with `Godot` as the executable name on macOS. The starter shows “Hello from Goose!” on screen. Edit `addons/goose_game/game.goose` for game code. **Run Project** builds the latest changes and shows Goose compiler diagnostics with source locations in the Output panel.
 
 Pass the directory of an existing `project.godot` to the setup command to add Goose. Enable **Goose Build** in **Project Settings → Plugins** for automatic builds. Add a `GooseGame` node to any scene to try it. Setup creates the build configuration and keeps existing scenes, project settings, and Goose source files.
 
 The minimum Godot version is 4.7. CI builds against 4.7.2 and also runs the Linux integration project on 4.7 and 4.8 RC1.
 
 ## Run the examples
+
+Run the CMake commands through `mise exec -- cmake` to use the pinned toolchain.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
