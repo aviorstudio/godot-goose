@@ -1,7 +1,0 @@
-[configuration]
-entry_symbol = "goose_mover_init"
-compatibility_minimum = "4.7.2"
-reloadable = false
-
-[libraries]
-linux.x86_64.single = "res://bin/libgoose_mover.so"

@@ -1,0 +1,9 @@
+[gd_resource type="ArenaLaunchSettings" format=3]
+
+[ext_resource type="PackedScene" path="res://projectile.tscn" id="1"]
+
+[resource]
+launch_lifetime_ms = 250
+launch_mode = 1
+launch_label = "雪 Goose"
+launch_projectile = ExtResource("1")

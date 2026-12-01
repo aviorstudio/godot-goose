@@ -5,7 +5,6 @@
 
 GodotApi godot;
 static GDExtensionInterfaceClassdbGetMethodBind get_method_bind;
-static GDExtensionInterfaceObjectCastTo cast_to;
 static void *node2d_tag;
 static GDExtensionMethodBindPtr translate;
 
@@ -43,8 +42,15 @@ bool goose_godot_load_api(GDExtensionInterfaceGetProcAddress lookup)
     LOAD(godot.variant_from_type, GDExtensionInterfaceGetVariantFromTypeConstructor, get_variant_from_type_constructor)
     LOAD(godot.type_from_variant, GDExtensionInterfaceGetVariantToTypeConstructor, get_variant_to_type_constructor)
     LOAD(godot.variant_type, GDExtensionInterfaceVariantGetType, variant_get_type)
+    LOAD(godot.variant_object_id, GDExtensionInterfaceVariantGetObjectInstanceId, variant_get_object_instance_id)
     LOAD(godot.new_nil, GDExtensionInterfaceVariantNewNil, variant_new_nil)
     LOAD(godot.copy_variant, GDExtensionInterfaceVariantNewCopy, variant_new_copy)
+    LOAD(godot.construct_variant, GDExtensionInterfaceVariantConstruct, variant_construct)
+    LOAD(godot.call_variant, GDExtensionInterfaceVariantCall, variant_call)
+    LOAD(godot.get_indexed, GDExtensionInterfaceVariantGetIndexed, variant_get_indexed)
+    LOAD(godot.set_indexed, GDExtensionInterfaceVariantSetIndexed, variant_set_indexed)
+    LOAD(godot.get_keyed, GDExtensionInterfaceVariantGetKeyed, variant_get_keyed)
+    LOAD(godot.set_keyed, GDExtensionInterfaceVariantSetKeyed, variant_set_keyed)
     LOAD(godot.destroy_variant, GDExtensionInterfaceVariantDestroy, variant_destroy)
     LOAD(godot.get_singleton, GDExtensionInterfaceGlobalGetSingleton, global_get_singleton)
     LOAD(godot.ptrcall, GDExtensionInterfaceObjectMethodBindPtrcall, object_method_bind_ptrcall)
@@ -52,6 +58,7 @@ bool goose_godot_load_api(GDExtensionInterfaceGetProcAddress lookup)
     LOAD(godot.get_instance, GDExtensionInterfaceObjectGetInstanceFromId, object_get_instance_from_id)
     LOAD(godot.get_instance_id, GDExtensionInterfaceObjectGetInstanceId, object_get_instance_id)
     LOAD(godot.set_instance, GDExtensionInterfaceObjectSetInstance, object_set_instance)
+    LOAD(godot.destroy_object, GDExtensionInterfaceObjectDestroy, object_destroy)
     LOAD(godot.construct, GDExtensionInterfaceClassdbConstructObject3, classdb_construct_object3)
     LOAD(godot.register_class, GDExtensionInterfaceClassdbRegisterExtensionClass6, classdb_register_extension_class6)
     LOAD(godot.unregister_class, GDExtensionInterfaceClassdbUnregisterExtensionClass, classdb_unregister_extension_class)
@@ -59,20 +66,18 @@ bool goose_godot_load_api(GDExtensionInterfaceGetProcAddress lookup)
     LOAD(godot.register_property, GDExtensionInterfaceClassdbRegisterExtensionClassProperty, classdb_register_extension_class_property)
     LOAD(godot.register_signal, GDExtensionInterfaceClassdbRegisterExtensionClassSignal, classdb_register_extension_class_signal)
     LOAD(get_method_bind, GDExtensionInterfaceClassdbGetMethodBind, classdb_get_method_bind)
-    LOAD(cast_to, GDExtensionInterfaceObjectCastTo, object_cast_to)
+    LOAD(godot.cast_to, GDExtensionInterfaceObjectCastTo, object_cast_to)
+    LOAD(godot.get_class_tag, GDExtensionInterfaceClassdbGetClassTag, classdb_get_class_tag)
+    LOAD(godot.register_loop, GDExtensionInterfaceRegisterMainLoopCallbacks, register_main_loop_callbacks)
 
     GDExtensionInterfaceVariantGetPtrDestructor get_destructor;
-    GDExtensionInterfaceVariantGetPtrOperatorEvaluator get_operator;
-    GDExtensionInterfaceClassdbGetClassTag get_class_tag;
     LOAD(get_destructor, GDExtensionInterfaceVariantGetPtrDestructor, variant_get_ptr_destructor)
-    LOAD(get_operator, GDExtensionInterfaceVariantGetPtrOperatorEvaluator, variant_get_ptr_operator_evaluator)
-    LOAD(get_class_tag, GDExtensionInterfaceClassdbGetClassTag, classdb_get_class_tag)
+    LOAD(godot.get_operator, GDExtensionInterfaceVariantGetPtrOperatorEvaluator, variant_get_ptr_operator_evaluator)
     #undef LOAD
 
     godot.destroy_name = get_destructor(GDEXTENSION_VARIANT_TYPE_STRING_NAME);
     godot.destroy_string = get_destructor(GDEXTENSION_VARIANT_TYPE_STRING);
-    godot.names_equal = get_operator(GDEXTENSION_VARIANT_OP_EQUAL,
-        GDEXTENSION_VARIANT_TYPE_STRING_NAME, GDEXTENSION_VARIANT_TYPE_STRING_NAME);
+    godot.names_equal = goose_godot_variant_equal(GDEXTENSION_VARIANT_TYPE_STRING_NAME);
     if (!godot.destroy_name || !godot.destroy_string || !godot.names_equal) {
         godot.print_error("Could not bind Godot String and StringName helpers", __func__, __FILE__, __LINE__, false);
         return false;
@@ -80,16 +85,21 @@ bool goose_godot_load_api(GDExtensionInterfaceGetProcAddress lookup)
 
     GodotStringName node2d;
     godot.new_name(&node2d, "Node2D", false);
-    node2d_tag = get_class_tag(&node2d);
+    node2d_tag = godot.get_class_tag(&node2d);
     godot.destroy_name(&node2d);
     translate = goose_godot_bind("Node2D", "translate", 743155724);
     return node2d_tag && translate;
 }
 
+GDExtensionPtrOperatorEvaluator goose_godot_variant_equal(GDExtensionVariantType type)
+{
+    return godot.get_operator(GDEXTENSION_VARIANT_OP_EQUAL, type, type);
+}
+
 static GDExtensionObjectPtr resolve_node2d(uint64_t id)
 {
     GDExtensionObjectPtr object = id ? godot.get_instance(id) : NULL;
-    return object ? cast_to(object, node2d_tag) : NULL;
+    return object ? godot.cast_to(object, node2d_tag) : NULL;
 }
 
 uint8_t goose_godot_node2d_is_valid(uint64_t id)

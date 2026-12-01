@@ -9,7 +9,8 @@ extern void goose_project_event(int64_t class_id, uint64_t object_id, int64_t ev
     double delta, int64_t method);
 
 enum { READY, PROCESS, PHYSICS_PROCESS, EXIT_TREE, METHOD };
-enum { PROPERTY_USAGE_DEFAULT = 6 };
+enum { PROPERTY_USAGE_DEFAULT = 6, PROPERTY_USAGE_GROUP = 64, PROPERTY_USAGE_NIL_IS_VARIANT = 131072 };
+enum { ANY_VARIANT = 255 };
 
 typedef struct Class Class;
 typedef struct Method Method;
@@ -38,16 +39,27 @@ struct Class {
     GodotVariant *defaults;
 };
 
+typedef struct PendingEvent {
+    struct PendingEvent *next;
+    int64_t class_id, event;
+    uint64_t object_id;
+    int64_t method;
+    bool has_argument;
+    GodotVariant argument;
+} PendingEvent;
+
 static GOOSE_THREAD_LOCAL bool scene_thread;
 static bool in_editor, registered, entering, defining;
 static Class *classes;
 static GDExtensionClassLibraryPtr library;
 static GDExtensionInterfaceGetProcAddress lookup_api;
-static GDExtensionMethodBindPtr notification, call_deferred, get_property;
+static GDExtensionMethodBindPtr notification, get_property;
 static GodotStringName empty_name, argument_name, virtual_names[4];
 static GodotString empty_string;
 static GDExtensionConstVariantPtr current_argument;
 static GDExtensionVariantPtr current_result;
+static PendingEvent *pending;
+static PendingEvent **pending_end = &pending;
 
 void goose_host_error(const char *message)
 {
@@ -72,6 +84,7 @@ void goose_host_leave(void)
 {
     current_argument = NULL;
     current_result = NULL;
+    goose_values_cleanup(false);
     entering = false;
 }
 
@@ -116,6 +129,12 @@ static Instance *make_instance(Class *definition, GDExtensionObjectPtr object)
     return instance;
 }
 
+static GDExtensionClassInstancePtr recreate_instance(void *userdata, GDExtensionObjectPtr object)
+{
+    // Godot restores serialized properties after this callback returns.
+    return make_instance(userdata, object);
+}
+
 static GDExtensionObjectPtr create_instance(void *userdata, GDExtensionBool postinitialize)
 {
     Class *definition = userdata;
@@ -126,6 +145,7 @@ static GDExtensionObjectPtr create_instance(void *userdata, GDExtensionBool post
     Instance *instance = make_instance(definition, object);
     if (!instance) {
         goose_host_error("Could not allocate Goose class instance");
+        godot.destroy_object(object);
         return NULL;
     }
     godot.set_instance(object, &definition->name, instance);
@@ -154,36 +174,61 @@ static const GDExtensionPropertyInfo *list_properties(GDExtensionClassInstancePt
     return instance->definition->properties;
 }
 
-static GodotVariant *find_property(Instance *instance, GDExtensionConstStringNamePtr name)
+static size_t property_index(const Instance *instance, GDExtensionConstStringNamePtr name)
 {
     for (size_t i = 0; i < instance->definition->property_count; i++) {
-        if (names_match(name, instance->definition->properties[i].name)) {
-            return &instance->properties[i];
+        const GDExtensionPropertyInfo *property = &instance->definition->properties[i];
+        if (property->usage != PROPERTY_USAGE_GROUP && names_match(name, property->name)) {
+            return i;
         }
     }
-    return NULL;
+    return SIZE_MAX;
 }
 
 static GDExtensionBool get_property_value(GDExtensionClassInstancePtr object,
     GDExtensionConstStringNamePtr name, GDExtensionVariantPtr value)
 {
-    const GodotVariant *property = find_property(object, name);
-    if (!property) {
+    const Instance *instance = object;
+    const size_t index = property_index(instance, name);
+    if (index == SIZE_MAX) {
         return false;
     }
-    godot.copy_variant(value, property);
+    godot.copy_variant(value, &instance->properties[index]);
     return true;
 }
 
 static GDExtensionBool set_property_value(GDExtensionClassInstancePtr object,
     GDExtensionConstStringNamePtr name, GDExtensionConstVariantPtr value)
 {
-    GodotVariant *property = find_property(object, name);
-    if (!property || godot.variant_type(value) != godot.variant_type(property)) {
+    Instance *instance = object;
+    const size_t index = property_index(instance, name);
+    if (index == SIZE_MAX) {
         return false;
     }
-    godot.destroy_variant(property);
-    godot.copy_variant(property, value);
+    const GDExtensionVariantType expected = instance->definition->properties[index].type;
+    const GDExtensionVariantType actual = godot.variant_type(value);
+    if (expected != actual && !(expected == GDEXTENSION_VARIANT_TYPE_OBJECT && actual == GDEXTENSION_VARIANT_TYPE_NIL)) {
+        return false;
+    }
+    godot.destroy_variant(&instance->properties[index]);
+    godot.copy_variant(&instance->properties[index], value);
+    return true;
+}
+
+static GDExtensionBool property_can_revert(GDExtensionClassInstancePtr object, GDExtensionConstStringNamePtr name)
+{
+    return property_index(object, name) != SIZE_MAX;
+}
+
+static GDExtensionBool property_revert_value(GDExtensionClassInstancePtr object,
+    GDExtensionConstStringNamePtr name, GDExtensionVariantPtr value)
+{
+    const Instance *instance = object;
+    const size_t index = property_index(instance, name);
+    if (index == SIZE_MAX) {
+        return false;
+    }
+    godot.copy_variant(value, &instance->definition->defaults[index]);
     return true;
 }
 
@@ -193,11 +238,54 @@ static void dispatch(const Instance *instance, int64_t event, double delta, int6
     goose_project_event(instance->definition->id, instance->id, event, delta, method);
 }
 
-static void lifecycle(const Instance *instance, int64_t event, double delta)
+static void queue_event(int64_t class_id, uint64_t object_id, int64_t event, int64_t method,
+    GDExtensionConstVariantPtr argument)
+{
+    PendingEvent *queued = malloc(sizeof(*queued));
+    if (!queued) {
+        return;
+    }
+    *queued = (PendingEvent){ .class_id = class_id, .event = event, .object_id = object_id,
+        .method = method, .has_argument = argument != NULL };
+    if (argument) {
+        godot.copy_variant(&queued->argument, argument);
+    }
+    *pending_end = queued;
+    pending_end = &queued->next;
+}
+
+void goose_host_lifecycle(int64_t class_id, uint64_t object_id, int64_t event, double delta)
 {
     if (goose_host_enter()) {
-        dispatch(instance, event, delta, 0);
+        goose_project_event(class_id, object_id, event, delta, 0);
         goose_host_leave();
+    } else if (goose_host_running() && entering && (event == READY || event == EXIT_TREE)) {
+        queue_event(class_id, object_id, event, 0, NULL);
+    }
+}
+
+static void lifecycle(const Instance *instance, int64_t event, double delta)
+{
+    goose_host_lifecycle(instance->definition->id, instance->id, event, delta);
+}
+
+static void frame(void)
+{
+    PendingEvent *events = pending;
+    pending = NULL;
+    pending_end = &pending;
+    while (events) {
+        PendingEvent *event = events;
+        events = event->next;
+        if ((event->event == EXIT_TREE || goose_host_object(event->object_id)) && goose_host_enter()) {
+            current_argument = event->has_argument ? &event->argument : NULL;
+            goose_project_event(event->class_id, event->object_id, event->event, 0, event->method);
+            goose_host_leave();
+        }
+        if (event->has_argument) {
+            godot.destroy_variant(&event->argument);
+        }
+        free(event);
     }
 }
 
@@ -234,21 +322,6 @@ static GDExtensionClassCallVirtual get_virtual(void *userdata, GDExtensionConstS
     return NULL;
 }
 
-static void deferred_call(const Instance *instance, const Method *method,
-    const GDExtensionConstVariantPtr *args, GDExtensionInt count)
-{
-    GDExtensionObjectPtr owner = goose_host_object(instance->id);
-    if (owner) {
-        GodotVariant method_name, result;
-        godot.variant_from_type(GDEXTENSION_VARIANT_TYPE_STRING_NAME)(&method_name, (void *)&method->name);
-        const GDExtensionConstVariantPtr deferred_args[] = {&method_name, count ? args[0] : NULL};
-        GDExtensionCallError error;
-        godot.call(call_deferred, owner, deferred_args, count + 1, &result, &error);
-        godot.destroy_variant(&result);
-        godot.destroy_variant(&method_name);
-    }
-}
-
 static void call_registered_method(void *userdata, GDExtensionClassInstancePtr object,
     const GDExtensionConstVariantPtr *args, GDExtensionInt count, GDExtensionVariantPtr result,
     GDExtensionCallError *error)
@@ -260,7 +333,7 @@ static void call_registered_method(void *userdata, GDExtensionClassInstancePtr o
         error->expected = (int32_t)expected;
         return;
     }
-    if (expected && godot.variant_type(args[0]) != method->argument) {
+    if (expected && method->argument != ANY_VARIANT && godot.variant_type(args[0]) != method->argument) {
         error->error = GDEXTENSION_CALL_ERROR_INVALID_ARGUMENT;
         error->argument = 0;
         error->expected = method->argument;
@@ -273,7 +346,13 @@ static void call_registered_method(void *userdata, GDExtensionClassInstancePtr o
         dispatch(object, METHOD, 0, method->id);
         goose_host_leave();
     } else if (method->deferred && goose_host_running() && entering) {
-        deferred_call(object, method, args, count);
+        const Instance *instance = object;
+        queue_event(instance->definition->id, instance->id, METHOD, method->id, count ? args[0] : NULL);
+    }
+    if (method->result != GDEXTENSION_VARIANT_TYPE_NIL && method->result != ANY_VARIANT &&
+        godot.variant_type(result) == GDEXTENSION_VARIANT_TYPE_NIL) {
+        GDExtensionCallError construct_error;
+        godot.construct_variant(method->result, result, NULL, 0, &construct_error);
     }
 }
 
@@ -284,13 +363,19 @@ static void ptrcall_registered_method(void *userdata, GDExtensionClassInstancePt
     const bool has_arg = method->argument != GDEXTENSION_VARIANT_TYPE_NIL;
     GodotVariant argument, result;
     if (has_arg) {
-        godot.variant_from_type(method->argument)(&argument, (void *)args[0]);
+        if (method->argument == ANY_VARIANT) {
+            godot.copy_variant(&argument, args[0]);
+        } else {
+            godot.variant_from_type(method->argument)(&argument, (void *)args[0]);
+        }
     }
     godot.new_nil(&result);
     const GDExtensionConstVariantPtr variant_args[] = { &argument };
     GDExtensionCallError error;
     call_registered_method(userdata, object, variant_args, has_arg, &result, &error);
-    if (method->result != GDEXTENSION_VARIANT_TYPE_NIL) {
+    if (method->result == ANY_VARIANT) {
+        godot.copy_variant(ret, &result);
+    } else if (method->result != GDEXTENSION_VARIANT_TYPE_NIL) {
         if (godot.variant_type(&result) == method->result) {
             godot.type_from_variant(method->result)(ret, &result);
         } else if (method->result == GDEXTENSION_VARIANT_TYPE_INT) {
@@ -325,10 +410,13 @@ uint8_t goose_host_define_class(int64_t id, GooseBytes name, GooseBytes base, in
         .class_userdata = definition,
         .create_instance_func = create_instance,
         .free_instance_func = free_instance,
+        .recreate_instance_func = recreate_instance,
         .get_virtual_func = get_virtual,
         .get_property_list_func = list_properties,
         .get_func = get_property_value,
         .set_func = set_property_value,
+        .property_can_revert_func = property_can_revert,
+        .property_get_revert_func = property_revert_value,
     };
     godot.register_class(library, &definition->name, &definition->base, &info);
     return true;
@@ -337,17 +425,33 @@ uint8_t goose_host_define_class(int64_t id, GooseBytes name, GooseBytes base, in
 static GDExtensionPropertyInfo property_info(GDExtensionVariantType type, GodotStringName *name)
 {
     return (GDExtensionPropertyInfo){
-        .type = type, .name = name, .class_name = &empty_name,
-        .hint_string = &empty_string, .usage = PROPERTY_USAGE_DEFAULT,
+        .type = type == ANY_VARIANT ? GDEXTENSION_VARIANT_TYPE_NIL : type,
+        .name = name, .class_name = &empty_name, .hint_string = &empty_string,
+        .usage = PROPERTY_USAGE_DEFAULT | (type == ANY_VARIANT ? PROPERTY_USAGE_NIL_IS_VARIANT : 0),
     };
+}
+
+static GDExtensionClassMethodArgumentMetadata scalar_metadata(uint8_t kind)
+{
+    if (kind == GDEXTENSION_VARIANT_TYPE_INT) {
+        return GDEXTENSION_METHOD_ARGUMENT_METADATA_INT_IS_INT64;
+    }
+    if (kind == GDEXTENSION_VARIANT_TYPE_FLOAT) {
+        return GDEXTENSION_METHOD_ARGUMENT_METADATA_REAL_IS_DOUBLE;
+    }
+    return GDEXTENSION_METHOD_ARGUMENT_METADATA_NONE;
+}
+
+static bool supported_type(uint8_t kind)
+{
+    return kind < GDEXTENSION_VARIANT_TYPE_VARIANT_MAX || kind == ANY_VARIANT;
 }
 
 uint8_t goose_host_define_method(int64_t class_id, int64_t id, GooseBytes name,
     uint8_t arg, uint8_t result_type, uint8_t deferred)
 {
     Class *definition = defining ? find_class(class_id) : NULL;
-    if (!definition || name.len == 0 || (arg != GDEXTENSION_VARIANT_TYPE_NIL && arg != GDEXTENSION_VARIANT_TYPE_INT) ||
-        (result_type != GDEXTENSION_VARIANT_TYPE_NIL && result_type != GDEXTENSION_VARIANT_TYPE_INT && result_type != GDEXTENSION_VARIANT_TYPE_BOOL) ||
+    if (!definition || name.len == 0 || !supported_type(arg) || !supported_type(result_type) ||
         (deferred && result_type != GDEXTENSION_VARIANT_TYPE_NIL)) {
         return false;
     }
@@ -364,22 +468,22 @@ uint8_t goose_host_define_method(int64_t class_id, int64_t id, GooseBytes name,
     definition->methods = method;
     GDExtensionPropertyInfo argument = property_info(arg, &argument_name);
     GDExtensionPropertyInfo result = property_info(result_type, &empty_name);
-    GDExtensionClassMethodArgumentMetadata int_metadata = GDEXTENSION_METHOD_ARGUMENT_METADATA_INT_IS_INT64;
+    GDExtensionClassMethodArgumentMetadata arg_metadata = scalar_metadata(arg);
     const GDExtensionClassMethodInfo info = {
         .name = &method->name, .method_userdata = method,
         .call_func = call_registered_method, .ptrcall_func = ptrcall_registered_method,
         .method_flags = GDEXTENSION_METHOD_FLAG_NORMAL,
         .has_return_value = result_type != GDEXTENSION_VARIANT_TYPE_NIL, .return_value_info = &result,
-        .return_value_metadata = result_type == GDEXTENSION_VARIANT_TYPE_INT ? int_metadata : GDEXTENSION_METHOD_ARGUMENT_METADATA_NONE,
+        .return_value_metadata = scalar_metadata(result_type),
         .argument_count = arg != GDEXTENSION_VARIANT_TYPE_NIL, .arguments_info = &argument,
-        .arguments_metadata = &int_metadata,
+        .arguments_metadata = &arg_metadata,
     };
     godot.register_method(library, &definition->name, &info);
     return true;
 }
 
-uint8_t goose_host_define_int_property(int64_t class_id, GooseBytes name, int64_t value,
-    int64_t hint, GooseBytes hint_string)
+static uint8_t define_property(int64_t class_id, GooseBytes name, GDExtensionVariantType kind,
+    void *value, int64_t hint, GooseBytes hint_string, uint32_t usage)
 {
     Class *definition = defining ? find_class(class_id) : NULL;
     if (!definition || name.len == 0) {
@@ -405,18 +509,60 @@ uint8_t goose_host_define_int_property(int64_t class_id, GooseBytes name, int64_
     }
     godot.new_name_bytes(property, (const char *)name.data, name.len);
     godot.new_string_bytes(hint_text, (const char *)hint_string.data, hint_string.len);
-    infos[count] = property_info(GDEXTENSION_VARIANT_TYPE_INT, property);
+    infos[count] = property_info(kind, property);
     infos[count].hint = (uint32_t)hint;
     infos[count].hint_string = hint_text;
-    godot.variant_from_type(GDEXTENSION_VARIANT_TYPE_INT)(&defaults[count], &value);
+    infos[count].usage = usage;
+    if (kind == GDEXTENSION_VARIANT_TYPE_NIL || kind == GDEXTENSION_VARIANT_TYPE_OBJECT) {
+        godot.new_nil(&defaults[count]);
+    } else {
+        godot.variant_from_type(kind)(&defaults[count], value);
+    }
     definition->property_count++;
     return true;
+}
+
+uint8_t goose_host_define_int_property(int64_t class_id, GooseBytes name, int64_t value,
+    int64_t hint, GooseBytes hint_string)
+{
+    return define_property(class_id, name, GDEXTENSION_VARIANT_TYPE_INT, &value,
+        hint, hint_string, PROPERTY_USAGE_DEFAULT);
+}
+
+uint8_t goose_host_define_float_property(int64_t class_id, GooseBytes name, double value,
+    int64_t hint, GooseBytes hint_string)
+{
+    return define_property(class_id, name, GDEXTENSION_VARIANT_TYPE_FLOAT, &value,
+        hint, hint_string, PROPERTY_USAGE_DEFAULT);
+}
+
+uint8_t goose_host_define_string_property(int64_t class_id, GooseBytes name, GooseBytes bytes)
+{
+    GodotString value;
+    godot.new_string_bytes(&value, (const char *)bytes.data, bytes.len);
+    const uint8_t ok = define_property(class_id, name, GDEXTENSION_VARIANT_TYPE_STRING, &value,
+        0, (GooseBytes){ (const uint8_t *)"", 0 }, PROPERTY_USAGE_DEFAULT);
+    godot.destroy_string(&value);
+    return ok;
+}
+
+uint8_t goose_host_define_resource_property(int64_t class_id, GooseBytes name, GooseBytes type)
+{
+    // PROPERTY_HINT_RESOURCE_TYPE uses the requested class name in hint_string.
+    return define_property(class_id, name, GDEXTENSION_VARIANT_TYPE_OBJECT, NULL, 17,
+        type, PROPERTY_USAGE_DEFAULT);
+}
+
+uint8_t goose_host_define_property_group(int64_t class_id, GooseBytes name, GooseBytes prefix)
+{
+    return define_property(class_id, name, GDEXTENSION_VARIANT_TYPE_NIL, NULL, 0,
+        prefix, PROPERTY_USAGE_GROUP);
 }
 
 uint8_t goose_host_define_signal(int64_t class_id, GooseBytes name, uint8_t arg)
 {
     const Class *definition = defining ? find_class(class_id) : NULL;
-    if (!definition || name.len == 0 || (arg != GDEXTENSION_VARIANT_TYPE_NIL && arg != GDEXTENSION_VARIANT_TYPE_INT)) {
+    if (!definition || name.len == 0 || !supported_type(arg)) {
         return false;
     }
     GodotStringName signal;
@@ -450,6 +596,19 @@ void goose_host_return_bool(uint8_t value)
     }
 }
 
+uint64_t goose_host_argument_variant(void)
+{
+    return goose_value_copy(current_argument);
+}
+
+void goose_host_return_variant(uint64_t id)
+{
+    GDExtensionVariantPtr value = goose_value_lookup(id);
+    if (current_result && value) {
+        godot.copy_variant(current_result, value);
+    }
+}
+
 int64_t goose_host_get_int_property(uint64_t id, GooseBytes name)
 {
     GDExtensionObjectPtr owner = goose_host_object(id);
@@ -478,14 +637,13 @@ static void initialize(void *userdata, GDExtensionInitializationLevel level)
         return;
     }
     notification = goose_host_method("Object", "notification", 4023243586);
-    call_deferred = goose_host_method("Object", "call_deferred", 3400424181);
     get_property = goose_host_method("Object", "get", 2760726917);
     GDExtensionMethodBindPtr editor_hint = goose_host_method("Engine", "is_editor_hint", 36873697);
     GodotStringName engine_name;
     godot.new_name(&engine_name, "Engine", false);
     GDExtensionObjectPtr engine = godot.get_singleton(&engine_name);
     godot.destroy_name(&engine_name);
-    if (!notification || !call_deferred || !get_property || !editor_hint || !engine) {
+    if (!notification || !get_property || !editor_hint || !engine) {
         goose_host_error("Could not load the Goose project host methods");
         return;
     }
@@ -505,7 +663,10 @@ static void initialize(void *userdata, GDExtensionInitializationLevel level)
     defining = true;
     const bool success = goose_project_register();
     defining = false;
-    if (!success) {
+    goose_values_cleanup(false);
+    const GDExtensionMainLoopCallbacks loop = { .frame_func = frame };
+    godot.register_loop(library, &loop);
+    if (!success || !goose_scripts_start(lookup_api, library, in_editor)) {
         goose_host_error("Goose project registration failed");
     }
 }
@@ -516,6 +677,9 @@ static void deinitialize(void *userdata, GDExtensionInitializationLevel level)
         return;
     }
     registered = false;
+    frame();
+    goose_values_cleanup(true);
+    goose_scripts_stop();
     while (classes) {
         Class *definition = classes;
         classes = definition->next;

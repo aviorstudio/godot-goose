@@ -3,7 +3,6 @@ config_version=5
 [application]
 config/name="GooseMover"
 run/main_scene="res://mover.tscn"
-run/main_scene.smoke_test="res://tests/smoke.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [display]

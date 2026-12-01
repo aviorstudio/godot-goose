@@ -1,2 +1,2 @@
 main_thread_only = true;
-exclude = ["build", "examples"];
+exclude = ["build", "examples", "tests", "tools"];

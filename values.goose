@@ -1,0 +1,122 @@
+namespace godot;
+
+import project;
+
+struct Variant {
+    id: u64,
+}
+
+struct Vector2 {
+    x: f32,
+    y: f32,
+}
+
+struct Vector3 {
+    x: f32,
+    y: f32,
+    z: f32,
+}
+
+struct Color {
+    r: f32,
+    g: f32,
+    b: f32,
+    a: f32,
+}
+
+struct Node {
+    id: u64,
+}
+
+struct Timer {
+    id: u64,
+}
+
+struct PackedScene {
+    value: Variant,
+}
+
+let TYPE_STRING_NAME: u8 = 21;
+let TYPE_NODE_PATH:   u8 = 22;
+let TYPE_CALLABLE:    u8 = 25;
+
+extern fn native_int(value: i64) -> u64 = "goose_value_int";
+extern fn native_float(value: f64) -> u64 = "goose_value_float";
+extern fn native_bool(value: bool) -> u64 = "goose_value_bool";
+extern fn native_object(id: u64) -> u64 = "goose_value_object";
+extern fn native_vector(kind: u8, a: f32, b: f32, c: f32, d: f32) -> u64 = "goose_value_vector";
+extern fn native_text(kind: u8, text: const u8[:]) -> u64 = "goose_value_text";
+extern fn new_collection(kind: u8) -> u64 = "goose_value_new_collection";
+extern fn native_callable(owner: u64, method: const u8[:]) -> u64 = "goose_value_callable";
+extern fn native_type(id: u64) -> u8 = "goose_value_type";
+extern fn native_valid(id: u64) -> bool = "goose_value_valid";
+extern fn native_as_int(id: u64) -> i64 = "goose_value_as_int";
+extern fn native_as_float(id: u64) -> f64 = "goose_value_as_float";
+extern fn native_as_bool(id: u64) -> bool = "goose_value_as_bool";
+extern fn native_as_object(id: u64) -> u64 = "goose_value_as_object";
+extern fn native_utf8_size(id: u64, capacity: i64, data: u8[:]) -> i64 = "goose_value_utf8_slice";
+extern fn native_retain(id: u64) -> bool = "goose_value_retain";
+extern fn native_release(id: u64) = "goose_value_release";
+extern fn native_at(id: u64, index: i64) -> u64 = "goose_value_at";
+extern fn native_set_at(id: u64, index: i64, value: u64) -> bool = "goose_value_set_at";
+extern fn native_get(id: u64, key: u64) -> u64 = "goose_value_get";
+extern fn native_set(id: u64, key: u64, value: u64) -> bool = "goose_value_set";
+extern fn native_call(id: u64, method: const u8[:], arguments: const u64[:]) -> u64 = "goose_value_call";
+extern fn engine_call(method: u32, owner: u64, arguments: const u64[:]) -> u64 = "goose_engine_call";
+extern fn native_argument() -> u64 = "goose_host_argument_variant";
+extern fn native_return(value: u64) = "goose_host_return_variant";
+
+fn valid(value: Variant) -> bool { native_valid(value.id) }
+fn argument() -> Variant { Variant { native_argument() } }
+fn return_value(value: Variant) { native_return(value.id); }
+fn kind(value: Variant) -> u8 { native_type(value.id) }
+fn box(value: i64) -> Variant { Variant { native_int(value) } }
+fn box(value: f64) -> Variant { Variant { native_float(value) } }
+fn box(value: bool) -> Variant { Variant { native_bool(value) } }
+fn box(value: Vector2) -> Variant { Variant { native_vector(TYPE_VECTOR2, value.x, value.y, 0.0, 0.0) } }
+fn box(value: Vector3) -> Variant { Variant { native_vector(TYPE_VECTOR3, value.x, value.y, value.z, 0.0) } }
+fn box(value: Color) -> Variant { Variant { native_vector(TYPE_COLOR, value.r, value.g, value.b, value.a) } }
+fn box(value: const u8[:]) -> Variant { Variant { native_text(TYPE_STRING, value) } }
+fn object_value(id: u64) -> Variant { Variant { native_object(id) } }
+fn string_name(text: const u8[:]) -> Variant { Variant { native_text(TYPE_STRING_NAME, text) } }
+fn node_path(text: const u8[:]) -> Variant { Variant { native_text(TYPE_NODE_PATH, text) } }
+fn callable(owner: u64, method: const u8[:]) -> Variant { Variant { native_callable(owner, method) } }
+fn array() -> Variant { Variant { new_collection(TYPE_ARRAY) } }
+fn dictionary() -> Variant { Variant { new_collection(TYPE_DICTIONARY) } }
+fn packed_bytes() -> Variant { Variant { new_collection(TYPE_PACKED_BYTE_ARRAY) } }
+
+fn as_int(value: Variant) -> i64 { native_as_int(value.id) }
+fn as_float(value: Variant) -> f64 { native_as_float(value.id) }
+fn as_bool(value: Variant) -> bool { native_as_bool(value.id) }
+fn object_id(value: Variant) -> u64 { native_as_object(value.id) }
+
+fn utf8(value: Variant) -> u8[>..] {
+    var bytes: u8[>..] = [];
+    let size = native_utf8_size(value.id, 0, bytes);
+    if size > 0 {
+        bytes.resize(size, 0);
+        native_utf8_size(value.id, size, bytes);
+    }
+    return bytes;
+}
+
+// Values are normally scoped to the current callback. Retain the handle before
+// storing it across callbacks, and release it when its owner is finished.
+fn retain(value: Variant) -> bool { native_retain(value.id) }
+fn release(value: Variant) { native_release(value.id); }
+fn at(value: Variant, index: i64) -> Variant { Variant { native_at(value.id, index) } }
+fn set_at(value: Variant, index: i64, item: Variant) -> bool { native_set_at(value.id, index, item.id) }
+fn get(value: Variant, key: Variant) -> Variant { Variant { native_get(value.id, key.id) } }
+fn set(value: Variant, key: Variant, item: Variant) -> bool { native_set(value.id, key.id, item.id) }
+
+fn call(value: Variant, method: const u8[:], arguments: const Variant[:]) -> Variant {
+    var ids: u64[>..] = [];
+    for argument in arguments { ids.push(argument.id); }
+    return Variant { native_call(value.id, method, ids) };
+}
+
+fn invoke(method: u32, owner: u64, arguments: const Variant[:]) -> Variant {
+    var ids: u64[>..] = [];
+    for argument in arguments { ids.push(argument.id); }
+    return Variant { engine_call(method, owner, ids) };
+}
