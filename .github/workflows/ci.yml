@@ -90,6 +90,7 @@ jobs:
           project="$RUNNER_TEMP/goose-ios"
           cmake "-DPROJECT_DIR=$project" -DGOOSE_IOS=ON -P tools/setup.cmake
           cp tests/toolchain/ios_export_presets.cfg "$project/export_presets.cfg"
+          printf '[preset.0.options]\napplication/app_store_team_id="0000000000"\n' > "$project/.godot/export_credentials.cfg"
           godot --headless --path "$project" --import --log-file "$project/import.log"
           godot --headless --path "$project" --export-release iOS "$RUNNER_TEMP/GooseIOS.ipa" --log-file "$project/export.log"
           if grep -F 'ERROR:' "$project/import.log" "$project/export.log"; then exit 1; fi

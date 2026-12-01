@@ -6,6 +6,8 @@ from pathlib import Path
 import shutil
 import sys
 import tarfile
+import time
+import urllib.error
 import urllib.request
 from zipfile import ZipFile
 
@@ -40,8 +42,15 @@ PLATFORMS = {
 def download(directory, repository, version, name, digest):
     destination = directory / name
     url = f"https://github.com/{repository}/releases/download/{version}/{name}"
-    with urllib.request.urlopen(url, timeout=120) as response, destination.open("wb") as file:
-        shutil.copyfileobj(response, file)
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(url, timeout=120) as response, destination.open("wb") as file:
+                shutil.copyfileobj(response, file)
+            break
+        except urllib.error.HTTPError as error:
+            if error.code < 500 or attempt == 2:
+                raise
+            time.sleep(2 ** attempt)
     with destination.open("rb") as file:
         hasher = hashlib.sha256()
         for block in iter(lambda: file.read(1024 * 1024), b""):
