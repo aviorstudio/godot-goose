@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Build Godot 4 games in Goose. Set up a project, see how the binding works, and try the Mover and Arena examples.">
+  <meta name="theme-color" content="#10172a">
+  <title>godot-goose · Goose bindings for Godot 4</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="stylesheet" href="guide.css">
+  <script src="guide.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <nav class="wrap nav" aria-label="Main navigation">
+      <a class="wordmark" href="#main"><img src="icon.svg" width="30" height="30" alt=""><span class="brand-text">godot<span>-</span>goose</span></a>
+      <div class="nav-links">
+        <a href="#setup">Setup</a>
+        <a href="#runtime">How it works</a>
+        <a href="#examples">Examples</a>
+        <a class="repo" href="https://github.com/aviorstudio/godot-goose">GitHub</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="title">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow">Godot 4.7+ <span aria-hidden="true">/</span> GDExtension</p>
+          <h1 id="title">Godot games in <em>Goose.</em></h1>
+          <p class="hero-copy">Write classes, Inspector properties, signals, and game logic in Goose. Build and play them from the Godot editor.</p>
+          <div class="hero-links">
+            <a class="button primary" href="#setup">Set up a project</a>
+            <a class="button secondary" href="#examples">Explore examples</a>
+          </div>
+        </div>
+
+        <figure class="build-diagram" aria-labelledby="build-caption">
+          <figcaption id="build-caption">From source to scene</figcaption>
+          <ol class="build-flow">
+            <li><span class="step-tag">Source</span><strong>game.goose</strong><span>Classes and game behavior</span></li>
+            <li><span class="step-tag">Build</span><strong>Goose + CMake</strong><span>Compile and link the native adapter</span></li>
+            <li><span class="step-tag">Load</span><strong>GDExtension</strong><span>Godot loads the library into your project</span></li>
+          </ol>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section wrap" id="setup" aria-labelledby="setup-title">
+      <div class="section-intro">
+        <h2 id="setup-title">Your first Goose project</h2>
+        <p>Install <a href="https://mise.jdx.dev/getting-started.html">mise</a> 2026.9.12 or later and the C toolchain for your platform. Mise installs Goose, Godot, CMake, and Ninja from the project lockfile.</p>
+      </div>
+      <dl class="platforms">
+        <div><dt>Linux x86-64</dt><dd>GCC or Clang</dd></div>
+        <div><dt>Windows x64</dt><dd>Visual Studio 2022 Build Tools with Desktop development with C++</dd></div>
+        <div><dt>macOS arm64</dt><dd>Xcode Command Line Tools</dd></div>
+      </dl>
+
+      <div class="setup-grid">
+        <div>
+          <h3>Create the starter</h3>
+          <div class="code-block">
+            <div class="code-header"><span>Terminal</span><button type="button" class="copy" data-copy="setup-code" aria-label="Copy setup commands" hidden>Copy</button></div>
+            <pre><code id="setup-code">git clone https://github.com/aviorstudio/godot-goose.git
+cd godot-goose
+mise trust
+mise install
+mise run setup ../my-game</code></pre>
+          </div>
+          <details>
+            <summary>Add Goose to an existing project</summary>
+            <p>Pass the directory containing its <code>project.godot</code> to <code>mise run setup</code>. Enable <strong>Goose Build</strong> under <strong>Project Settings → Plugins</strong>, then add a <code>GooseGame</code> node to a scene.</p>
+          </details>
+        </div>
+        <div>
+          <h3>Open, run, and edit</h3>
+          <p>Open <code>../my-game/project.godot</code> and press <strong>Run Project</strong>. The starter displays “Hello from Goose!”</p>
+          <p>Edit <code>addons/goose_game/game.goose</code>. The next run rebuilds the extension and puts compiler diagnostics in Godot’s Output panel.</p>
+          <div class="code-block">
+            <div class="code-header"><span>Open the pinned editor</span><button type="button" class="copy" data-copy="editor-code" aria-label="Copy Godot editor command" hidden>Copy</button></div>
+            <pre><code id="editor-code">mise exec -- godot --editor --path ../my-game</code></pre>
+          </div>
+          <p class="detail">Use <code>Godot</code> as the executable name on macOS.</p>
+        </div>
+      </div>
+      <p class="detail"><a href="https://github.com/aviorstudio/godot-goose#start-a-godot-project">Direct CMake setup and tool versions</a></p>
+    </section>
+
+    <section class="runtime" id="runtime" aria-labelledby="runtime-title">
+      <div class="section wrap">
+        <div class="section-intro">
+          <h2 id="runtime-title">How a scene calls Goose</h2>
+          <p>Register classes and callbacks in <code>goose_project_register</code>. Godot calls the extension as the scene runs. Goose responds with game logic and can call back into the engine through <code>godot::</code>.</p>
+        </div>
+        <figure class="runtime-diagram" aria-labelledby="runtime-caption">
+          <figcaption id="runtime-caption">A node becomes ready</figcaption>
+          <ol class="runtime-flow">
+            <li><span>Godot scene</span><strong>_ready</strong><p>The engine sends its ready callback.</p></li>
+            <li><span>Native adapter</span><strong>GDExtension ABI</strong><p>The adapter forwards the event and object ID.</p></li>
+            <li><span>Goose code</span><strong>goose_project_event</strong><p>Your handler uses <code>godot::</code> to update the scene.</p></li>
+          </ol>
+        </figure>
+        <div class="runtime-detail">
+          <div>
+            <h3>Set a label from Goose</h3>
+            <p>The starter registers <code>GooseGame</code> as a <code>Label</code> with <code>READY_MASK</code>. Its handler sets the text when Godot sends <code>READY</code>.</p>
+            <p class="detail">The adapter manages callbacks and engine value lifetimes. Your game code is written in Goose.</p>
+          </div>
+          <div class="code-block">
+            <div class="code-header"><span>game.goose</span><button type="button" class="copy" data-copy="handler-code" aria-label="Copy Goose event handler" hidden>Copy</button></div>
+            <pre><code id="handler-code">export fn goose_project_event(class_id: i64, id: u64,
+    event: i64, delta: f64, method: i64) {
+    guard event == godot::READY else { return; }
+    let message = "Hello from Goose!";
+    guard godot::set_property(id, "text",
+        godot::box(message)) else { return; }
+    print(message);
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="examples" aria-labelledby="examples-title">
+      <div class="section-intro">
+        <h2 id="examples-title">Run the examples</h2>
+        <p>Build from the repository root, then open a staged project in Godot. Edit the sources under <code>examples/</code> and build again to try your changes.</p>
+      </div>
+      <div class="code-block example-command">
+        <div class="code-header"><span>Terminal</span><button type="button" class="copy" data-copy="examples-code" aria-label="Copy example build commands" hidden>Copy</button></div>
+        <pre><code id="examples-code">mise exec -- cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+mise exec -- cmake --build build --config Release --target mover arena</code></pre>
+      </div>
+      <div class="examples">
+        <article class="example">
+          <div class="example-image mover-image"><img src="mover.png" alt="The Mover example running with two colored nodes on a dark stage." width="640" height="240" loading="lazy"></div>
+          <h3>Mover</h3>
+          <p>Two native Goose nodes move at different speeds. Change <code>speed</code> in the Inspector and inspect the <code>advanced</code> signal.</p>
+          <p>Open <code>build/mover/project.godot</code>.</p>
+          <a class="text-link" href="https://github.com/aviorstudio/godot-goose/tree/main/examples/mover">Explore the Mover source</a>
+        </article>
+        <article class="example">
+          <div class="example-image arena-image"><img src="arena.png" alt="The Goose Arena example running after a projectile launch, with a shot counter." width="640" height="300" loading="lazy"></div>
+          <h3>Arena</h3>
+          <p>Press <kbd>Space</kbd> to launch a projectile. An attached Goose script moves it, a timer removes it, and a signal updates the shot counter.</p>
+          <p>Open <code>build/arena/project.godot</code>. Edit <code>launch_settings.tres</code> to tune the projectile lifetime.</p>
+          <a class="text-link" href="https://github.com/aviorstudio/godot-goose/tree/main/examples/arena">Explore the Arena source</a>
+        </article>
+      </div>
+      <aside class="further" aria-label="Testing and exports">
+        <div><h3>Test the bindings</h3><p>Run <code>mise run test</code> from the checkout. Add <code>--exports</code> after installing the matching Godot templates.</p></div>
+        <div><h3>Export a game</h3><p>The staged examples include a desktop export preset. Android and iOS require their platform SDKs. <a href="https://github.com/aviorstudio/godot-goose#mobile-exports">Mobile export setup</a></p></div>
+      </aside>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-content">
+      <a class="wordmark" href="#main">godot<span>-</span>goose</a>
+      <a href="https://github.com/aviorstudio/godot-goose">Source on GitHub</a>
+    </div>
+  </footer>
+  <div id="copy-message" class="sr-only" aria-live="polite"></div>
+</body>
+</html>
