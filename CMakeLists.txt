@@ -7,12 +7,16 @@ option(GODOT_EXPORT_TEST "Verify exports using installed Godot export templates"
 goose_godot_add_project(mover examples/mover/mover.goose "project.godot;mover.tscn")
 goose_godot_add_project(arena examples/arena/arena.goose
     "project.godot;arena.tscn;projectile.tscn;projectile.goose;launch_settings.tres")
+set(playable_examples rally circuit ridge beacon)
+foreach(game IN LISTS playable_examples)
+    goose_godot_add_project(${game} examples/${game}/${game}.goose "project.godot;game.tscn")
+endforeach()
 goose_godot_add_project(integration tests/integration/fixture.goose
     "project.godot;test_driver.gd;test_driver.tscn;child.tscn;attached.goose;fixture.goose")
 
 enable_testing()
 
-foreach(target mover arena integration)
+foreach(target IN ITEMS mover arena ${playable_examples} integration)
     set(project_dir "${CMAKE_CURRENT_BINARY_DIR}/${target}")
     set(logs "${CMAKE_CURRENT_BINARY_DIR}/${target}-generated")
     add_test(NAME import_${target} COMMAND "${GODOT_EXECUTABLE}" --headless --path "${project_dir}" --import

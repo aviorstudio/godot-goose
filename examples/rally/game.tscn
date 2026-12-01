@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[node name="Game" type="VectorRally"]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Title" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 14.0
+theme_override_colors/font_color = Color(0.82, 0.96, 0.94, 1)
+theme_override_font_sizes/font_size = 30
+text = "Vector Rally"
+
+[node name="Status" type="Label" parent="HUD"]
+offset_left = 26.0
+offset_top = 57.0
+theme_override_font_sizes/font_size = 18
+
+[node name="Controls" type="Label" parent="HUD"]
+offset_left = 26.0
+offset_top = 423.0
+theme_override_colors/font_color = Color(0.68, 0.77, 0.88, 1)
+theme_override_font_sizes/font_size = 16
+text = "Arrow keys  Move     Space  Serve     R  Restart"

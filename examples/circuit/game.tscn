@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[node name="Game" type="CircuitDrop"]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Title" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 14.0
+theme_override_colors/font_color = Color(0.82, 0.96, 0.94, 1)
+theme_override_font_sizes/font_size = 30
+text = "Circuit Drop"
+
+[node name="Status" type="Label" parent="HUD"]
+offset_left = 26.0
+offset_top = 57.0
+theme_override_font_sizes/font_size = 18
+
+[node name="Controls" type="Label" parent="HUD"]
+offset_left = 26.0
+offset_top = 543.0
+theme_override_colors/font_color = Color(0.68, 0.77, 0.88, 1)
+theme_override_font_sizes/font_size = 16
+text = "Arrows  Move / rotate     Space  Drop     R  Restart"
+
+[node name="Next" type="Label" parent="HUD"]
+offset_left = 422.0
+offset_top = 124.0
+theme_override_colors/font_color = Color(0.56, 0.91, 1, 1)
+theme_override_font_sizes/font_size = 22
+text = "NEXT PIECE"
+
+[node name="Goal" type="Label" parent="HUD"]
+offset_left = 396.0
+offset_top = 300.0
+theme_override_colors/font_color = Color(0.69, 0.74, 0.88, 1)
+theme_override_font_sizes/font_size = 18
+text = "Fill 8 horizontal circuits.\nClear more rows in one\ndrop to score a bonus."
