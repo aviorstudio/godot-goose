@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: godot-goose-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integration:
+    name: Godot ${{ matrix.os }} integration and export
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022, macos-26]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Install locked toolchain
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          version: "2026.9.12"
+          install_args: --locked
+
+      - name: Restore Godot export template
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ${{ runner.temp }}/godot-export-cache
+          key: godot-template-${{ matrix.os }}-4.7.2-stable-f298490b-mobile
+
+      - name: Install Godot export templates
+        id: templates
+        run: python tools/ci_install.py "${{ runner.os }}"
+
+      - name: Check the mise setup task
+        env:
+          STARTER_DIR: ${{ runner.temp }}/mise starter
+        run: mise run setup "$STARTER_DIR"
+        shell: bash
+
+      - name: Build and verify
+        run: mise run test --exports
+
+      - name: Verify the same Linux binary on additional Godot versions
+        if: runner.os == 'Linux'
+        run: |
+          python tools/ci_install.py compatibility
+          for version in 4.7-stable 4.8-rc1; do
+            project="$RUNNER_TEMP/compat-$version"
+            cp -R build/integration "$project"
+            godot="$RUNNER_TEMP/compat-godot/Godot_v${version}_linux.x86_64"
+            mise exec -- cmake "-DARTIFACT=$godot" "-DPROJECT_DIR=$project" "-DLOG=$project/run.log" -DINTEGRATION=1 -P tests/run_game.cmake
+          done
+
+      - name: Build and verify an Android APK
+        if: runner.os == 'Linux'
+        run: |
+          project="$RUNNER_TEMP/goose-android"
+          mise exec -- cmake "-DPROJECT_DIR=$project" "-DANDROID_NDK=$ANDROID_NDK_LATEST_HOME" -P tools/setup.cmake
+          cp tests/toolchain/android_export_presets.cfg "$project/export_presets.cfg"
+          settings="$RUNNER_TEMP/goose-android-config"
+          mkdir -p "$settings/godot"
+          cat > "$settings/godot/editor_settings-4.7.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME_17_X64"
+          EOF
+          export XDG_CONFIG_HOME="$settings"
+          mise exec -- godot --headless --path "$project" --import --log-file "$project/import.log"
+          mise exec -- godot --headless --path "$project" --export-release Android "$RUNNER_TEMP/goose.apk" --log-file "$project/export.log"
+          if grep -F 'ERROR:' "$project/import.log" "$project/export.log"; then exit 1; fi
+          for abi in arm64-v8a x86_64; do
+            unzip -p "$RUNNER_TEMP/goose.apk" "lib/$abi/libgoose_game-*.so" > "$RUNNER_TEMP/goose-$abi.so"
+            readelf -Ws "$RUNNER_TEMP/goose-$abi.so" | grep 'goose_project_init'
+          done
+
+      - name: Build and verify an iOS Xcode export
+        if: ${{ !cancelled() && runner.os == 'macOS' && steps.templates.outcome == 'success' }}
+        run: |
+          project="$RUNNER_TEMP/goose-ios"
+          mise exec -- cmake "-DPROJECT_DIR=$project" -DGOOSE_IOS=ON -P tools/setup.cmake
+          cp tests/toolchain/ios_export_presets.cfg "$project/export_presets.cfg"
+          printf '[preset.0.options]\napplication/app_store_team_id="0000000000"\n' > "$project/.godot/export_credentials.cfg"
+          mise exec -- Godot --headless --path "$project" --import --log-file "$project/import.log"
+          mise exec -- Godot --headless --path "$project" --export-release iOS "$RUNNER_TEMP/GooseIOS.ipa" --log-file "$project/export.log"
+          if grep -F 'ERROR:' "$project/import.log" "$project/export.log"; then exit 1; fi
+          test -f "$RUNNER_TEMP/GooseIOS.xcodeproj/project.pbxproj"
+          framework=$(find "$RUNNER_TEMP/GooseIOS/dylibs" -name 'libgoose_game-*.framework' -type d)
+          test -n "$framework"
+          name=$(basename "$framework" .framework)
+          lipo "$framework/$name" -verify_arch arm64
+          nm -gU "$framework/$name" | grep '_goose_project_init'

@@ -1,0 +1,16 @@
+config_version=5
+
+[application]
+config/name="GooseMover"
+run/main_scene="res://mover.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[display]
+window/size/viewport_width=640
+window/size/viewport_height=240
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+textures/vram_compression/import_s3tc_bptc=true
+environment/defaults/default_clear_color=Color(0.06, 0.08, 0.12, 1)

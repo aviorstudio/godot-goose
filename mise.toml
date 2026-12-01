@@ -1,0 +1,39 @@
+min_version = "2026.9.12"
+
+[settings]
+lockfile_platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+
+[tools]
+cmake = "4.5.1"
+ninja = "1.13.2"
+"github:aardappel/goose" = { version = "2026.4", version_prefix = "v" }
+
+[tools."github:godotengine/godot-builds"]
+version = "4.7.2-stable"
+
+[tools."github:godotengine/godot-builds".platforms.linux-x64]
+asset_pattern = "Godot_v{{ version }}_linux.x86_64.zip"
+rename_exe = "godot"
+
+[tools."github:godotengine/godot-builds".platforms.windows-x64]
+asset_pattern = "Godot_v{{ version }}_win64.exe.zip"
+rename_exe = { "*_win64.exe" = "godot.exe", "*_win64_console.exe" = "godot_console.exe" }
+
+[tools."github:godotengine/godot-builds".platforms.macos-arm64]
+asset_pattern = "Godot_v{{ version }}_macos.universal.zip"
+bin_path = "Godot.app/Contents/MacOS"
+
+[tasks.setup]
+description = "Create a Godot project or add Goose to an existing project"
+usage = 'arg "<project>" help="Path to the Godot project"'
+run = 'cmake "-DPROJECT_DIR=$usage_project" -P tools/setup.cmake'
+run_windows = 'cmake "-DPROJECT_DIR=%usage_project%" -P tools/setup.cmake'
+
+[tasks.test]
+description = "Build and test the bindings, examples, and editor reload"
+usage = 'flag "--exports" help="Also test desktop exports with the installed Godot templates"'
+run = [
+    'cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DGODOT_RELOAD_TEST=ON -DGODOT_EXPORT_TEST={{ usage.exports | default(value=false) }}{% if os() == "windows" %} -A x64{% endif %}',
+    "cmake --build build --config Release --parallel 3",
+    "ctest --test-dir build -C Release --output-on-failure",
+]

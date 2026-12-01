@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[node name="MoverDemo" type="Node2D"]
+
+[node name="First" type="GooseMover" parent="."]
+position = Vector2(56, 76)
+speed = 48.0
+
+[node name="Marker" type="Polygon2D" parent="First"]
+color = Color(0.42, 0.84, 0.63, 1)
+polygon = PackedVector2Array(-12, -9, 8, -9, 16, 0, 8, 9, -12, 9)
+
+[node name="Second" type="GooseMover" parent="."]
+position = Vector2(56, 162)
+speed = 96.0
+
+[node name="Marker" type="Polygon2D" parent="Second"]
+color = Color(0.96, 0.69, 0.42, 1)
+polygon = PackedVector2Array(-12, -9, 8, -9, 16, 0, 8, 9, -12, 9)
+
+[connection signal="advanced" from="First" to="First" method="on_advanced"]
+[connection signal="advanced" from="Second" to="Second" method="on_advanced"]
