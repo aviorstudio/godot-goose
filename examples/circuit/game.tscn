@@ -21,7 +21,7 @@ offset_left = 26.0
 offset_top = 543.0
 theme_override_colors/font_color = Color(0.68, 0.77, 0.88, 1)
 theme_override_font_sizes/font_size = 16
-text = "Arrows  Move / rotate     Space  Drop     R  Restart"
+text = "Arrows  Move / rotate     Space  Drop     C  Hold     R  Restart"
 
 [node name="Next" type="Label" parent="HUD"]
 offset_left = 422.0
@@ -32,7 +32,14 @@ text = "NEXT PIECE"
 
 [node name="Goal" type="Label" parent="HUD"]
 offset_left = 396.0
-offset_top = 300.0
+offset_top = 420.0
 theme_override_colors/font_color = Color(0.69, 0.74, 0.88, 1)
 theme_override_font_sizes/font_size = 18
 text = "Fill 8 horizontal circuits.\nClear more rows in one\ndrop to score a bonus."
+
+[node name="Hold" type="Label" parent="HUD"]
+offset_left = 422.0
+offset_top = 270.0
+theme_override_colors/font_color = Color(0.56, 0.91, 1, 1)
+theme_override_font_sizes/font_size = 22
+text = "HELD PIECE"

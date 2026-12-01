@@ -11,6 +11,10 @@ window/size/viewport_height=580
 window/stretch/mode="canvas_items"
 
 [input]
+hold_piece={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":67)]
+}
 restart_game={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"physical_keycode":82)]

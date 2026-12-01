@@ -21,4 +21,4 @@ offset_left = 26.0
 offset_top = 423.0
 theme_override_colors/font_color = Color(0.68, 0.77, 0.88, 1)
 theme_override_font_sizes/font_size = 16
-text = "Arrow keys  Move     Space  Serve     R  Restart"
+text = "↑ / ↓  P1     W / S  P2     Space  Serve     2  CPU / Local     R  Restart"

@@ -11,6 +11,10 @@ window/size/viewport_height=540
 window/stretch/mode="canvas_items"
 
 [input]
+vault_attack={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":88)]
+}
 restart_game={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"physical_keycode":82)]

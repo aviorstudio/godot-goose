@@ -20,6 +20,8 @@ struct Cell { x: i64, y: i64 }
 var board: i64[>..] = [];
 var kind = 0;
 var next = 0;
+var held = -1;
+var hold_used = false;
 var turn = 0;
 var position = Cell { 4, 0 };
 var cleared = 0;
@@ -80,14 +82,28 @@ fn report(message: const u8[:]) {
     godot::set_text(status, str("POINTS  ", points, "     ROWS  ", cleared, " / 8     |     ", message));
 }
 
-fn spawn() {
-    kind = sequence[next % sequence.len];
-    next++;
+fn start_piece(shape: i64) {
+    kind = shape;
     position = Cell { 3, 0 };
     turn = 0;
     fall_timer = 0.45;
     finished = !fits(kind, turn, position);
     if finished { report("Board full. Press R to retry."); }
+}
+
+fn spawn() {
+    start_piece(sequence[next % sequence.len]);
+    next++;
+    hold_used = false;
+}
+
+fn hold_piece() {
+    guard !hold_used else { return; }
+    let previous = held;
+    held = kind;
+    if previous < 0 { spawn(); } else { start_piece(previous); }
+    hold_used = true;
+    if !finished { report("Piece held. Drop a piece to swap again."); }
 }
 
 fn reset() {
@@ -96,6 +112,7 @@ fn reset() {
     cleared = 0;
     points = 0;
     next = 0;
+    held = -1;
     last_shift = 0;
     shift_timer = 0.0;
     spawn();
@@ -151,6 +168,10 @@ fn tick(dt: f32) {
         return;
     }
     guard !finished else { return; }
+    if godot::is_action_just_pressed("hold_piece") {
+        hold_piece();
+        return;
+    }
     var direction = 0;
     if godot::is_action_pressed("ui_left") { direction--; }
     if godot::is_action_pressed("ui_right") { direction++; }
@@ -226,6 +247,9 @@ fn draw(canvas: godot::CanvasItem) {
         piece(canvas, kind, turn, position, origin, color);
         let upcoming = sequence[next % sequence.len];
         piece(canvas, upcoming, 0, Cell { 1, 1 }, godot::Vector2 { 421.0, 181.0 }, palette[upcoming]);
+    }
+    if held >= 0 {
+        piece(canvas, held, 0, Cell { 1, 1 }, godot::Vector2 { 421.0, 317.0 }, palette[held]);
     }
 }
 
