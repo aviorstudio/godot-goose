@@ -13,7 +13,8 @@ if(WIN32 AND (goose_processor MATCHES "^(amd64|x86_64)$" OR CMAKE_GENERATOR_PLAT
 elseif(APPLE AND goose_processor MATCHES "^(arm64|aarch64)$")
     set(GOOSE_GODOT_PLATFORM macOS)
     set(GOOSE_GODOT_FEATURE macos.arm64.single)
-    set(GOOSE_GODOT_ARCH arm64)
+    # Godot's official macOS export archive contains universal engine binaries.
+    set(GOOSE_GODOT_ARCH universal)
     set(GOOSE_GODOT_EXPORT_SUFFIX .app)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND goose_processor STREQUAL "x86_64")
     set(GOOSE_GODOT_PLATFORM Linux)

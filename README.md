@@ -15,7 +15,7 @@ godot --path build/arena
 - [Mover](examples/mover) is the smallest starter project. Two Goose nodes use independent state and expose speed and a signal in the Inspector.
 - [Arena](examples/arena) loads a configurable projectile scene, launches it with Space, and removes it when a timer expires. The launch settings are a Goose-backed resource that can be edited in Godot.
 
-Open the staged `project.godot` in `build/mover` or `build/arena`. Edit the source projects under `examples/` and rebuild to copy them into the staged projects. The generated `Desktop` preset exports the current platform.
+Open the staged `project.godot` in `build/mover` or `build/arena`. Edit the source projects under `examples/` and rebuild to copy them into the staged projects. The generated `Desktop` preset exports the current platform. On macOS it packages the arm64 binding with Godot's official universal export template.
 
 ## Use it in another project
 
