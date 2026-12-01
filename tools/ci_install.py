@@ -32,7 +32,7 @@ PLATFORMS = {
     "macOS": (
         "macos-arm64.tar.gz", "8ef0b5a864a719bd095b8376bed069d0edc77a0ce8f3cb9d59fdf87291a3a922",
         "macos.universal.zip", "c58a24e31d720be9d62f60cb5627c4e695fb72f21b0cfe1bc9ccaa9a3b3ba63e",
-        ("macos.zip",),
+        ("macos.zip", "ios.zip"),
     ),
 }
 

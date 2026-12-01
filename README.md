@@ -69,9 +69,13 @@ Attachable scripts use build-time compilation. Import the script from your Goose
 
 Rerun setup with `-DGOOSE_DEBUG=ON` for Goose runtime checks, native debug symbols, and Godot debugger support in native-only projects. Projects with attached Goose scripts already have debugger support. Call `godot::debug_break("res://path/to/script.goose", line, "function_name", locals)` from a callback to pause in Godot’s debugger. Pass a Dictionary of string names to values for the Locals view. Use `debug_point` to pause only when a breakpoint is set at that source location. These calls instrument explicit locations in Goose code.
 
-## Export to Android
+## Mobile exports
 
 Install the Android NDK and Ninja, then rerun the setup command with `-DANDROID_NDK=/path/to/ndk`. Setup adds arm64-v8a and x86-64 libraries alongside the desktop library. Rebuild with the same option after changing Goose code. Configure the Android SDK, JDK, and matching Godot templates, then export from Godot with those architectures selected. Enable ETC2/ASTC texture importing in existing projects.
+
+On macOS, install Xcode and Ninja, then rerun setup with `-DGOOSE_IOS=ON` to build the arm64 iOS library. Configure the iOS export preset in Godot with your Apple team and bundle identifier, then export the Xcode project. Rebuild with the same option before re-exporting Goose changes.
+
+Web exports require a WebAssembly-compatible Goose runtime. [Goose upstream tracks the WebAssembly runtime design](https://github.com/aardappel/goose/blob/master/docs/design/wasm.md).
 
 ## Tests
 

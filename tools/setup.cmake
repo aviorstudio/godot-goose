@@ -84,4 +84,15 @@ if(DEFINED ANDROID_NDK)
             COMMAND_ERROR_IS_FATAL ANY)
     endforeach()
 endif()
+if(GOOSE_IOS)
+    if(NOT CMAKE_HOST_APPLE)
+        message(FATAL_ERROR "Building an iOS extension requires macOS and Xcode.")
+    endif()
+    set(ios_build "${project_dir}/.godot/goose-ios")
+    execute_process(COMMAND "${CMAKE_COMMAND}" -S "${addon}" -B "${ios_build}" -G Ninja
+        -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=iphoneos -DCMAKE_OSX_ARCHITECTURES=arm64
+        -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 -DCMAKE_BUILD_TYPE=Release ${tool_args} COMMAND_ERROR_IS_FATAL ANY)
+    execute_process(COMMAND "${CMAKE_COMMAND}" --build "${ios_build}" --parallel
+        COMMAND_ERROR_IS_FATAL ANY)
+endif()
 message(STATUS "Open ${project_dir}/project.godot in Godot.")
