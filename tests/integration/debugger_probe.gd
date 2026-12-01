@@ -13,7 +13,7 @@ func _run() -> void:
 		_fail("Could not start the test debugger")
 		return
 	var address := "tcp://127.0.0.1:%d" % server.get_local_port()
-	child = OS.create_process(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"),
+	child = OS.create_process(OS.get_executable_path(), ["--headless", "--fixed-fps", "60", "--path", ProjectSettings.globalize_path("res://"),
 		"--remote-debug", address, "--log-file", ProjectSettings.globalize_path("res://.godot/debugged-game.log")])
 	deadline = Time.get_ticks_msec() + 15000
 	while not server.is_connection_available() and Time.get_ticks_msec() < deadline:

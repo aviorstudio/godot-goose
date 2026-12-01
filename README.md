@@ -6,7 +6,7 @@ Godot 4 bindings for [Goose](https://github.com/aardappel/goose). Define classes
 
 Use Goose `v2026.4`, the official single-precision Godot `4.7.2`, CMake 3.22 or later, and a C compiler. The desktop targets are Linux x86-64, Windows x64, and macOS arm64. Put the compilers on your PATH or pass absolute paths as `GOOSE_EXECUTABLE` and `GODOT_EXECUTABLE`.
 
-The extension targets Godot 4.7 and later. CI builds against 4.7.2 and also runs the Linux integration project on 4.7 and 4.8 RC1.
+The minimum Godot version is 4.7. CI builds against 4.7.2 and also runs the Linux integration project on 4.7 and 4.8 RC1.
 
 From a checkout of this repository, run:
 
@@ -71,7 +71,7 @@ Rerun setup with `-DGOOSE_DEBUG=ON` for Goose runtime checks, native debug symbo
 
 ## Mobile exports
 
-Install the Android NDK and Ninja, then rerun the setup command with `-DANDROID_NDK=/path/to/ndk`. Setup adds arm64-v8a and x86-64 libraries alongside the desktop library. Rebuild with the same option after changing Goose code. Configure the Android SDK, JDK, and matching Godot templates, then export from Godot with those architectures selected. Enable ETC2/ASTC texture importing in existing projects.
+Install the Android NDK and Ninja, then rerun the setup command with `-DANDROID_NDK=/path/to/ndk`. Setup adds arm64-v8a and x86-64 libraries alongside the desktop library. Rebuild with the same option after changing Goose code. Configure the Android SDK, JDK, and matching Godot templates, then export from Godot with those architectures selected. Set a project icon and enable ETC2/ASTC texture importing in existing projects.
 
 On macOS, install Xcode and Ninja, then rerun setup with `-DGOOSE_IOS=ON` to build the arm64 iOS library. Configure the iOS export preset in Godot with your Apple team and bundle identifier, then export the Xcode project. Rebuild with the same option before re-exporting Goose changes.
 
