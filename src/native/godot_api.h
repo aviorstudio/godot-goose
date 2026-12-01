@@ -37,6 +37,7 @@ typedef struct {
     GDExtensionInterfaceObjectMethodBindCall call;
     GDExtensionInterfaceObjectGetInstanceFromId get_instance;
     GDExtensionInterfaceObjectGetInstanceId get_instance_id;
+    GDExtensionInterfaceRefGetObject ref_object;
     GDExtensionInterfaceObjectCastTo cast_to;
     GDExtensionInterfaceClassdbGetClassTag get_class_tag;
     GDExtensionInterfaceObjectSetInstance set_instance;

@@ -4,7 +4,6 @@
 #include "host.h"
 
 enum { SCRIPT_VOID = 256, SCRIPT_POINTER, SCRIPT_REF, SCRIPT_VARIANT };
-enum { READY, PROCESS, PHYSICS_PROCESS, EXIT_TREE };
 enum { LANGUAGE, SCRIPT, LOADER };
 
 typedef struct {
@@ -57,7 +56,7 @@ static GDExtensionObjectPtr language, loader, engine, resource_loader;
 static GDExtensionMethodBindPtr notice, release_ref, read_file, unregister_language, remove_loader;
 static GDExtensionInterfaceScriptInstanceCreate3 create_script_instance;
 static GDExtensionInterfacePlaceHolderScriptInstanceCreate create_placeholder;
-static GodotStringName event_names[4];
+static GodotStringName event_names[EVENT_COUNT];
 static bool enabled, in_editor;
 static GOOSE_THREAD_LOCAL ScriptObject *constructed_script;
 
@@ -67,7 +66,7 @@ uint8_t goose_scripts_define(int64_t id, GooseBytes path, GooseBytes base, Goose
     goose_host_error("Attached Goose scripts require a project restart after rebuilding");
     return false;
 #endif
-    if (enabled || path.len < 12 || base.len <= 0 || (events & ~15)) {
+    if (enabled || path.len < 12 || base.len <= 0 || (events & ~GOOSE_CALLBACKS)) {
         return false;
     }
     for (const ScriptSource *source = sources; source; source = source->next) {
@@ -229,10 +228,13 @@ static void validate_source(GDExtensionTypePtr result, const GDExtensionConstTyp
 
 static int script_event(const ScriptSource *source, GDExtensionConstStringNamePtr method)
 {
-    for (size_t i = 0; i < sizeof(event_names) / sizeof(event_names[0]); i++) {
+    for (size_t i = 0; i < EVENT_COUNT; i++) {
+        if (!(source->events & (1 << i))) {
+            continue;
+        }
         GDExtensionBool equal;
         godot.names_equal(method, &event_names[i], &equal);
-        if (equal && (source->events & (1 << i))) {
+        if (equal) {
             return (int)i;
         }
     }
@@ -270,7 +272,9 @@ static void instance_call(GDExtensionScriptInstanceDataPtr data, GDExtensionCons
         error->error = GDEXTENSION_CALL_ERROR_INVALID_METHOD;
         return;
     }
-    const int expected = event == PROCESS || event == PHYSICS_PROCESS;
+    const bool has_delta = event == PROCESS || event == PHYSICS_PROCESS;
+    const bool has_input = event == INPUT || event == UNHANDLED_INPUT;
+    const int expected = has_delta || has_input;
     if (count != expected) {
         error->error = count < expected ? GDEXTENSION_CALL_ERROR_TOO_FEW_ARGUMENTS : GDEXTENSION_CALL_ERROR_TOO_MANY_ARGUMENTS;
         error->expected = expected;
@@ -278,16 +282,19 @@ static void instance_call(GDExtensionScriptInstanceDataPtr data, GDExtensionCons
     }
     double delta = 0;
     if (expected) {
-        if (godot.variant_type(args[0]) != GDEXTENSION_VARIANT_TYPE_FLOAT) {
+        const GDExtensionVariantType kind = has_delta ? GDEXTENSION_VARIANT_TYPE_FLOAT : GDEXTENSION_VARIANT_TYPE_OBJECT;
+        if (godot.variant_type(args[0]) != kind) {
             error->error = GDEXTENSION_CALL_ERROR_INVALID_ARGUMENT;
             error->argument = 0;
-            error->expected = GDEXTENSION_VARIANT_TYPE_FLOAT;
+            error->expected = kind;
             return;
         }
-        godot.type_from_variant(GDEXTENSION_VARIANT_TYPE_FLOAT)(&delta, (void *)args[0]);
+        if (has_delta) {
+            godot.type_from_variant(kind)(&delta, (void *)args[0]);
+        }
     }
     error->error = GDEXTENSION_CALL_OK;
-    goose_host_lifecycle(instance->source->id, instance->owner, event, delta);
+    goose_host_lifecycle(instance->source->id, instance->owner, event, delta, has_input ? args[0] : NULL);
 }
 
 static const GDExtensionScriptInstanceInfo3 script_instance = {
@@ -525,9 +532,10 @@ bool goose_scripts_start(GDExtensionInterfaceGetProcAddress lookup, GDExtensionC
         };
         godot.register_class(library, &helper->name, &helper->parent, &info);
     }
-    static const char *events[] = {"_ready", "_process", "_physics_process", "_exit_tree"};
-    for (size_t i = 0; i < sizeof(events) / sizeof(events[0]); i++) {
-        godot.new_name(&event_names[i], events[i], false);
+    for (size_t i = 0; i < EVENT_COUNT; i++) {
+        if (goose_event_names[i]) {
+            godot.new_name(&event_names[i], goose_event_names[i], false);
+        }
     }
     enabled = true;
     language = godot.construct(&helpers[LANGUAGE].name);
@@ -559,8 +567,10 @@ void goose_scripts_stop(void)
             godot.destroy_name(&helper->parent);
             godot.destroy_name(&helper->name);
         }
-        for (size_t i = 0; i < sizeof(event_names) / sizeof(event_names[0]); i++) {
-            godot.destroy_name(&event_names[i]);
+        for (size_t i = 0; i < EVENT_COUNT; i++) {
+            if (goose_event_names[i]) {
+                godot.destroy_name(&event_names[i]);
+            }
         }
         enabled = false;
     }

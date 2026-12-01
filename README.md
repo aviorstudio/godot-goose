@@ -12,9 +12,9 @@ From a checkout of this repository, run:
 cmake -DPROJECT_DIR=../my-game -P tools/setup.cmake
 ```
 
-Open `../my-game/project.godot` in Godot and press **Run Project**. The starter shows “Hello from Goose!” on screen. Edit `addons/goose_game/game.goose` for game code. Close Godot and rerun the same command after changing Goose code, then reopen the project.
+Open `../my-game/project.godot` in Godot and press **Run Project**. The starter shows “Hello from Goose!” on screen. Edit `addons/goose_game/game.goose` for game code. **Run Project** builds the latest changes and shows Goose compiler diagnostics with source locations in the Output panel.
 
-Point `PROJECT_DIR` at a directory containing `project.godot` to add Goose to an existing project. Setup adds the `GooseGame` class under `addons/goose_game/`. Add a `GooseGame` node to any scene to try it. Setup creates the build configuration and keeps existing scenes, project settings, and Goose source files.
+Point `PROJECT_DIR` at a directory containing `project.godot` to add Goose to an existing project. Enable **Goose Build** in **Project Settings → Plugins** for automatic builds. Add a `GooseGame` node to any scene to try it. Setup creates the build configuration and keeps existing scenes, project settings, and Goose source files.
 
 ## Run the examples
 
@@ -46,7 +46,9 @@ Use one Goose entry point per extension and register its classes and compiled sc
 
 [The typed engine wrappers](src/goose/engine.goose) are generated from Godot's `extension_api.json`. The build checks that regeneration matches the package. The package also provides conversion for vectors, color, UTF-8 strings, scene paths, Variants, arrays, dictionaries, and packed bytes.
 
-The typed API covers selected operations on nodes, resources, input, timers, properties, and signals. Use `godot::call` with supported Variant arguments for additional engine instance methods. Native classes and compiled scripts expose the ready, process, physics process, and exit-tree lifecycle callbacks. Native methods and signals support zero or one argument, and typed Inspector properties support integers, floats, strings, and resources.
+The generator covers compatible signatures on core nodes, controls, cameras, bodies, input, animation, and SceneTree. Use `godot::call` for additional engine instance methods. Native classes and compiled scripts expose enter-tree, ready, process, physics process, draw, input, unhandled-input, and exit-tree callbacks. Read the input event with `godot::argument()`.
+
+Pass a slice of type constants to `define_method` or `define_signal` for up to eight arguments. Read method arguments with `godot::argument(index)` and pass a slice of boxed values to `emit_signal`. Use `define_property` with a boxed default to expose a Boolean, scalar, vector, color, or string in the Inspector. Use `define_resource_property` for a typed resource reference.
 
 ## Repository layout
 
@@ -61,7 +63,7 @@ Goose loads [`godot.goose`](godot.goose) and [`godot.build`](godot.build) from t
 
 Run `cmake --build build --target arena_check` for JSON compiler diagnostics. Rebuild the extension after changing code. Pass `HOT_RELOAD` to the project helper for projects that register native classes. The build stages each revision at a distinct library path. Reload the `.gdextension` with `GDExtensionManager.reload_extension` from an editor script. Godot restores saved properties when the library reloads, and Goose starts with fresh runtime state.
 
-Attachable scripts use build-time compilation. Import the script from your Goose entry point, register its resource path and base class with `define_script`, and list the file among the staged resources. The binding dispatches registered lifecycle callbacks to Goose. Rebuild and restart after changing an attached script. The editor reports when the source differs from the compiled copy.
+Attachable scripts use build-time compilation. Import the script from your Goose entry point and register its resource path and base class with `define_script`. If you use a staged build, list the script among its resources. With **Goose Build** enabled, the next **Run Project** compiles the script and starts a fresh game with that revision. Reopen the editor to refresh the loaded extension's classes and script metadata.
 
 ## Tests
 

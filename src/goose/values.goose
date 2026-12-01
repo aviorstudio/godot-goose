@@ -56,6 +56,7 @@ extern fn native_type(id: u64) -> u8 = "goose_value_type";
 extern fn native_valid(id: u64) -> bool = "goose_value_valid";
 extern fn native_as_int(id: u64) -> i64 = "goose_value_as_int";
 extern fn native_as_float(id: u64) -> f64 = "goose_value_as_float";
+extern fn native_component(id: u64, kind: u8, index: i64) -> f32 = "goose_value_component";
 extern fn native_as_bool(id: u64) -> bool = "goose_value_as_bool";
 extern fn native_as_object(id: u64) -> u64 = "goose_value_as_object";
 extern fn native_utf8_size(id: u64, capacity: i64, data: u8[:]) -> i64 = "goose_value_utf8_slice";
@@ -67,11 +68,14 @@ extern fn native_get(id: u64, key: u64) -> u64 = "goose_value_get";
 extern fn native_set(id: u64, key: u64, value: u64) -> bool = "goose_value_set";
 extern fn native_call(id: u64, method: const u8[:], arguments: const u64[:]) -> u64 = "goose_value_call";
 extern fn engine_call(method: u32, owner: u64, arguments: const u64[:]) -> u64 = "goose_engine_call";
-extern fn native_argument() -> u64 = "goose_host_argument_variant";
+extern fn native_argument(index: i64) -> u64 = "goose_host_argument_at";
 extern fn native_return(value: u64) = "goose_host_return_variant";
+extern fn native_define_property(class_id: i64, name: const u8[:], id: u64, hint: i64,
+    hint_string: const u8[:]) -> bool = "goose_host_define_value_property";
 
 fn valid(value: Variant) -> bool { native_valid(value.id) }
-fn argument() -> Variant { Variant { native_argument() } }
+fn argument(index: i64) -> Variant { Variant { native_argument(index) } }
+fn argument() -> Variant { argument(0) }
 fn return_value(value: Variant) { native_return(value.id); }
 fn kind(value: Variant) -> u8 { native_type(value.id) }
 fn box(value: i64) -> Variant { Variant { native_int(value) } }
@@ -89,10 +93,44 @@ fn array() -> Variant { Variant { new_collection(TYPE_ARRAY) } }
 fn dictionary() -> Variant { Variant { new_collection(TYPE_DICTIONARY) } }
 fn packed_bytes() -> Variant { Variant { new_collection(TYPE_PACKED_BYTE_ARRAY) } }
 
+fn define_property(class_id: i64, name: const u8[:], value: Variant, hint: i64, hint_string: const u8[:]) -> bool {
+    native_define_property(class_id, name, value.id, hint, hint_string)
+}
+
+fn define_property(class_id: i64, name: const u8[:], value: Variant) -> bool {
+    define_property(class_id, name, value, 0, "")
+}
+
+fn define_int_property(class_id: i64, name: const u8[:], value: i64, hint: i64, hint_string: const u8[:]) -> bool {
+    define_property(class_id, name, box(value), hint, hint_string)
+}
+
+fn define_float_property(class_id: i64, name: const u8[:], value: f64, hint: i64, hint_string: const u8[:]) -> bool {
+    define_property(class_id, name, box(value), hint, hint_string)
+}
+
+fn define_string_property(class_id: i64, name: const u8[:], value: const u8[:]) -> bool {
+    define_property(class_id, name, box(value))
+}
+
 fn as_int(value: Variant) -> i64 { native_as_int(value.id) }
 fn as_float(value: Variant) -> f64 { native_as_float(value.id) }
 fn as_bool(value: Variant) -> bool { native_as_bool(value.id) }
 fn object_id(value: Variant) -> u64 { native_as_object(value.id) }
+
+fn as_vector2(value: Variant) -> Vector2 {
+    Vector2 { native_component(value.id, TYPE_VECTOR2, 0), native_component(value.id, TYPE_VECTOR2, 1) }
+}
+
+fn as_vector3(value: Variant) -> Vector3 {
+    Vector3 { native_component(value.id, TYPE_VECTOR3, 0), native_component(value.id, TYPE_VECTOR3, 1),
+        native_component(value.id, TYPE_VECTOR3, 2) }
+}
+
+fn as_color(value: Variant) -> Color {
+    Color { native_component(value.id, TYPE_COLOR, 0), native_component(value.id, TYPE_COLOR, 1),
+        native_component(value.id, TYPE_COLOR, 2), native_component(value.id, TYPE_COLOR, 3) }
+}
 
 fn utf8(value: Variant) -> u8[>..] {
     var bytes: u8[>..] = [];
@@ -117,6 +155,13 @@ fn call(value: Variant, method: const u8[:], arguments: const Variant[:]) -> Var
     var ids: u64[>..] = [];
     for argument in arguments { ids.push(argument.id); }
     return Variant { native_call(value.id, method, ids) };
+}
+
+fn emit_signal(id: u64, signal: const u8[:], arguments: const Variant[:]) -> bool {
+    var values: Variant[>..] = [string_name(signal)];
+    for argument in arguments { values.push(argument); }
+    let result = call(object_value(id), "emit_signal", values);
+    valid(result) && as_int(result) == 0
 }
 
 fn invoke(method: u32, owner: u64, arguments: const Variant[:]) -> Variant {

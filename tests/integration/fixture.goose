@@ -4,6 +4,7 @@ import .attached;
 let PROBE = 1;
 let SETTINGS = 2;
 let ATTACHED = 3;
+let INTEROP = 4;
 let INSPECT = 1;
 let FIRE = 2;
 let ACCEPT = 3;
@@ -18,6 +19,9 @@ let TOTAL_EXITS = 11;
 let CONNECT = 12;
 let DISCONNECT = 13;
 let TOTAL_DELIVERED = 14;
+let CONFIGURE = 15;
+let PUBLISH = 16;
+let REPORT = 17;
 
 struct Probe {
     owner:          u64,
@@ -30,12 +34,32 @@ struct Probe {
 var probes: Probe[>..<] = [];
 var exits = 0;
 var all_samples = 0;
+var enters = 0;
+var draws = 0;
+var input_events = 0;
+var unhandled_events = 0;
+var attached_inputs = 0;
+var deferred_sum = 0;
+
+fn register_interop() -> bool {
+    godot::define_class(INTEROP, "InteropProbe", "Node2D",
+        godot::ENTER_TREE_MASK | godot::DRAW_MASK | godot::INPUT_MASK | godot::UNHANDLED_INPUT_MASK) &&
+        godot::define_property(INTEROP, "enabled", godot::box(true)) &&
+        godot::define_property(INTEROP, "tint", godot::box(godot::Color { 0.25, 0.5, 0.75, 1.0 })) &&
+        godot::define_property(INTEROP, "offset_3d", godot::box(godot::Vector3 { 2.0, 3.0, 4.0 })) &&
+        godot::define_signal(INTEROP, "updated", [godot::TYPE_INT, godot::TYPE_STRING]) &&
+        godot::define_method(INTEROP, CONFIGURE, "configure_nodes", [godot::TYPE_INT, godot::TYPE_STRING],
+            godot::TYPE_BOOL, false) &&
+        godot::define_method(INTEROP, PUBLISH, "publish", [godot::TYPE_INT, godot::TYPE_STRING], godot::TYPE_NIL, false) &&
+        godot::define_method(INTEROP, ACCEPT, "accept_update", [godot::TYPE_INT, godot::TYPE_STRING], godot::TYPE_NIL, true) &&
+        godot::define_method(INTEROP, REPORT, "read_events", godot::TYPE_NIL, godot::TYPE_VARIANT, false)
+}
 
 export fn goose_project_register() -> bool {
-    godot::define_class(PROBE, "BindingProbe", "Node2D", 15) &&
+    register_interop() && godot::define_class(PROBE, "BindingProbe", "Node2D", 15) &&
         godot::define_class(SETTINGS, "BindingSettings", "Resource", 0) &&
         godot::define_script(ATTACHED, "res://attached.goose", "Node2D", embed_file("attached.goose"),
-            godot::PROCESS_MASK) &&
+            godot::PROCESS_MASK | godot::INPUT_MASK) &&
         godot::define_property_group(SETTINGS, "Stored", "stored_") &&
         godot::define_int_property(SETTINGS, "stored_limit", 8, 1, "1,64,1") &&
         godot::define_int_property(SETTINGS, "stored_mode", 0, 2, "First,Second") &&
@@ -57,6 +81,50 @@ export fn goose_project_register() -> bool {
         godot::define_method(PROBE, CONNECT, "bind_sample", godot::TYPE_INT, godot::TYPE_BOOL, false) &&
         godot::define_method(PROBE, DISCONNECT, "unbind_sample", godot::TYPE_INT, godot::TYPE_BOOL, false) &&
         godot::define_method(PROBE, TOTAL_DELIVERED, "all_samples", godot::TYPE_NIL, godot::TYPE_INT, false)
+}
+
+fn configure_nodes(owner: u64) -> bool {
+    let node = godot::Node { owner };
+    let label = godot::Label { godot::get_node(node, "Label").id };
+    let body = godot::CharacterBody3D { godot::get_node(node, "Body").id };
+    let model = godot::Node3D { body.id };
+    let text = godot::utf8(godot::argument(1));
+    let offset = godot::as_vector3(godot::get_property(owner, "offset_3d"));
+    let speed = godot::argument_int() as f32;
+    let tint = godot::as_color(godot::get_property(owner, "tint"));
+    guard godot::set_text(label, text) && godot::set_position(model, offset) &&
+        godot::set_velocity(body, godot::Vector3 { speed, 0.0, 0.0 }) &&
+        godot::set_modulate(godot::CanvasItem { label.id }, tint) else { return false; }
+    let position = godot::get_position(model);
+    let velocity = godot::get_velocity(body);
+    godot::get_text(label) == text && position.x == offset.x && velocity.x == speed && !godot::valid(godot::argument(2))
+}
+
+fn action_pressed() -> bool {
+    let event = godot::InputEvent { godot::object_id(godot::argument()) };
+    godot::is_action(event, "test_action") && godot::is_pressed(event)
+}
+
+fn interop_event(owner: u64, event: i64, method: i64) {
+    if event == godot::ENTER_TREE { enters++; }
+    if event == godot::DRAW { draws++; }
+    if event == godot::INPUT && action_pressed() { input_events++; }
+    if event == godot::UNHANDLED_INPUT && action_pressed() { unhandled_events++; }
+    guard event == godot::METHOD else { return; }
+    if method == CONFIGURE {
+        godot::return_bool(configure_nodes(owner));
+    } else if method == PUBLISH {
+        godot::emit_signal(owner, "updated", [godot::argument(), godot::argument(1)]);
+    } else if method == ACCEPT {
+        let label = godot::utf8(godot::argument(1));
+        if label == "signal payload" { deferred_sum += godot::argument_int(); }
+    } else if method == REPORT {
+        let report = godot::array();
+        for value in [enters, draws, input_events, unhandled_events, attached_inputs, deferred_sum] {
+            godot::call(report, "append", [godot::box(value)]);
+        }
+        godot::return_value(report);
+    }
 }
 
 fn index_of_probe(owner: u64) -> i64 {
@@ -151,6 +219,11 @@ export fn goose_project_event(class_id: i64, owner: u64, event: i64, delta: f64,
         if event == godot::PROCESS {
             attached::advance(owner, delta);
         }
+        if event == godot::INPUT && action_pressed() { attached_inputs++; }
+        return;
+    }
+    if class_id == INTEROP {
+        interop_event(owner, event, method);
         return;
     }
     if event == godot::READY {

@@ -42,6 +42,9 @@ else()
     file(WRITE "${addon}/.gitignore" "/bin/\n/goose_game.gdextension\n/goose_game.gdextension.uid\n")
 endif()
 
+configure_file("${starter}/plugin.cfg" "${addon}/plugin.cfg" COPYONLY)
+configure_file("${starter}/editor.gd" "${addon}/editor.gd" COPYONLY)
+
 set(build "${project_dir}/.godot/goose-build")
 set(configure_args)
 foreach(tool GOOSE_EXECUTABLE GODOT_EXECUTABLE)

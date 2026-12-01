@@ -12,6 +12,105 @@ struct Recipe {
     result:    const u8[:],
 }
 
+struct TypeMapping {
+    name:      const u8[:],
+    converter: const u8[:],
+}
+
+let core_classes = ["Node", "Node2D", "Node3D", "CanvasItem", "Control", "Label", "Button", "Timer",
+    "Camera2D", "Camera3D", "Area2D", "Area3D", "CharacterBody2D", "CharacterBody3D",
+    "RigidBody2D", "RigidBody3D", "AnimationPlayer", "InputEvent", "SceneTree", "Input"];
+
+fn core_class(name: const u8[:]) -> bool {
+    for candidate in core_classes {
+        if candidate == name { return true; }
+    }
+    return false;
+}
+
+fn type_mapping(name: const u8[:], argument: bool) -> TypeMapping {
+    if name == "int" || starts_with(name, "enum::") || starts_with(name, "bitfield::") {
+        return TypeMapping { "i64", if argument { "box" } else { "as_int" } };
+    }
+    if name == "float" { return TypeMapping { "f64", if argument { "box" } else { "as_float" } }; }
+    if name == "bool" { return TypeMapping { "bool", if argument { "box" } else { "as_bool" } }; }
+    if name == "Vector2" { return TypeMapping { name, if argument { "box" } else { "as_vector2" } }; }
+    if name == "Vector3" { return TypeMapping { name, if argument { "box" } else { "as_vector3" } }; }
+    if name == "Color" { return TypeMapping { name, if argument { "box" } else { "as_color" } }; }
+    if name == "String" || name == "StringName" || name == "NodePath" {
+        if !argument { return TypeMapping { "u8[>..]", "utf8" }; }
+        let converter = if name == "StringName" { "string_name" } else if name == "NodePath" { "node_path" } else { "box" };
+        return TypeMapping { "const u8[:]", converter };
+    }
+    if name == "" && !argument { return TypeMapping { "bool", "valid" }; }
+    if name != "Input" && core_class(name) { return TypeMapping { name, "object_value" }; }
+    return TypeMapping { "", "" };
+}
+
+fn emit_bind(header: u8[>..]&, owner: const u8[:], name: const u8[:], hash: i64, singleton: bool) {
+    format(header, "    { .class_name = \"", owner, "\", .method_name = \"", name,
+        "\", .hash = ", hash, "u, .singleton = ", if singleton { "true" } else { "false" }, " },\n");
+}
+
+fn emit_core_method(header: u8[>..]&, goose: u8[>..]&, owner: const u8[:], method: json::Node?,
+    recipes: const Recipe[:], slot: i64) -> bool {
+    let name, _ = json::as_string(json::member(method, "name"));
+    let hash, hashed = json::as_i64(json::member(method, "hash"));
+    let static_method, _ = json::as_bool(json::member(method, "is_static"));
+    let vararg, _ = json::as_bool(json::member(method, "is_vararg"));
+    let virtual_method, _ = json::as_bool(json::member(method, "is_virtual"));
+    guard hashed && !static_method && !vararg && !virtual_method else { return false; }
+    if owner == "Node" && name == "get_node" { return false; }  // The checked wrapper uses get_node_or_null.
+    for recipe in recipes {
+        if recipe.owner == owner && recipe.method == name { return false; }
+    }
+    let result_name, _ = json::as_string(json::member(json::member(method, "return_value"), "type"));
+    let result = type_mapping(result_name, false);
+    guard result.name != "" else { return false; }
+
+    var kinds:  TypeMapping[>..]   = [];
+    var labels: (const u8[:])[>..] = [];
+    var required = 0;
+    let args = json::member(method, "arguments");
+    if args {
+        var arg = args.first;
+        while arg {
+            let raw_kind, _ = json::as_string(json::member(arg, "type"));
+            let label, _ = json::as_string(json::member(arg, "name"));
+            let kind = type_mapping(raw_kind, true);
+            guard kind.name != "" && kinds.len < 8 else { return false; }
+            if !json::member(arg, "default_value") { required = kinds.len + 1; }
+            kinds.push(kind);
+            labels.push(label);
+            arg .= arg.next;
+        }
+    }
+    let singleton = owner == "Input";
+    emit_bind(header, owner, name, hash, singleton);
+    for arity in required..kinds.len + 1 {
+        format(goose, "\nfn ", name, "(");
+        if !singleton { format(goose, "instance: ", owner); }
+        for i in arity {
+            if i != 0 || !singleton { format(goose, ", "); }
+            format(goose, "arg_", labels[i], ": ", kinds[i].name);
+        }
+        format(goose, ") -> ", result.name, " {\n    let result = invoke(", slot, ", ",
+            if singleton { "0" } else { "instance.id" }, ", [");
+        for i in arity {
+            if i != 0 { format(goose, ", "); }
+            let kind = kinds[i];
+            format(goose, kind.converter, "(arg_", labels[i], if kind.converter == "object_value" { ".id)" } else { ")" });
+        }
+        format(goose, "]);\n    ");
+        if result.converter == "object_value" {
+            format(goose, result.name, " { object_id(result) }\n}\n");
+        } else {
+            format(goose, result.converter, "(result)\n}\n");
+        }
+    }
+    return true;
+}
+
 fn find_named(list: json::Node?, name: const u8[:]) -> json::Node? {
     guard list else { return null; }
     var item = list.first;
@@ -115,10 +214,23 @@ fn main() {
         let method = find_named(json::member(owner, "methods"), recipe.method);
         let hash, found = json::as_i64(json::member(method, "hash"));
         guard found else { abort(str("API method missing: ", recipe.owner, ".", recipe.method)); }
-        format(header, "    { .class_name = \"", recipe.owner, "\", .method_name = \"", recipe.method,
-            "\", .hash = ", hash, "u, .singleton = ", if recipe.singleton { "true" } else { "false" }, " },\n");
+        emit_bind(header, recipe.owner, recipe.method, hash, recipe.singleton);
         format(goose, "\nfn ", recipe.signature, " {\n    let result = invoke(", index, ", ", recipe.receiver, ", ",
             recipe.arguments, ");\n    ", recipe.result, "\n}\n");
+    }
+    var slot = recipes.len;
+    for owner in core_classes {
+        if owner != "Node" && owner != "Node2D" && owner != "Timer" && owner != "Input" {
+            format(goose, "\nstruct ", owner, " {\n    id: u64,\n}\n");
+        }
+        let methods = json::member(find_named(classes, owner), "methods");
+        if methods {
+            var method = methods.first;
+            while method {
+                if emit_core_method(header, goose, owner, method, recipes, slot) { slot++; }
+                method .= method.next;
+            }
+        }
     }
     format(header, "};\n");
     var scripts: u8[>..] = [];

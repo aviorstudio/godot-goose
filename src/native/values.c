@@ -229,6 +229,18 @@ double goose_value_as_float(uint64_t id)
     return result;
 }
 
+float goose_value_component(uint64_t id, uint8_t kind, int64_t index)
+{
+    const int64_t count = kind == GDEXTENSION_VARIANT_TYPE_VECTOR2 ? 2 :
+        kind == GDEXTENSION_VARIANT_TYPE_VECTOR3 ? 3 :
+        kind == GDEXTENSION_VARIANT_TYPE_COLOR ? 4 : 0;
+    float components[4] = {0};
+    if (index >= 0 && index < count && to_type(id, kind, components)) {
+        return components[index];
+    }
+    return 0;
+}
+
 uint8_t goose_value_as_bool(uint64_t id)
 {
     GDExtensionBool result = false;
@@ -254,7 +266,20 @@ int64_t goose_value_utf8(uint64_t id, int64_t capacity, uint8_t *destination)
 {
     GodotString string;
     if (!to_type(id, GDEXTENSION_VARIANT_TYPE_STRING, &string)) {
-        return 0;
+        GDExtensionConstVariantPtr value = goose_value_lookup(id);
+        const uint8_t kind = goose_value_type(id);
+        if (kind != GDEXTENSION_VARIANT_TYPE_STRING_NAME && kind != GDEXTENSION_VARIANT_TYPE_NODE_PATH) {
+            return 0;
+        }
+        GodotVariant converted;
+        GDExtensionCallError error;
+        godot.construct_variant(GDEXTENSION_VARIANT_TYPE_STRING, &converted, &value, 1, &error);
+        if (error.error != GDEXTENSION_CALL_OK) {
+            godot.destroy_variant(&converted);
+            return 0;
+        }
+        godot.type_from_variant(GDEXTENSION_VARIANT_TYPE_STRING)(&string, &converted);
+        godot.destroy_variant(&converted);
     }
     const int64_t size = godot.string_to_bytes(&string, (char *)destination, capacity);
     godot.destroy_string(&string);
@@ -311,7 +336,7 @@ uint8_t goose_value_set(uint64_t id, uint64_t key_id, uint64_t item_id)
     return ok;
 }
 
-enum { MAX_CALL_ARGUMENTS = 8 };
+enum { MAX_CALL_ARGUMENTS = GOOSE_MAX_ARGUMENTS + 1 };
 
 static bool prepare_arguments(GooseWords ids, GDExtensionConstVariantPtr *args)
 {

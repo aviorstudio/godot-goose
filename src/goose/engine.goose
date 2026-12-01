@@ -87,3 +87,5832 @@ fn is_connected(id: u64, signal: const u8[:], listener: Variant) -> bool {
     let result = invoke(16, id, [string_name(signal), listener]);
     as_bool(result)
 }
+
+fn add_sibling(instance: Node, arg_sibling: Node) -> bool {
+    let result = invoke(17, instance.id, [object_value(arg_sibling.id)]);
+    valid(result)
+}
+
+fn add_sibling(instance: Node, arg_sibling: Node, arg_force_readable_name: bool) -> bool {
+    let result = invoke(17, instance.id, [object_value(arg_sibling.id), box(arg_force_readable_name)]);
+    valid(result)
+}
+
+fn set_name(instance: Node, arg_name: const u8[:]) -> bool {
+    let result = invoke(18, instance.id, [string_name(arg_name)]);
+    valid(result)
+}
+
+fn get_name(instance: Node) -> u8[>..] {
+    let result = invoke(19, instance.id, []);
+    utf8(result)
+}
+
+fn remove_child(instance: Node, arg_node: Node) -> bool {
+    let result = invoke(20, instance.id, [object_value(arg_node.id)]);
+    valid(result)
+}
+
+fn reparent(instance: Node, arg_new_parent: Node) -> bool {
+    let result = invoke(21, instance.id, [object_value(arg_new_parent.id)]);
+    valid(result)
+}
+
+fn reparent(instance: Node, arg_new_parent: Node, arg_keep_global_transform: bool) -> bool {
+    let result = invoke(21, instance.id, [object_value(arg_new_parent.id), box(arg_keep_global_transform)]);
+    valid(result)
+}
+
+fn get_child_count(instance: Node) -> i64 {
+    let result = invoke(22, instance.id, []);
+    as_int(result)
+}
+
+fn get_child_count(instance: Node, arg_include_internal: bool) -> i64 {
+    let result = invoke(22, instance.id, [box(arg_include_internal)]);
+    as_int(result)
+}
+
+fn get_child(instance: Node, arg_idx: i64) -> Node {
+    let result = invoke(23, instance.id, [box(arg_idx)]);
+    Node { object_id(result) }
+}
+
+fn get_child(instance: Node, arg_idx: i64, arg_include_internal: bool) -> Node {
+    let result = invoke(23, instance.id, [box(arg_idx), box(arg_include_internal)]);
+    Node { object_id(result) }
+}
+
+fn has_node(instance: Node, arg_path: const u8[:]) -> bool {
+    let result = invoke(24, instance.id, [node_path(arg_path)]);
+    as_bool(result)
+}
+
+fn get_parent(instance: Node) -> Node {
+    let result = invoke(25, instance.id, []);
+    Node { object_id(result) }
+}
+
+fn find_child(instance: Node, arg_pattern: const u8[:]) -> Node {
+    let result = invoke(26, instance.id, [box(arg_pattern)]);
+    Node { object_id(result) }
+}
+
+fn find_child(instance: Node, arg_pattern: const u8[:], arg_recursive: bool) -> Node {
+    let result = invoke(26, instance.id, [box(arg_pattern), box(arg_recursive)]);
+    Node { object_id(result) }
+}
+
+fn find_child(instance: Node, arg_pattern: const u8[:], arg_recursive: bool, arg_owned: bool) -> Node {
+    let result = invoke(26, instance.id, [box(arg_pattern), box(arg_recursive), box(arg_owned)]);
+    Node { object_id(result) }
+}
+
+fn find_parent(instance: Node, arg_pattern: const u8[:]) -> Node {
+    let result = invoke(27, instance.id, [box(arg_pattern)]);
+    Node { object_id(result) }
+}
+
+fn has_node_and_resource(instance: Node, arg_path: const u8[:]) -> bool {
+    let result = invoke(28, instance.id, [node_path(arg_path)]);
+    as_bool(result)
+}
+
+fn is_inside_tree(instance: Node) -> bool {
+    let result = invoke(29, instance.id, []);
+    as_bool(result)
+}
+
+fn is_part_of_edited_scene(instance: Node) -> bool {
+    let result = invoke(30, instance.id, []);
+    as_bool(result)
+}
+
+fn is_ancestor_of(instance: Node, arg_node: Node) -> bool {
+    let result = invoke(31, instance.id, [object_value(arg_node.id)]);
+    as_bool(result)
+}
+
+fn is_greater_than(instance: Node, arg_node: Node) -> bool {
+    let result = invoke(32, instance.id, [object_value(arg_node.id)]);
+    as_bool(result)
+}
+
+fn get_path(instance: Node) -> u8[>..] {
+    let result = invoke(33, instance.id, []);
+    utf8(result)
+}
+
+fn get_path_to(instance: Node, arg_node: Node) -> u8[>..] {
+    let result = invoke(34, instance.id, [object_value(arg_node.id)]);
+    utf8(result)
+}
+
+fn get_path_to(instance: Node, arg_node: Node, arg_use_unique_path: bool) -> u8[>..] {
+    let result = invoke(34, instance.id, [object_value(arg_node.id), box(arg_use_unique_path)]);
+    utf8(result)
+}
+
+fn add_to_group(instance: Node, arg_group: const u8[:]) -> bool {
+    let result = invoke(35, instance.id, [string_name(arg_group)]);
+    valid(result)
+}
+
+fn add_to_group(instance: Node, arg_group: const u8[:], arg_persistent: bool) -> bool {
+    let result = invoke(35, instance.id, [string_name(arg_group), box(arg_persistent)]);
+    valid(result)
+}
+
+fn remove_from_group(instance: Node, arg_group: const u8[:]) -> bool {
+    let result = invoke(36, instance.id, [string_name(arg_group)]);
+    valid(result)
+}
+
+fn is_in_group(instance: Node, arg_group: const u8[:]) -> bool {
+    let result = invoke(37, instance.id, [string_name(arg_group)]);
+    as_bool(result)
+}
+
+fn move_child(instance: Node, arg_child_node: Node, arg_to_index: i64) -> bool {
+    let result = invoke(38, instance.id, [object_value(arg_child_node.id), box(arg_to_index)]);
+    valid(result)
+}
+
+fn set_owner(instance: Node, arg_owner: Node) -> bool {
+    let result = invoke(39, instance.id, [object_value(arg_owner.id)]);
+    valid(result)
+}
+
+fn get_owner(instance: Node) -> Node {
+    let result = invoke(40, instance.id, []);
+    Node { object_id(result) }
+}
+
+fn get_index(instance: Node) -> i64 {
+    let result = invoke(41, instance.id, []);
+    as_int(result)
+}
+
+fn get_index(instance: Node, arg_include_internal: bool) -> i64 {
+    let result = invoke(41, instance.id, [box(arg_include_internal)]);
+    as_int(result)
+}
+
+fn print_tree(instance: Node) -> bool {
+    let result = invoke(42, instance.id, []);
+    valid(result)
+}
+
+fn print_tree_pretty(instance: Node) -> bool {
+    let result = invoke(43, instance.id, []);
+    valid(result)
+}
+
+fn get_tree_string(instance: Node) -> u8[>..] {
+    let result = invoke(44, instance.id, []);
+    utf8(result)
+}
+
+fn get_tree_string_pretty(instance: Node) -> u8[>..] {
+    let result = invoke(45, instance.id, []);
+    utf8(result)
+}
+
+fn set_scene_file_path(instance: Node, arg_scene_file_path: const u8[:]) -> bool {
+    let result = invoke(46, instance.id, [box(arg_scene_file_path)]);
+    valid(result)
+}
+
+fn get_scene_file_path(instance: Node) -> u8[>..] {
+    let result = invoke(47, instance.id, []);
+    utf8(result)
+}
+
+fn propagate_notification(instance: Node, arg_what: i64) -> bool {
+    let result = invoke(48, instance.id, [box(arg_what)]);
+    valid(result)
+}
+
+fn set_physics_process(instance: Node, arg_enable: bool) -> bool {
+    let result = invoke(49, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn get_physics_process_delta_time(instance: Node) -> f64 {
+    let result = invoke(50, instance.id, []);
+    as_float(result)
+}
+
+fn is_physics_processing(instance: Node) -> bool {
+    let result = invoke(51, instance.id, []);
+    as_bool(result)
+}
+
+fn get_process_delta_time(instance: Node) -> f64 {
+    let result = invoke(52, instance.id, []);
+    as_float(result)
+}
+
+fn set_process(instance: Node, arg_enable: bool) -> bool {
+    let result = invoke(53, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn set_process_priority(instance: Node, arg_priority: i64) -> bool {
+    let result = invoke(54, instance.id, [box(arg_priority)]);
+    valid(result)
+}
+
+fn get_process_priority(instance: Node) -> i64 {
+    let result = invoke(55, instance.id, []);
+    as_int(result)
+}
+
+fn set_physics_process_priority(instance: Node, arg_priority: i64) -> bool {
+    let result = invoke(56, instance.id, [box(arg_priority)]);
+    valid(result)
+}
+
+fn get_physics_process_priority(instance: Node) -> i64 {
+    let result = invoke(57, instance.id, []);
+    as_int(result)
+}
+
+fn is_processing(instance: Node) -> bool {
+    let result = invoke(58, instance.id, []);
+    as_bool(result)
+}
+
+fn set_process_input(instance: Node, arg_enable: bool) -> bool {
+    let result = invoke(59, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_processing_input(instance: Node) -> bool {
+    let result = invoke(60, instance.id, []);
+    as_bool(result)
+}
+
+fn set_process_shortcut_input(instance: Node, arg_enable: bool) -> bool {
+    let result = invoke(61, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_processing_shortcut_input(instance: Node) -> bool {
+    let result = invoke(62, instance.id, []);
+    as_bool(result)
+}
+
+fn set_process_unhandled_input(instance: Node, arg_enable: bool) -> bool {
+    let result = invoke(63, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_processing_unhandled_input(instance: Node) -> bool {
+    let result = invoke(64, instance.id, []);
+    as_bool(result)
+}
+
+fn set_process_unhandled_key_input(instance: Node, arg_enable: bool) -> bool {
+    let result = invoke(65, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_processing_unhandled_key_input(instance: Node) -> bool {
+    let result = invoke(66, instance.id, []);
+    as_bool(result)
+}
+
+fn set_process_mode(instance: Node, arg_mode: i64) -> bool {
+    let result = invoke(67, instance.id, [box(arg_mode)]);
+    valid(result)
+}
+
+fn get_process_mode(instance: Node) -> i64 {
+    let result = invoke(68, instance.id, []);
+    as_int(result)
+}
+
+fn can_process(instance: Node) -> bool {
+    let result = invoke(69, instance.id, []);
+    as_bool(result)
+}
+
+fn set_process_thread_group(instance: Node, arg_mode: i64) -> bool {
+    let result = invoke(70, instance.id, [box(arg_mode)]);
+    valid(result)
+}
+
+fn get_process_thread_group(instance: Node) -> i64 {
+    let result = invoke(71, instance.id, []);
+    as_int(result)
+}
+
+fn set_process_thread_messages(instance: Node, arg_flags: i64) -> bool {
+    let result = invoke(72, instance.id, [box(arg_flags)]);
+    valid(result)
+}
+
+fn get_process_thread_messages(instance: Node) -> i64 {
+    let result = invoke(73, instance.id, []);
+    as_int(result)
+}
+
+fn set_process_thread_group_order(instance: Node, arg_order: i64) -> bool {
+    let result = invoke(74, instance.id, [box(arg_order)]);
+    valid(result)
+}
+
+fn get_process_thread_group_order(instance: Node) -> i64 {
+    let result = invoke(75, instance.id, []);
+    as_int(result)
+}
+
+fn queue_accessibility_update(instance: Node) -> bool {
+    let result = invoke(76, instance.id, []);
+    valid(result)
+}
+
+fn set_display_folded(instance: Node, arg_fold: bool) -> bool {
+    let result = invoke(77, instance.id, [box(arg_fold)]);
+    valid(result)
+}
+
+fn is_displayed_folded(instance: Node) -> bool {
+    let result = invoke(78, instance.id, []);
+    as_bool(result)
+}
+
+fn set_process_internal(instance: Node, arg_enable: bool) -> bool {
+    let result = invoke(79, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_processing_internal(instance: Node) -> bool {
+    let result = invoke(80, instance.id, []);
+    as_bool(result)
+}
+
+fn set_physics_process_internal(instance: Node, arg_enable: bool) -> bool {
+    let result = invoke(81, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_physics_processing_internal(instance: Node) -> bool {
+    let result = invoke(82, instance.id, []);
+    as_bool(result)
+}
+
+fn set_physics_interpolation_mode(instance: Node, arg_mode: i64) -> bool {
+    let result = invoke(83, instance.id, [box(arg_mode)]);
+    valid(result)
+}
+
+fn get_physics_interpolation_mode(instance: Node) -> i64 {
+    let result = invoke(84, instance.id, []);
+    as_int(result)
+}
+
+fn is_physics_interpolated(instance: Node) -> bool {
+    let result = invoke(85, instance.id, []);
+    as_bool(result)
+}
+
+fn is_physics_interpolated_and_enabled(instance: Node) -> bool {
+    let result = invoke(86, instance.id, []);
+    as_bool(result)
+}
+
+fn reset_physics_interpolation(instance: Node) -> bool {
+    let result = invoke(87, instance.id, []);
+    valid(result)
+}
+
+fn set_auto_translate_mode(instance: Node, arg_mode: i64) -> bool {
+    let result = invoke(88, instance.id, [box(arg_mode)]);
+    valid(result)
+}
+
+fn get_auto_translate_mode(instance: Node) -> i64 {
+    let result = invoke(89, instance.id, []);
+    as_int(result)
+}
+
+fn can_auto_translate(instance: Node) -> bool {
+    let result = invoke(90, instance.id, []);
+    as_bool(result)
+}
+
+fn set_translation_domain_inherited(instance: Node) -> bool {
+    let result = invoke(91, instance.id, []);
+    valid(result)
+}
+
+fn get_tree(instance: Node) -> SceneTree {
+    let result = invoke(92, instance.id, []);
+    SceneTree { object_id(result) }
+}
+
+fn duplicate(instance: Node) -> Node {
+    let result = invoke(93, instance.id, []);
+    Node { object_id(result) }
+}
+
+fn duplicate(instance: Node, arg_flags: i64) -> Node {
+    let result = invoke(93, instance.id, [box(arg_flags)]);
+    Node { object_id(result) }
+}
+
+fn replace_by(instance: Node, arg_node: Node) -> bool {
+    let result = invoke(94, instance.id, [object_value(arg_node.id)]);
+    valid(result)
+}
+
+fn replace_by(instance: Node, arg_node: Node, arg_keep_groups: bool) -> bool {
+    let result = invoke(94, instance.id, [object_value(arg_node.id), box(arg_keep_groups)]);
+    valid(result)
+}
+
+fn set_scene_instance_load_placeholder(instance: Node, arg_load_placeholder: bool) -> bool {
+    let result = invoke(95, instance.id, [box(arg_load_placeholder)]);
+    valid(result)
+}
+
+fn get_scene_instance_load_placeholder(instance: Node) -> bool {
+    let result = invoke(96, instance.id, []);
+    as_bool(result)
+}
+
+fn set_editable_instance(instance: Node, arg_node: Node, arg_is_editable: bool) -> bool {
+    let result = invoke(97, instance.id, [object_value(arg_node.id), box(arg_is_editable)]);
+    valid(result)
+}
+
+fn is_editable_instance(instance: Node, arg_node: Node) -> bool {
+    let result = invoke(98, instance.id, [object_value(arg_node.id)]);
+    as_bool(result)
+}
+
+fn request_ready(instance: Node) -> bool {
+    let result = invoke(99, instance.id, []);
+    valid(result)
+}
+
+fn is_node_ready(instance: Node) -> bool {
+    let result = invoke(100, instance.id, []);
+    as_bool(result)
+}
+
+fn set_multiplayer_authority(instance: Node, arg_id: i64) -> bool {
+    let result = invoke(101, instance.id, [box(arg_id)]);
+    valid(result)
+}
+
+fn set_multiplayer_authority(instance: Node, arg_id: i64, arg_recursive: bool) -> bool {
+    let result = invoke(101, instance.id, [box(arg_id), box(arg_recursive)]);
+    valid(result)
+}
+
+fn get_multiplayer_authority(instance: Node) -> i64 {
+    let result = invoke(102, instance.id, []);
+    as_int(result)
+}
+
+fn is_multiplayer_authority(instance: Node) -> bool {
+    let result = invoke(103, instance.id, []);
+    as_bool(result)
+}
+
+fn set_editor_description(instance: Node, arg_editor_description: const u8[:]) -> bool {
+    let result = invoke(104, instance.id, [box(arg_editor_description)]);
+    valid(result)
+}
+
+fn get_editor_description(instance: Node) -> u8[>..] {
+    let result = invoke(105, instance.id, []);
+    utf8(result)
+}
+
+fn set_unique_name_in_owner(instance: Node, arg_enable: bool) -> bool {
+    let result = invoke(106, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_unique_name_in_owner(instance: Node) -> bool {
+    let result = invoke(107, instance.id, []);
+    as_bool(result)
+}
+
+fn atr(instance: Node, arg_message: const u8[:]) -> u8[>..] {
+    let result = invoke(108, instance.id, [box(arg_message)]);
+    utf8(result)
+}
+
+fn atr(instance: Node, arg_message: const u8[:], arg_context: const u8[:]) -> u8[>..] {
+    let result = invoke(108, instance.id, [box(arg_message), string_name(arg_context)]);
+    utf8(result)
+}
+
+fn atr_n(instance: Node, arg_message: const u8[:], arg_plural_message: const u8[:], arg_n: i64) -> u8[>..] {
+    let result = invoke(109, instance.id, [box(arg_message), string_name(arg_plural_message), box(arg_n)]);
+    utf8(result)
+}
+
+fn atr_n(instance: Node, arg_message: const u8[:], arg_plural_message: const u8[:], arg_n: i64, arg_context: const u8[:]) -> u8[>..] {
+    let result = invoke(109, instance.id, [box(arg_message), string_name(arg_plural_message), box(arg_n), string_name(arg_context)]);
+    utf8(result)
+}
+
+fn update_configuration_warnings(instance: Node) -> bool {
+    let result = invoke(110, instance.id, []);
+    valid(result)
+}
+
+fn notify_deferred_thread_group(instance: Node, arg_what: i64) -> bool {
+    let result = invoke(111, instance.id, [box(arg_what)]);
+    valid(result)
+}
+
+fn notify_thread_safe(instance: Node, arg_what: i64) -> bool {
+    let result = invoke(112, instance.id, [box(arg_what)]);
+    valid(result)
+}
+
+fn set_rotation(instance: Node2D, arg_radians: f64) -> bool {
+    let result = invoke(113, instance.id, [box(arg_radians)]);
+    valid(result)
+}
+
+fn set_rotation_degrees(instance: Node2D, arg_degrees: f64) -> bool {
+    let result = invoke(114, instance.id, [box(arg_degrees)]);
+    valid(result)
+}
+
+fn set_skew(instance: Node2D, arg_radians: f64) -> bool {
+    let result = invoke(115, instance.id, [box(arg_radians)]);
+    valid(result)
+}
+
+fn set_scale(instance: Node2D, arg_scale: Vector2) -> bool {
+    let result = invoke(116, instance.id, [box(arg_scale)]);
+    valid(result)
+}
+
+fn get_position(instance: Node2D) -> Vector2 {
+    let result = invoke(117, instance.id, []);
+    as_vector2(result)
+}
+
+fn get_rotation(instance: Node2D) -> f64 {
+    let result = invoke(118, instance.id, []);
+    as_float(result)
+}
+
+fn get_rotation_degrees(instance: Node2D) -> f64 {
+    let result = invoke(119, instance.id, []);
+    as_float(result)
+}
+
+fn get_skew(instance: Node2D) -> f64 {
+    let result = invoke(120, instance.id, []);
+    as_float(result)
+}
+
+fn get_scale(instance: Node2D) -> Vector2 {
+    let result = invoke(121, instance.id, []);
+    as_vector2(result)
+}
+
+fn rotate(instance: Node2D, arg_radians: f64) -> bool {
+    let result = invoke(122, instance.id, [box(arg_radians)]);
+    valid(result)
+}
+
+fn move_local_x(instance: Node2D, arg_delta: f64) -> bool {
+    let result = invoke(123, instance.id, [box(arg_delta)]);
+    valid(result)
+}
+
+fn move_local_x(instance: Node2D, arg_delta: f64, arg_scaled: bool) -> bool {
+    let result = invoke(123, instance.id, [box(arg_delta), box(arg_scaled)]);
+    valid(result)
+}
+
+fn move_local_y(instance: Node2D, arg_delta: f64) -> bool {
+    let result = invoke(124, instance.id, [box(arg_delta)]);
+    valid(result)
+}
+
+fn move_local_y(instance: Node2D, arg_delta: f64, arg_scaled: bool) -> bool {
+    let result = invoke(124, instance.id, [box(arg_delta), box(arg_scaled)]);
+    valid(result)
+}
+
+fn global_translate(instance: Node2D, arg_offset: Vector2) -> bool {
+    let result = invoke(125, instance.id, [box(arg_offset)]);
+    valid(result)
+}
+
+fn apply_scale(instance: Node2D, arg_ratio: Vector2) -> bool {
+    let result = invoke(126, instance.id, [box(arg_ratio)]);
+    valid(result)
+}
+
+fn set_global_position(instance: Node2D, arg_position: Vector2) -> bool {
+    let result = invoke(127, instance.id, [box(arg_position)]);
+    valid(result)
+}
+
+fn get_global_position(instance: Node2D) -> Vector2 {
+    let result = invoke(128, instance.id, []);
+    as_vector2(result)
+}
+
+fn set_global_rotation(instance: Node2D, arg_radians: f64) -> bool {
+    let result = invoke(129, instance.id, [box(arg_radians)]);
+    valid(result)
+}
+
+fn set_global_rotation_degrees(instance: Node2D, arg_degrees: f64) -> bool {
+    let result = invoke(130, instance.id, [box(arg_degrees)]);
+    valid(result)
+}
+
+fn get_global_rotation(instance: Node2D) -> f64 {
+    let result = invoke(131, instance.id, []);
+    as_float(result)
+}
+
+fn get_global_rotation_degrees(instance: Node2D) -> f64 {
+    let result = invoke(132, instance.id, []);
+    as_float(result)
+}
+
+fn set_global_skew(instance: Node2D, arg_radians: f64) -> bool {
+    let result = invoke(133, instance.id, [box(arg_radians)]);
+    valid(result)
+}
+
+fn get_global_skew(instance: Node2D) -> f64 {
+    let result = invoke(134, instance.id, []);
+    as_float(result)
+}
+
+fn set_global_scale(instance: Node2D, arg_scale: Vector2) -> bool {
+    let result = invoke(135, instance.id, [box(arg_scale)]);
+    valid(result)
+}
+
+fn get_global_scale(instance: Node2D) -> Vector2 {
+    let result = invoke(136, instance.id, []);
+    as_vector2(result)
+}
+
+fn look_at(instance: Node2D, arg_point: Vector2) -> bool {
+    let result = invoke(137, instance.id, [box(arg_point)]);
+    valid(result)
+}
+
+fn get_angle_to(instance: Node2D, arg_point: Vector2) -> f64 {
+    let result = invoke(138, instance.id, [box(arg_point)]);
+    as_float(result)
+}
+
+fn to_local(instance: Node2D, arg_global_point: Vector2) -> Vector2 {
+    let result = invoke(139, instance.id, [box(arg_global_point)]);
+    as_vector2(result)
+}
+
+fn to_global(instance: Node2D, arg_local_point: Vector2) -> Vector2 {
+    let result = invoke(140, instance.id, [box(arg_local_point)]);
+    as_vector2(result)
+}
+
+struct Node3D {
+    id: u64,
+}
+
+fn set_position(instance: Node3D, arg_position: Vector3) -> bool {
+    let result = invoke(141, instance.id, [box(arg_position)]);
+    valid(result)
+}
+
+fn get_position(instance: Node3D) -> Vector3 {
+    let result = invoke(142, instance.id, []);
+    as_vector3(result)
+}
+
+fn set_rotation(instance: Node3D, arg_euler_radians: Vector3) -> bool {
+    let result = invoke(143, instance.id, [box(arg_euler_radians)]);
+    valid(result)
+}
+
+fn get_rotation(instance: Node3D) -> Vector3 {
+    let result = invoke(144, instance.id, []);
+    as_vector3(result)
+}
+
+fn set_rotation_degrees(instance: Node3D, arg_euler_degrees: Vector3) -> bool {
+    let result = invoke(145, instance.id, [box(arg_euler_degrees)]);
+    valid(result)
+}
+
+fn get_rotation_degrees(instance: Node3D) -> Vector3 {
+    let result = invoke(146, instance.id, []);
+    as_vector3(result)
+}
+
+fn set_rotation_order(instance: Node3D, arg_order: i64) -> bool {
+    let result = invoke(147, instance.id, [box(arg_order)]);
+    valid(result)
+}
+
+fn get_rotation_order(instance: Node3D) -> i64 {
+    let result = invoke(148, instance.id, []);
+    as_int(result)
+}
+
+fn set_rotation_edit_mode(instance: Node3D, arg_edit_mode: i64) -> bool {
+    let result = invoke(149, instance.id, [box(arg_edit_mode)]);
+    valid(result)
+}
+
+fn get_rotation_edit_mode(instance: Node3D) -> i64 {
+    let result = invoke(150, instance.id, []);
+    as_int(result)
+}
+
+fn set_scale(instance: Node3D, arg_scale: Vector3) -> bool {
+    let result = invoke(151, instance.id, [box(arg_scale)]);
+    valid(result)
+}
+
+fn get_scale(instance: Node3D) -> Vector3 {
+    let result = invoke(152, instance.id, []);
+    as_vector3(result)
+}
+
+fn set_global_position(instance: Node3D, arg_position: Vector3) -> bool {
+    let result = invoke(153, instance.id, [box(arg_position)]);
+    valid(result)
+}
+
+fn get_global_position(instance: Node3D) -> Vector3 {
+    let result = invoke(154, instance.id, []);
+    as_vector3(result)
+}
+
+fn set_global_rotation(instance: Node3D, arg_euler_radians: Vector3) -> bool {
+    let result = invoke(155, instance.id, [box(arg_euler_radians)]);
+    valid(result)
+}
+
+fn get_global_rotation(instance: Node3D) -> Vector3 {
+    let result = invoke(156, instance.id, []);
+    as_vector3(result)
+}
+
+fn set_global_rotation_degrees(instance: Node3D, arg_euler_degrees: Vector3) -> bool {
+    let result = invoke(157, instance.id, [box(arg_euler_degrees)]);
+    valid(result)
+}
+
+fn get_global_rotation_degrees(instance: Node3D) -> Vector3 {
+    let result = invoke(158, instance.id, []);
+    as_vector3(result)
+}
+
+fn get_parent_node_3d(instance: Node3D) -> Node3D {
+    let result = invoke(159, instance.id, []);
+    Node3D { object_id(result) }
+}
+
+fn set_ignore_transform_notification(instance: Node3D, arg_enabled: bool) -> bool {
+    let result = invoke(160, instance.id, [box(arg_enabled)]);
+    valid(result)
+}
+
+fn set_as_top_level(instance: Node3D, arg_enable: bool) -> bool {
+    let result = invoke(161, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_set_as_top_level(instance: Node3D) -> bool {
+    let result = invoke(162, instance.id, []);
+    as_bool(result)
+}
+
+fn set_disable_scale(instance: Node3D, arg_disable: bool) -> bool {
+    let result = invoke(163, instance.id, [box(arg_disable)]);
+    valid(result)
+}
+
+fn is_scale_disabled(instance: Node3D) -> bool {
+    let result = invoke(164, instance.id, []);
+    as_bool(result)
+}
+
+fn force_update_transform(instance: Node3D) -> bool {
+    let result = invoke(165, instance.id, []);
+    valid(result)
+}
+
+fn set_visibility_parent(instance: Node3D, arg_path: const u8[:]) -> bool {
+    let result = invoke(166, instance.id, [node_path(arg_path)]);
+    valid(result)
+}
+
+fn get_visibility_parent(instance: Node3D) -> u8[>..] {
+    let result = invoke(167, instance.id, []);
+    utf8(result)
+}
+
+fn update_gizmos(instance: Node3D) -> bool {
+    let result = invoke(168, instance.id, []);
+    valid(result)
+}
+
+fn clear_gizmos(instance: Node3D) -> bool {
+    let result = invoke(169, instance.id, []);
+    valid(result)
+}
+
+fn clear_subgizmo_selection(instance: Node3D) -> bool {
+    let result = invoke(170, instance.id, []);
+    valid(result)
+}
+
+fn set_visible(instance: Node3D, arg_visible: bool) -> bool {
+    let result = invoke(171, instance.id, [box(arg_visible)]);
+    valid(result)
+}
+
+fn is_visible(instance: Node3D) -> bool {
+    let result = invoke(172, instance.id, []);
+    as_bool(result)
+}
+
+fn is_visible_in_tree(instance: Node3D) -> bool {
+    let result = invoke(173, instance.id, []);
+    as_bool(result)
+}
+
+fn show(instance: Node3D) -> bool {
+    let result = invoke(174, instance.id, []);
+    valid(result)
+}
+
+fn hide(instance: Node3D) -> bool {
+    let result = invoke(175, instance.id, []);
+    valid(result)
+}
+
+fn set_notify_local_transform(instance: Node3D, arg_enable: bool) -> bool {
+    let result = invoke(176, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_local_transform_notification_enabled(instance: Node3D) -> bool {
+    let result = invoke(177, instance.id, []);
+    as_bool(result)
+}
+
+fn set_notify_transform(instance: Node3D, arg_enable: bool) -> bool {
+    let result = invoke(178, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_transform_notification_enabled(instance: Node3D) -> bool {
+    let result = invoke(179, instance.id, []);
+    as_bool(result)
+}
+
+fn rotate(instance: Node3D, arg_axis: Vector3, arg_angle: f64) -> bool {
+    let result = invoke(180, instance.id, [box(arg_axis), box(arg_angle)]);
+    valid(result)
+}
+
+fn global_rotate(instance: Node3D, arg_axis: Vector3, arg_angle: f64) -> bool {
+    let result = invoke(181, instance.id, [box(arg_axis), box(arg_angle)]);
+    valid(result)
+}
+
+fn global_scale(instance: Node3D, arg_scale: Vector3) -> bool {
+    let result = invoke(182, instance.id, [box(arg_scale)]);
+    valid(result)
+}
+
+fn global_translate(instance: Node3D, arg_offset: Vector3) -> bool {
+    let result = invoke(183, instance.id, [box(arg_offset)]);
+    valid(result)
+}
+
+fn rotate_object_local(instance: Node3D, arg_axis: Vector3, arg_angle: f64) -> bool {
+    let result = invoke(184, instance.id, [box(arg_axis), box(arg_angle)]);
+    valid(result)
+}
+
+fn scale_object_local(instance: Node3D, arg_scale: Vector3) -> bool {
+    let result = invoke(185, instance.id, [box(arg_scale)]);
+    valid(result)
+}
+
+fn translate_object_local(instance: Node3D, arg_offset: Vector3) -> bool {
+    let result = invoke(186, instance.id, [box(arg_offset)]);
+    valid(result)
+}
+
+fn rotate_x(instance: Node3D, arg_angle: f64) -> bool {
+    let result = invoke(187, instance.id, [box(arg_angle)]);
+    valid(result)
+}
+
+fn rotate_y(instance: Node3D, arg_angle: f64) -> bool {
+    let result = invoke(188, instance.id, [box(arg_angle)]);
+    valid(result)
+}
+
+fn rotate_z(instance: Node3D, arg_angle: f64) -> bool {
+    let result = invoke(189, instance.id, [box(arg_angle)]);
+    valid(result)
+}
+
+fn translate(instance: Node3D, arg_offset: Vector3) -> bool {
+    let result = invoke(190, instance.id, [box(arg_offset)]);
+    valid(result)
+}
+
+fn orthonormalize(instance: Node3D) -> bool {
+    let result = invoke(191, instance.id, []);
+    valid(result)
+}
+
+fn set_identity(instance: Node3D) -> bool {
+    let result = invoke(192, instance.id, []);
+    valid(result)
+}
+
+fn look_at(instance: Node3D, arg_target: Vector3) -> bool {
+    let result = invoke(193, instance.id, [box(arg_target)]);
+    valid(result)
+}
+
+fn look_at(instance: Node3D, arg_target: Vector3, arg_up: Vector3) -> bool {
+    let result = invoke(193, instance.id, [box(arg_target), box(arg_up)]);
+    valid(result)
+}
+
+fn look_at(instance: Node3D, arg_target: Vector3, arg_up: Vector3, arg_use_model_front: bool) -> bool {
+    let result = invoke(193, instance.id, [box(arg_target), box(arg_up), box(arg_use_model_front)]);
+    valid(result)
+}
+
+fn look_at_from_position(instance: Node3D, arg_position: Vector3, arg_target: Vector3) -> bool {
+    let result = invoke(194, instance.id, [box(arg_position), box(arg_target)]);
+    valid(result)
+}
+
+fn look_at_from_position(instance: Node3D, arg_position: Vector3, arg_target: Vector3, arg_up: Vector3) -> bool {
+    let result = invoke(194, instance.id, [box(arg_position), box(arg_target), box(arg_up)]);
+    valid(result)
+}
+
+fn look_at_from_position(instance: Node3D, arg_position: Vector3, arg_target: Vector3, arg_up: Vector3, arg_use_model_front: bool) -> bool {
+    let result = invoke(194, instance.id, [box(arg_position), box(arg_target), box(arg_up), box(arg_use_model_front)]);
+    valid(result)
+}
+
+fn to_local(instance: Node3D, arg_global_point: Vector3) -> Vector3 {
+    let result = invoke(195, instance.id, [box(arg_global_point)]);
+    as_vector3(result)
+}
+
+fn to_global(instance: Node3D, arg_local_point: Vector3) -> Vector3 {
+    let result = invoke(196, instance.id, [box(arg_local_point)]);
+    as_vector3(result)
+}
+
+struct CanvasItem {
+    id: u64,
+}
+
+fn set_visible(instance: CanvasItem, arg_visible: bool) -> bool {
+    let result = invoke(197, instance.id, [box(arg_visible)]);
+    valid(result)
+}
+
+fn is_visible(instance: CanvasItem) -> bool {
+    let result = invoke(198, instance.id, []);
+    as_bool(result)
+}
+
+fn is_visible_in_tree(instance: CanvasItem) -> bool {
+    let result = invoke(199, instance.id, []);
+    as_bool(result)
+}
+
+fn show(instance: CanvasItem) -> bool {
+    let result = invoke(200, instance.id, []);
+    valid(result)
+}
+
+fn hide(instance: CanvasItem) -> bool {
+    let result = invoke(201, instance.id, []);
+    valid(result)
+}
+
+fn queue_redraw(instance: CanvasItem) -> bool {
+    let result = invoke(202, instance.id, []);
+    valid(result)
+}
+
+fn move_to_front(instance: CanvasItem) -> bool {
+    let result = invoke(203, instance.id, []);
+    valid(result)
+}
+
+fn set_as_top_level(instance: CanvasItem, arg_enable: bool) -> bool {
+    let result = invoke(204, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_set_as_top_level(instance: CanvasItem) -> bool {
+    let result = invoke(205, instance.id, []);
+    as_bool(result)
+}
+
+fn set_light_mask(instance: CanvasItem, arg_light_mask: i64) -> bool {
+    let result = invoke(206, instance.id, [box(arg_light_mask)]);
+    valid(result)
+}
+
+fn get_light_mask(instance: CanvasItem) -> i64 {
+    let result = invoke(207, instance.id, []);
+    as_int(result)
+}
+
+fn set_modulate(instance: CanvasItem, arg_modulate: Color) -> bool {
+    let result = invoke(208, instance.id, [box(arg_modulate)]);
+    valid(result)
+}
+
+fn get_modulate(instance: CanvasItem) -> Color {
+    let result = invoke(209, instance.id, []);
+    as_color(result)
+}
+
+fn set_self_modulate(instance: CanvasItem, arg_self_modulate: Color) -> bool {
+    let result = invoke(210, instance.id, [box(arg_self_modulate)]);
+    valid(result)
+}
+
+fn get_self_modulate(instance: CanvasItem) -> Color {
+    let result = invoke(211, instance.id, []);
+    as_color(result)
+}
+
+fn set_z_index(instance: CanvasItem, arg_z_index: i64) -> bool {
+    let result = invoke(212, instance.id, [box(arg_z_index)]);
+    valid(result)
+}
+
+fn get_z_index(instance: CanvasItem) -> i64 {
+    let result = invoke(213, instance.id, []);
+    as_int(result)
+}
+
+fn set_z_as_relative(instance: CanvasItem, arg_enable: bool) -> bool {
+    let result = invoke(214, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_z_relative(instance: CanvasItem) -> bool {
+    let result = invoke(215, instance.id, []);
+    as_bool(result)
+}
+
+fn set_y_sort_enabled(instance: CanvasItem, arg_enabled: bool) -> bool {
+    let result = invoke(216, instance.id, [box(arg_enabled)]);
+    valid(result)
+}
+
+fn is_y_sort_enabled(instance: CanvasItem) -> bool {
+    let result = invoke(217, instance.id, []);
+    as_bool(result)
+}
+
+fn set_draw_behind_parent(instance: CanvasItem, arg_enable: bool) -> bool {
+    let result = invoke(218, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_draw_behind_parent_enabled(instance: CanvasItem) -> bool {
+    let result = invoke(219, instance.id, []);
+    as_bool(result)
+}
+
+fn draw_line(instance: CanvasItem, arg_from: Vector2, arg_to: Vector2, arg_color: Color) -> bool {
+    let result = invoke(220, instance.id, [box(arg_from), box(arg_to), box(arg_color)]);
+    valid(result)
+}
+
+fn draw_line(instance: CanvasItem, arg_from: Vector2, arg_to: Vector2, arg_color: Color, arg_width: f64) -> bool {
+    let result = invoke(220, instance.id, [box(arg_from), box(arg_to), box(arg_color), box(arg_width)]);
+    valid(result)
+}
+
+fn draw_line(instance: CanvasItem, arg_from: Vector2, arg_to: Vector2, arg_color: Color, arg_width: f64, arg_antialiased: bool) -> bool {
+    let result = invoke(220, instance.id, [box(arg_from), box(arg_to), box(arg_color), box(arg_width), box(arg_antialiased)]);
+    valid(result)
+}
+
+fn draw_dashed_line(instance: CanvasItem, arg_from: Vector2, arg_to: Vector2, arg_color: Color) -> bool {
+    let result = invoke(221, instance.id, [box(arg_from), box(arg_to), box(arg_color)]);
+    valid(result)
+}
+
+fn draw_dashed_line(instance: CanvasItem, arg_from: Vector2, arg_to: Vector2, arg_color: Color, arg_width: f64) -> bool {
+    let result = invoke(221, instance.id, [box(arg_from), box(arg_to), box(arg_color), box(arg_width)]);
+    valid(result)
+}
+
+fn draw_dashed_line(instance: CanvasItem, arg_from: Vector2, arg_to: Vector2, arg_color: Color, arg_width: f64, arg_dash: f64) -> bool {
+    let result = invoke(221, instance.id, [box(arg_from), box(arg_to), box(arg_color), box(arg_width), box(arg_dash)]);
+    valid(result)
+}
+
+fn draw_dashed_line(instance: CanvasItem, arg_from: Vector2, arg_to: Vector2, arg_color: Color, arg_width: f64, arg_dash: f64, arg_aligned: bool) -> bool {
+    let result = invoke(221, instance.id, [box(arg_from), box(arg_to), box(arg_color), box(arg_width), box(arg_dash), box(arg_aligned)]);
+    valid(result)
+}
+
+fn draw_dashed_line(instance: CanvasItem, arg_from: Vector2, arg_to: Vector2, arg_color: Color, arg_width: f64, arg_dash: f64, arg_aligned: bool, arg_antialiased: bool) -> bool {
+    let result = invoke(221, instance.id, [box(arg_from), box(arg_to), box(arg_color), box(arg_width), box(arg_dash), box(arg_aligned), box(arg_antialiased)]);
+    valid(result)
+}
+
+fn draw_arc(instance: CanvasItem, arg_center: Vector2, arg_radius: f64, arg_start_angle: f64, arg_end_angle: f64, arg_point_count: i64, arg_color: Color) -> bool {
+    let result = invoke(222, instance.id, [box(arg_center), box(arg_radius), box(arg_start_angle), box(arg_end_angle), box(arg_point_count), box(arg_color)]);
+    valid(result)
+}
+
+fn draw_arc(instance: CanvasItem, arg_center: Vector2, arg_radius: f64, arg_start_angle: f64, arg_end_angle: f64, arg_point_count: i64, arg_color: Color, arg_width: f64) -> bool {
+    let result = invoke(222, instance.id, [box(arg_center), box(arg_radius), box(arg_start_angle), box(arg_end_angle), box(arg_point_count), box(arg_color), box(arg_width)]);
+    valid(result)
+}
+
+fn draw_arc(instance: CanvasItem, arg_center: Vector2, arg_radius: f64, arg_start_angle: f64, arg_end_angle: f64, arg_point_count: i64, arg_color: Color, arg_width: f64, arg_antialiased: bool) -> bool {
+    let result = invoke(222, instance.id, [box(arg_center), box(arg_radius), box(arg_start_angle), box(arg_end_angle), box(arg_point_count), box(arg_color), box(arg_width), box(arg_antialiased)]);
+    valid(result)
+}
+
+fn draw_circle(instance: CanvasItem, arg_position: Vector2, arg_radius: f64, arg_color: Color) -> bool {
+    let result = invoke(223, instance.id, [box(arg_position), box(arg_radius), box(arg_color)]);
+    valid(result)
+}
+
+fn draw_circle(instance: CanvasItem, arg_position: Vector2, arg_radius: f64, arg_color: Color, arg_filled: bool) -> bool {
+    let result = invoke(223, instance.id, [box(arg_position), box(arg_radius), box(arg_color), box(arg_filled)]);
+    valid(result)
+}
+
+fn draw_circle(instance: CanvasItem, arg_position: Vector2, arg_radius: f64, arg_color: Color, arg_filled: bool, arg_width: f64) -> bool {
+    let result = invoke(223, instance.id, [box(arg_position), box(arg_radius), box(arg_color), box(arg_filled), box(arg_width)]);
+    valid(result)
+}
+
+fn draw_circle(instance: CanvasItem, arg_position: Vector2, arg_radius: f64, arg_color: Color, arg_filled: bool, arg_width: f64, arg_antialiased: bool) -> bool {
+    let result = invoke(223, instance.id, [box(arg_position), box(arg_radius), box(arg_color), box(arg_filled), box(arg_width), box(arg_antialiased)]);
+    valid(result)
+}
+
+fn draw_ellipse(instance: CanvasItem, arg_position: Vector2, arg_major: f64, arg_minor: f64, arg_color: Color) -> bool {
+    let result = invoke(224, instance.id, [box(arg_position), box(arg_major), box(arg_minor), box(arg_color)]);
+    valid(result)
+}
+
+fn draw_ellipse(instance: CanvasItem, arg_position: Vector2, arg_major: f64, arg_minor: f64, arg_color: Color, arg_filled: bool) -> bool {
+    let result = invoke(224, instance.id, [box(arg_position), box(arg_major), box(arg_minor), box(arg_color), box(arg_filled)]);
+    valid(result)
+}
+
+fn draw_ellipse(instance: CanvasItem, arg_position: Vector2, arg_major: f64, arg_minor: f64, arg_color: Color, arg_filled: bool, arg_width: f64) -> bool {
+    let result = invoke(224, instance.id, [box(arg_position), box(arg_major), box(arg_minor), box(arg_color), box(arg_filled), box(arg_width)]);
+    valid(result)
+}
+
+fn draw_ellipse(instance: CanvasItem, arg_position: Vector2, arg_major: f64, arg_minor: f64, arg_color: Color, arg_filled: bool, arg_width: f64, arg_antialiased: bool) -> bool {
+    let result = invoke(224, instance.id, [box(arg_position), box(arg_major), box(arg_minor), box(arg_color), box(arg_filled), box(arg_width), box(arg_antialiased)]);
+    valid(result)
+}
+
+fn draw_set_transform(instance: CanvasItem, arg_position: Vector2) -> bool {
+    let result = invoke(225, instance.id, [box(arg_position)]);
+    valid(result)
+}
+
+fn draw_set_transform(instance: CanvasItem, arg_position: Vector2, arg_rotation: f64) -> bool {
+    let result = invoke(225, instance.id, [box(arg_position), box(arg_rotation)]);
+    valid(result)
+}
+
+fn draw_set_transform(instance: CanvasItem, arg_position: Vector2, arg_rotation: f64, arg_scale: Vector2) -> bool {
+    let result = invoke(225, instance.id, [box(arg_position), box(arg_rotation), box(arg_scale)]);
+    valid(result)
+}
+
+fn draw_animation_slice(instance: CanvasItem, arg_animation_length: f64, arg_slice_begin: f64, arg_slice_end: f64) -> bool {
+    let result = invoke(226, instance.id, [box(arg_animation_length), box(arg_slice_begin), box(arg_slice_end)]);
+    valid(result)
+}
+
+fn draw_animation_slice(instance: CanvasItem, arg_animation_length: f64, arg_slice_begin: f64, arg_slice_end: f64, arg_offset: f64) -> bool {
+    let result = invoke(226, instance.id, [box(arg_animation_length), box(arg_slice_begin), box(arg_slice_end), box(arg_offset)]);
+    valid(result)
+}
+
+fn draw_end_animation(instance: CanvasItem) -> bool {
+    let result = invoke(227, instance.id, []);
+    valid(result)
+}
+
+fn get_local_mouse_position(instance: CanvasItem) -> Vector2 {
+    let result = invoke(228, instance.id, []);
+    as_vector2(result)
+}
+
+fn get_global_mouse_position(instance: CanvasItem) -> Vector2 {
+    let result = invoke(229, instance.id, []);
+    as_vector2(result)
+}
+
+fn set_use_parent_material(instance: CanvasItem, arg_enable: bool) -> bool {
+    let result = invoke(230, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn get_use_parent_material(instance: CanvasItem) -> bool {
+    let result = invoke(231, instance.id, []);
+    as_bool(result)
+}
+
+fn set_notify_local_transform(instance: CanvasItem, arg_enable: bool) -> bool {
+    let result = invoke(232, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_local_transform_notification_enabled(instance: CanvasItem) -> bool {
+    let result = invoke(233, instance.id, []);
+    as_bool(result)
+}
+
+fn set_notify_transform(instance: CanvasItem, arg_enable: bool) -> bool {
+    let result = invoke(234, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_transform_notification_enabled(instance: CanvasItem) -> bool {
+    let result = invoke(235, instance.id, []);
+    as_bool(result)
+}
+
+fn force_update_transform(instance: CanvasItem) -> bool {
+    let result = invoke(236, instance.id, []);
+    valid(result)
+}
+
+fn make_canvas_position_local(instance: CanvasItem, arg_viewport_point: Vector2) -> Vector2 {
+    let result = invoke(237, instance.id, [box(arg_viewport_point)]);
+    as_vector2(result)
+}
+
+fn make_input_local(instance: CanvasItem, arg_event: InputEvent) -> InputEvent {
+    let result = invoke(238, instance.id, [object_value(arg_event.id)]);
+    InputEvent { object_id(result) }
+}
+
+fn set_visibility_layer(instance: CanvasItem, arg_layer: i64) -> bool {
+    let result = invoke(239, instance.id, [box(arg_layer)]);
+    valid(result)
+}
+
+fn get_visibility_layer(instance: CanvasItem) -> i64 {
+    let result = invoke(240, instance.id, []);
+    as_int(result)
+}
+
+fn set_visibility_layer_bit(instance: CanvasItem, arg_layer: i64, arg_enabled: bool) -> bool {
+    let result = invoke(241, instance.id, [box(arg_layer), box(arg_enabled)]);
+    valid(result)
+}
+
+fn get_visibility_layer_bit(instance: CanvasItem, arg_layer: i64) -> bool {
+    let result = invoke(242, instance.id, [box(arg_layer)]);
+    as_bool(result)
+}
+
+fn set_texture_filter(instance: CanvasItem, arg_mode: i64) -> bool {
+    let result = invoke(243, instance.id, [box(arg_mode)]);
+    valid(result)
+}
+
+fn get_texture_filter(instance: CanvasItem) -> i64 {
+    let result = invoke(244, instance.id, []);
+    as_int(result)
+}
+
+fn set_texture_repeat(instance: CanvasItem, arg_mode: i64) -> bool {
+    let result = invoke(245, instance.id, [box(arg_mode)]);
+    valid(result)
+}
+
+fn get_texture_repeat(instance: CanvasItem) -> i64 {
+    let result = invoke(246, instance.id, []);
+    as_int(result)
+}
+
+fn set_clip_children_mode(instance: CanvasItem, arg_mode: i64) -> bool {
+    let result = invoke(247, instance.id, [box(arg_mode)]);
+    valid(result)
+}
+
+fn get_clip_children_mode(instance: CanvasItem) -> i64 {
+    let result = invoke(248, instance.id, []);
+    as_int(result)
+}
+
+fn set_oversampling_with_scale(instance: CanvasItem, arg_enabled: i64) -> bool {
+    let result = invoke(249, instance.id, [box(arg_enabled)]);
+    valid(result)
+}
+
+fn get_oversampling_with_scale(instance: CanvasItem) -> i64 {
+    let result = invoke(250, instance.id, []);
+    as_int(result)
+}
+
+struct Control {
+    id: u64,
+}
+
+fn accept_event(instance: Control) -> bool {
+    let result = invoke(251, instance.id, []);
+    valid(result)
+}
+
+fn get_maximum_size(instance: Control) -> Vector2 {
+    let result = invoke(252, instance.id, []);
+    as_vector2(result)
+}
+
+fn get_combined_maximum_size(instance: Control) -> Vector2 {
+    let result = invoke(253, instance.id, []);
+    as_vector2(result)
+}
+
+fn get_minimum_size(instance: Control) -> Vector2 {
+    let result = invoke(254, instance.id, []);
+    as_vector2(result)
+}
+
+fn get_combined_minimum_size(instance: Control) -> Vector2 {
+    let result = invoke(255, instance.id, []);
+    as_vector2(result)
+}
+
+fn set_propagate_maximum_size(instance: Control, arg_enable: bool) -> bool {
+    let result = invoke(256, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_propagating_maximum_size(instance: Control) -> bool {
+    let result = invoke(257, instance.id, []);
+    as_bool(result)
+}
+
+fn get_bound_minimum_size(instance: Control) -> Vector2 {
+    let result = invoke(258, instance.id, []);
+    as_vector2(result)
+}
+
+fn set_anchors_preset(instance: Control, arg_preset: i64) -> bool {
+    let result = invoke(259, instance.id, [box(arg_preset)]);
+    valid(result)
+}
+
+fn set_anchors_preset(instance: Control, arg_preset: i64, arg_keep_offsets: bool) -> bool {
+    let result = invoke(259, instance.id, [box(arg_preset), box(arg_keep_offsets)]);
+    valid(result)
+}
+
+fn set_offsets_preset(instance: Control, arg_preset: i64) -> bool {
+    let result = invoke(260, instance.id, [box(arg_preset)]);
+    valid(result)
+}
+
+fn set_offsets_preset(instance: Control, arg_preset: i64, arg_resize_mode: i64) -> bool {
+    let result = invoke(260, instance.id, [box(arg_preset), box(arg_resize_mode)]);
+    valid(result)
+}
+
+fn set_offsets_preset(instance: Control, arg_preset: i64, arg_resize_mode: i64, arg_margin: i64) -> bool {
+    let result = invoke(260, instance.id, [box(arg_preset), box(arg_resize_mode), box(arg_margin)]);
+    valid(result)
+}
+
+fn set_anchors_and_offsets_preset(instance: Control, arg_preset: i64) -> bool {
+    let result = invoke(261, instance.id, [box(arg_preset)]);
+    valid(result)
+}
+
+fn set_anchors_and_offsets_preset(instance: Control, arg_preset: i64, arg_resize_mode: i64) -> bool {
+    let result = invoke(261, instance.id, [box(arg_preset), box(arg_resize_mode)]);
+    valid(result)
+}
+
+fn set_anchors_and_offsets_preset(instance: Control, arg_preset: i64, arg_resize_mode: i64, arg_margin: i64) -> bool {
+    let result = invoke(261, instance.id, [box(arg_preset), box(arg_resize_mode), box(arg_margin)]);
+    valid(result)
+}
+
+fn set_anchor(instance: Control, arg_side: i64, arg_anchor: f64) -> bool {
+    let result = invoke(262, instance.id, [box(arg_side), box(arg_anchor)]);
+    valid(result)
+}
+
+fn set_anchor(instance: Control, arg_side: i64, arg_anchor: f64, arg_keep_offset: bool) -> bool {
+    let result = invoke(262, instance.id, [box(arg_side), box(arg_anchor), box(arg_keep_offset)]);
+    valid(result)
+}
+
+fn set_anchor(instance: Control, arg_side: i64, arg_anchor: f64, arg_keep_offset: bool, arg_push_opposite_anchor: bool) -> bool {
+    let result = invoke(262, instance.id, [box(arg_side), box(arg_anchor), box(arg_keep_offset), box(arg_push_opposite_anchor)]);
+    valid(result)
+}
+
+fn get_anchor(instance: Control, arg_side: i64) -> f64 {
+    let result = invoke(263, instance.id, [box(arg_side)]);
+    as_float(result)
+}
+
+fn set_offset(instance: Control, arg_side: i64, arg_offset: f64) -> bool {
+    let result = invoke(264, instance.id, [box(arg_side), box(arg_offset)]);
+    valid(result)
+}
+
+fn get_offset(instance: Control, arg_offset: i64) -> f64 {
+    let result = invoke(265, instance.id, [box(arg_offset)]);
+    as_float(result)
+}
+
+fn set_anchor_and_offset(instance: Control, arg_side: i64, arg_anchor: f64, arg_offset: f64) -> bool {
+    let result = invoke(266, instance.id, [box(arg_side), box(arg_anchor), box(arg_offset)]);
+    valid(result)
+}
+
+fn set_anchor_and_offset(instance: Control, arg_side: i64, arg_anchor: f64, arg_offset: f64, arg_push_opposite_anchor: bool) -> bool {
+    let result = invoke(266, instance.id, [box(arg_side), box(arg_anchor), box(arg_offset), box(arg_push_opposite_anchor)]);
+    valid(result)
+}
+
+fn set_begin(instance: Control, arg_position: Vector2) -> bool {
+    let result = invoke(267, instance.id, [box(arg_position)]);
+    valid(result)
+}
+
+fn set_end(instance: Control, arg_position: Vector2) -> bool {
+    let result = invoke(268, instance.id, [box(arg_position)]);
+    valid(result)
+}
+
+fn set_position(instance: Control, arg_position: Vector2) -> bool {
+    let result = invoke(269, instance.id, [box(arg_position)]);
+    valid(result)
+}
+
+fn set_position(instance: Control, arg_position: Vector2, arg_keep_offsets: bool) -> bool {
+    let result = invoke(269, instance.id, [box(arg_position), box(arg_keep_offsets)]);
+    valid(result)
+}
+
+fn set_size(instance: Control, arg_size: Vector2) -> bool {
+    let result = invoke(270, instance.id, [box(arg_size)]);
+    valid(result)
+}
+
+fn set_size(instance: Control, arg_size: Vector2, arg_keep_offsets: bool) -> bool {
+    let result = invoke(270, instance.id, [box(arg_size), box(arg_keep_offsets)]);
+    valid(result)
+}
+
+fn reset_size(instance: Control) -> bool {
+    let result = invoke(271, instance.id, []);
+    valid(result)
+}
+
+fn set_custom_maximum_size(instance: Control, arg_size: Vector2) -> bool {
+    let result = invoke(272, instance.id, [box(arg_size)]);
+    valid(result)
+}
+
+fn set_custom_minimum_size(instance: Control, arg_size: Vector2) -> bool {
+    let result = invoke(273, instance.id, [box(arg_size)]);
+    valid(result)
+}
+
+fn set_global_position(instance: Control, arg_position: Vector2) -> bool {
+    let result = invoke(274, instance.id, [box(arg_position)]);
+    valid(result)
+}
+
+fn set_global_position(instance: Control, arg_position: Vector2, arg_keep_offsets: bool) -> bool {
+    let result = invoke(274, instance.id, [box(arg_position), box(arg_keep_offsets)]);
+    valid(result)
+}
+
+fn set_rotation(instance: Control, arg_radians: f64) -> bool {
+    let result = invoke(275, instance.id, [box(arg_radians)]);
+    valid(result)
+}
+
+fn set_rotation_degrees(instance: Control, arg_degrees: f64) -> bool {
+    let result = invoke(276, instance.id, [box(arg_degrees)]);
+    valid(result)
+}
+
+fn set_scale(instance: Control, arg_scale: Vector2) -> bool {
+    let result = invoke(277, instance.id, [box(arg_scale)]);
+    valid(result)
+}
+
+fn set_pivot_offset(instance: Control, arg_pivot_offset: Vector2) -> bool {
+    let result = invoke(278, instance.id, [box(arg_pivot_offset)]);
+    valid(result)
+}
+
+fn set_pivot_offset_ratio(instance: Control, arg_ratio: Vector2) -> bool {
+    let result = invoke(279, instance.id, [box(arg_ratio)]);
+    valid(result)
+}
+
+fn get_begin(instance: Control) -> Vector2 {
+    let result = invoke(280, instance.id, []);
+    as_vector2(result)
+}
+
+fn get_end(instance: Control) -> Vector2 {
+    let result = invoke(281, instance.id, []);
+    as_vector2(result)
+}
+
+fn get_position(instance: Control) -> Vector2 {
+    let result = invoke(282, instance.id, []);
+    as_vector2(result)
+}
+
+fn get_size(instance: Control) -> Vector2 {
+    let result = invoke(283, instance.id, []);
+    as_vector2(result)
+}
+
+fn get_rotation(instance: Control) -> f64 {
+    let result = invoke(284, instance.id, []);
+    as_float(result)
+}
+
+fn get_rotation_degrees(instance: Control) -> f64 {
+    let result = invoke(285, instance.id, []);
+    as_float(result)
+}
+
+fn get_scale(instance: Control) -> Vector2 {
+    let result = invoke(286, instance.id, []);
+    as_vector2(result)
+}
+
+fn get_pivot_offset(instance: Control) -> Vector2 {
+    let result = invoke(287, instance.id, []);
+    as_vector2(result)
+}
+
+fn get_pivot_offset_ratio(instance: Control) -> Vector2 {
+    let result = invoke(288, instance.id, []);
+    as_vector2(result)
+}
+
+fn get_combined_pivot_offset(instance: Control) -> Vector2 {
+    let result = invoke(289, instance.id, []);
+    as_vector2(result)
+}
+
+fn get_custom_maximum_size(instance: Control) -> Vector2 {
+    let result = invoke(290, instance.id, []);
+    as_vector2(result)
+}
+
+fn get_custom_minimum_size(instance: Control) -> Vector2 {
+    let result = invoke(291, instance.id, []);
+    as_vector2(result)
+}
+
+fn get_parent_area_size(instance: Control) -> Vector2 {
+    let result = invoke(292, instance.id, []);
+    as_vector2(result)
+}
+
+fn get_global_position(instance: Control) -> Vector2 {
+    let result = invoke(293, instance.id, []);
+    as_vector2(result)
+}
+
+fn get_screen_position(instance: Control) -> Vector2 {
+    let result = invoke(294, instance.id, []);
+    as_vector2(result)
+}
+
+fn set_focus_mode(instance: Control, arg_mode: i64) -> bool {
+    let result = invoke(295, instance.id, [box(arg_mode)]);
+    valid(result)
+}
+
+fn get_focus_mode(instance: Control) -> i64 {
+    let result = invoke(296, instance.id, []);
+    as_int(result)
+}
+
+fn get_focus_mode_with_override(instance: Control) -> i64 {
+    let result = invoke(297, instance.id, []);
+    as_int(result)
+}
+
+fn set_focus_behavior_recursive(instance: Control, arg_focus_behavior_recursive: i64) -> bool {
+    let result = invoke(298, instance.id, [box(arg_focus_behavior_recursive)]);
+    valid(result)
+}
+
+fn get_focus_behavior_recursive(instance: Control) -> i64 {
+    let result = invoke(299, instance.id, []);
+    as_int(result)
+}
+
+fn has_focus(instance: Control) -> bool {
+    let result = invoke(300, instance.id, []);
+    as_bool(result)
+}
+
+fn has_focus(instance: Control, arg_ignore_hidden_focus: bool) -> bool {
+    let result = invoke(300, instance.id, [box(arg_ignore_hidden_focus)]);
+    as_bool(result)
+}
+
+fn grab_focus(instance: Control) -> bool {
+    let result = invoke(301, instance.id, []);
+    valid(result)
+}
+
+fn grab_focus(instance: Control, arg_hide_focus: bool) -> bool {
+    let result = invoke(301, instance.id, [box(arg_hide_focus)]);
+    valid(result)
+}
+
+fn release_focus(instance: Control) -> bool {
+    let result = invoke(302, instance.id, []);
+    valid(result)
+}
+
+fn find_prev_valid_focus(instance: Control) -> Control {
+    let result = invoke(303, instance.id, []);
+    Control { object_id(result) }
+}
+
+fn find_next_valid_focus(instance: Control) -> Control {
+    let result = invoke(304, instance.id, []);
+    Control { object_id(result) }
+}
+
+fn find_valid_focus_neighbor(instance: Control, arg_side: i64) -> Control {
+    let result = invoke(305, instance.id, [box(arg_side)]);
+    Control { object_id(result) }
+}
+
+fn set_h_size_flags(instance: Control, arg_flags: i64) -> bool {
+    let result = invoke(306, instance.id, [box(arg_flags)]);
+    valid(result)
+}
+
+fn get_h_size_flags(instance: Control) -> i64 {
+    let result = invoke(307, instance.id, []);
+    as_int(result)
+}
+
+fn set_stretch_ratio(instance: Control, arg_ratio: f64) -> bool {
+    let result = invoke(308, instance.id, [box(arg_ratio)]);
+    valid(result)
+}
+
+fn get_stretch_ratio(instance: Control) -> f64 {
+    let result = invoke(309, instance.id, []);
+    as_float(result)
+}
+
+fn set_v_size_flags(instance: Control, arg_flags: i64) -> bool {
+    let result = invoke(310, instance.id, [box(arg_flags)]);
+    valid(result)
+}
+
+fn get_v_size_flags(instance: Control) -> i64 {
+    let result = invoke(311, instance.id, []);
+    as_int(result)
+}
+
+fn set_offset_transform_enabled(instance: Control, arg_enabled: bool) -> bool {
+    let result = invoke(312, instance.id, [box(arg_enabled)]);
+    valid(result)
+}
+
+fn is_offset_transform_enabled(instance: Control) -> bool {
+    let result = invoke(313, instance.id, []);
+    as_bool(result)
+}
+
+fn set_offset_transform_position(instance: Control, arg_offset: Vector2) -> bool {
+    let result = invoke(314, instance.id, [box(arg_offset)]);
+    valid(result)
+}
+
+fn get_offset_transform_position(instance: Control) -> Vector2 {
+    let result = invoke(315, instance.id, []);
+    as_vector2(result)
+}
+
+fn set_offset_transform_position_ratio(instance: Control, arg_offset: Vector2) -> bool {
+    let result = invoke(316, instance.id, [box(arg_offset)]);
+    valid(result)
+}
+
+fn get_offset_transform_position_ratio(instance: Control) -> Vector2 {
+    let result = invoke(317, instance.id, []);
+    as_vector2(result)
+}
+
+fn set_offset_transform_scale(instance: Control, arg_scale: Vector2) -> bool {
+    let result = invoke(318, instance.id, [box(arg_scale)]);
+    valid(result)
+}
+
+fn get_offset_transform_scale(instance: Control) -> Vector2 {
+    let result = invoke(319, instance.id, []);
+    as_vector2(result)
+}
+
+fn set_offset_transform_rotation(instance: Control, arg_rotation: f64) -> bool {
+    let result = invoke(320, instance.id, [box(arg_rotation)]);
+    valid(result)
+}
+
+fn get_offset_transform_rotation(instance: Control) -> f64 {
+    let result = invoke(321, instance.id, []);
+    as_float(result)
+}
+
+fn set_offset_transform_pivot(instance: Control, arg_pivot: Vector2) -> bool {
+    let result = invoke(322, instance.id, [box(arg_pivot)]);
+    valid(result)
+}
+
+fn get_offset_transform_pivot(instance: Control) -> Vector2 {
+    let result = invoke(323, instance.id, []);
+    as_vector2(result)
+}
+
+fn set_offset_transform_pivot_ratio(instance: Control, arg_pivot: Vector2) -> bool {
+    let result = invoke(324, instance.id, [box(arg_pivot)]);
+    valid(result)
+}
+
+fn get_offset_transform_pivot_ratio(instance: Control) -> Vector2 {
+    let result = invoke(325, instance.id, []);
+    as_vector2(result)
+}
+
+fn set_offset_transform_visual_only(instance: Control, arg_enabled: bool) -> bool {
+    let result = invoke(326, instance.id, [box(arg_enabled)]);
+    valid(result)
+}
+
+fn is_offset_transform_visual_only(instance: Control) -> bool {
+    let result = invoke(327, instance.id, []);
+    as_bool(result)
+}
+
+fn set_theme_type_variation(instance: Control, arg_theme_type: const u8[:]) -> bool {
+    let result = invoke(328, instance.id, [string_name(arg_theme_type)]);
+    valid(result)
+}
+
+fn get_theme_type_variation(instance: Control) -> u8[>..] {
+    let result = invoke(329, instance.id, []);
+    utf8(result)
+}
+
+fn begin_bulk_theme_override(instance: Control) -> bool {
+    let result = invoke(330, instance.id, []);
+    valid(result)
+}
+
+fn end_bulk_theme_override(instance: Control) -> bool {
+    let result = invoke(331, instance.id, []);
+    valid(result)
+}
+
+fn add_theme_font_size_override(instance: Control, arg_name: const u8[:], arg_font_size: i64) -> bool {
+    let result = invoke(332, instance.id, [string_name(arg_name), box(arg_font_size)]);
+    valid(result)
+}
+
+fn add_theme_color_override(instance: Control, arg_name: const u8[:], arg_color: Color) -> bool {
+    let result = invoke(333, instance.id, [string_name(arg_name), box(arg_color)]);
+    valid(result)
+}
+
+fn add_theme_constant_override(instance: Control, arg_name: const u8[:], arg_constant: i64) -> bool {
+    let result = invoke(334, instance.id, [string_name(arg_name), box(arg_constant)]);
+    valid(result)
+}
+
+fn remove_theme_icon_override(instance: Control, arg_name: const u8[:]) -> bool {
+    let result = invoke(335, instance.id, [string_name(arg_name)]);
+    valid(result)
+}
+
+fn remove_theme_stylebox_override(instance: Control, arg_name: const u8[:]) -> bool {
+    let result = invoke(336, instance.id, [string_name(arg_name)]);
+    valid(result)
+}
+
+fn remove_theme_font_override(instance: Control, arg_name: const u8[:]) -> bool {
+    let result = invoke(337, instance.id, [string_name(arg_name)]);
+    valid(result)
+}
+
+fn remove_theme_font_size_override(instance: Control, arg_name: const u8[:]) -> bool {
+    let result = invoke(338, instance.id, [string_name(arg_name)]);
+    valid(result)
+}
+
+fn remove_theme_color_override(instance: Control, arg_name: const u8[:]) -> bool {
+    let result = invoke(339, instance.id, [string_name(arg_name)]);
+    valid(result)
+}
+
+fn remove_theme_constant_override(instance: Control, arg_name: const u8[:]) -> bool {
+    let result = invoke(340, instance.id, [string_name(arg_name)]);
+    valid(result)
+}
+
+fn get_theme_font_size(instance: Control, arg_name: const u8[:]) -> i64 {
+    let result = invoke(341, instance.id, [string_name(arg_name)]);
+    as_int(result)
+}
+
+fn get_theme_font_size(instance: Control, arg_name: const u8[:], arg_theme_type: const u8[:]) -> i64 {
+    let result = invoke(341, instance.id, [string_name(arg_name), string_name(arg_theme_type)]);
+    as_int(result)
+}
+
+fn get_theme_color(instance: Control, arg_name: const u8[:]) -> Color {
+    let result = invoke(342, instance.id, [string_name(arg_name)]);
+    as_color(result)
+}
+
+fn get_theme_color(instance: Control, arg_name: const u8[:], arg_theme_type: const u8[:]) -> Color {
+    let result = invoke(342, instance.id, [string_name(arg_name), string_name(arg_theme_type)]);
+    as_color(result)
+}
+
+fn get_theme_constant(instance: Control, arg_name: const u8[:]) -> i64 {
+    let result = invoke(343, instance.id, [string_name(arg_name)]);
+    as_int(result)
+}
+
+fn get_theme_constant(instance: Control, arg_name: const u8[:], arg_theme_type: const u8[:]) -> i64 {
+    let result = invoke(343, instance.id, [string_name(arg_name), string_name(arg_theme_type)]);
+    as_int(result)
+}
+
+fn has_theme_icon_override(instance: Control, arg_name: const u8[:]) -> bool {
+    let result = invoke(344, instance.id, [string_name(arg_name)]);
+    as_bool(result)
+}
+
+fn has_theme_stylebox_override(instance: Control, arg_name: const u8[:]) -> bool {
+    let result = invoke(345, instance.id, [string_name(arg_name)]);
+    as_bool(result)
+}
+
+fn has_theme_font_override(instance: Control, arg_name: const u8[:]) -> bool {
+    let result = invoke(346, instance.id, [string_name(arg_name)]);
+    as_bool(result)
+}
+
+fn has_theme_font_size_override(instance: Control, arg_name: const u8[:]) -> bool {
+    let result = invoke(347, instance.id, [string_name(arg_name)]);
+    as_bool(result)
+}
+
+fn has_theme_color_override(instance: Control, arg_name: const u8[:]) -> bool {
+    let result = invoke(348, instance.id, [string_name(arg_name)]);
+    as_bool(result)
+}
+
+fn has_theme_constant_override(instance: Control, arg_name: const u8[:]) -> bool {
+    let result = invoke(349, instance.id, [string_name(arg_name)]);
+    as_bool(result)
+}
+
+fn has_theme_icon(instance: Control, arg_name: const u8[:]) -> bool {
+    let result = invoke(350, instance.id, [string_name(arg_name)]);
+    as_bool(result)
+}
+
+fn has_theme_icon(instance: Control, arg_name: const u8[:], arg_theme_type: const u8[:]) -> bool {
+    let result = invoke(350, instance.id, [string_name(arg_name), string_name(arg_theme_type)]);
+    as_bool(result)
+}
+
+fn has_theme_stylebox(instance: Control, arg_name: const u8[:]) -> bool {
+    let result = invoke(351, instance.id, [string_name(arg_name)]);
+    as_bool(result)
+}
+
+fn has_theme_stylebox(instance: Control, arg_name: const u8[:], arg_theme_type: const u8[:]) -> bool {
+    let result = invoke(351, instance.id, [string_name(arg_name), string_name(arg_theme_type)]);
+    as_bool(result)
+}
+
+fn has_theme_font(instance: Control, arg_name: const u8[:]) -> bool {
+    let result = invoke(352, instance.id, [string_name(arg_name)]);
+    as_bool(result)
+}
+
+fn has_theme_font(instance: Control, arg_name: const u8[:], arg_theme_type: const u8[:]) -> bool {
+    let result = invoke(352, instance.id, [string_name(arg_name), string_name(arg_theme_type)]);
+    as_bool(result)
+}
+
+fn has_theme_font_size(instance: Control, arg_name: const u8[:]) -> bool {
+    let result = invoke(353, instance.id, [string_name(arg_name)]);
+    as_bool(result)
+}
+
+fn has_theme_font_size(instance: Control, arg_name: const u8[:], arg_theme_type: const u8[:]) -> bool {
+    let result = invoke(353, instance.id, [string_name(arg_name), string_name(arg_theme_type)]);
+    as_bool(result)
+}
+
+fn has_theme_color(instance: Control, arg_name: const u8[:]) -> bool {
+    let result = invoke(354, instance.id, [string_name(arg_name)]);
+    as_bool(result)
+}
+
+fn has_theme_color(instance: Control, arg_name: const u8[:], arg_theme_type: const u8[:]) -> bool {
+    let result = invoke(354, instance.id, [string_name(arg_name), string_name(arg_theme_type)]);
+    as_bool(result)
+}
+
+fn has_theme_constant(instance: Control, arg_name: const u8[:]) -> bool {
+    let result = invoke(355, instance.id, [string_name(arg_name)]);
+    as_bool(result)
+}
+
+fn has_theme_constant(instance: Control, arg_name: const u8[:], arg_theme_type: const u8[:]) -> bool {
+    let result = invoke(355, instance.id, [string_name(arg_name), string_name(arg_theme_type)]);
+    as_bool(result)
+}
+
+fn get_theme_default_base_scale(instance: Control) -> f64 {
+    let result = invoke(356, instance.id, []);
+    as_float(result)
+}
+
+fn get_theme_default_font_size(instance: Control) -> i64 {
+    let result = invoke(357, instance.id, []);
+    as_int(result)
+}
+
+fn get_parent_control(instance: Control) -> Control {
+    let result = invoke(358, instance.id, []);
+    Control { object_id(result) }
+}
+
+fn set_h_grow_direction(instance: Control, arg_direction: i64) -> bool {
+    let result = invoke(359, instance.id, [box(arg_direction)]);
+    valid(result)
+}
+
+fn get_h_grow_direction(instance: Control) -> i64 {
+    let result = invoke(360, instance.id, []);
+    as_int(result)
+}
+
+fn set_v_grow_direction(instance: Control, arg_direction: i64) -> bool {
+    let result = invoke(361, instance.id, [box(arg_direction)]);
+    valid(result)
+}
+
+fn get_v_grow_direction(instance: Control) -> i64 {
+    let result = invoke(362, instance.id, []);
+    as_int(result)
+}
+
+fn set_tooltip_auto_translate_mode(instance: Control, arg_mode: i64) -> bool {
+    let result = invoke(363, instance.id, [box(arg_mode)]);
+    valid(result)
+}
+
+fn get_tooltip_auto_translate_mode(instance: Control) -> i64 {
+    let result = invoke(364, instance.id, []);
+    as_int(result)
+}
+
+fn set_tooltip_text(instance: Control, arg_hint: const u8[:]) -> bool {
+    let result = invoke(365, instance.id, [box(arg_hint)]);
+    valid(result)
+}
+
+fn get_tooltip_text(instance: Control) -> u8[>..] {
+    let result = invoke(366, instance.id, []);
+    utf8(result)
+}
+
+fn get_tooltip(instance: Control) -> u8[>..] {
+    let result = invoke(367, instance.id, []);
+    utf8(result)
+}
+
+fn get_tooltip(instance: Control, arg_at_position: Vector2) -> u8[>..] {
+    let result = invoke(367, instance.id, [box(arg_at_position)]);
+    utf8(result)
+}
+
+fn set_translation_context(instance: Control, arg_context: const u8[:]) -> bool {
+    let result = invoke(368, instance.id, [string_name(arg_context)]);
+    valid(result)
+}
+
+fn get_translation_context(instance: Control) -> u8[>..] {
+    let result = invoke(369, instance.id, []);
+    utf8(result)
+}
+
+fn set_default_cursor_shape(instance: Control, arg_shape: i64) -> bool {
+    let result = invoke(370, instance.id, [box(arg_shape)]);
+    valid(result)
+}
+
+fn get_default_cursor_shape(instance: Control) -> i64 {
+    let result = invoke(371, instance.id, []);
+    as_int(result)
+}
+
+fn get_cursor_shape(instance: Control) -> i64 {
+    let result = invoke(372, instance.id, []);
+    as_int(result)
+}
+
+fn get_cursor_shape(instance: Control, arg_at_position: Vector2) -> i64 {
+    let result = invoke(372, instance.id, [box(arg_at_position)]);
+    as_int(result)
+}
+
+fn set_focus_neighbor(instance: Control, arg_side: i64, arg_neighbor: const u8[:]) -> bool {
+    let result = invoke(373, instance.id, [box(arg_side), node_path(arg_neighbor)]);
+    valid(result)
+}
+
+fn get_focus_neighbor(instance: Control, arg_side: i64) -> u8[>..] {
+    let result = invoke(374, instance.id, [box(arg_side)]);
+    utf8(result)
+}
+
+fn set_focus_next(instance: Control, arg_next: const u8[:]) -> bool {
+    let result = invoke(375, instance.id, [node_path(arg_next)]);
+    valid(result)
+}
+
+fn get_focus_next(instance: Control) -> u8[>..] {
+    let result = invoke(376, instance.id, []);
+    utf8(result)
+}
+
+fn set_focus_previous(instance: Control, arg_previous: const u8[:]) -> bool {
+    let result = invoke(377, instance.id, [node_path(arg_previous)]);
+    valid(result)
+}
+
+fn get_focus_previous(instance: Control) -> u8[>..] {
+    let result = invoke(378, instance.id, []);
+    utf8(result)
+}
+
+fn accessibility_drag(instance: Control) -> bool {
+    let result = invoke(379, instance.id, []);
+    valid(result)
+}
+
+fn accessibility_drop(instance: Control) -> bool {
+    let result = invoke(380, instance.id, []);
+    valid(result)
+}
+
+fn set_accessibility_name(instance: Control, arg_name: const u8[:]) -> bool {
+    let result = invoke(381, instance.id, [box(arg_name)]);
+    valid(result)
+}
+
+fn get_accessibility_name(instance: Control) -> u8[>..] {
+    let result = invoke(382, instance.id, []);
+    utf8(result)
+}
+
+fn set_accessibility_description(instance: Control, arg_description: const u8[:]) -> bool {
+    let result = invoke(383, instance.id, [box(arg_description)]);
+    valid(result)
+}
+
+fn get_accessibility_description(instance: Control) -> u8[>..] {
+    let result = invoke(384, instance.id, []);
+    utf8(result)
+}
+
+fn set_accessibility_live(instance: Control, arg_mode: i64) -> bool {
+    let result = invoke(385, instance.id, [box(arg_mode)]);
+    valid(result)
+}
+
+fn get_accessibility_live(instance: Control) -> i64 {
+    let result = invoke(386, instance.id, []);
+    as_int(result)
+}
+
+fn set_mouse_filter(instance: Control, arg_filter: i64) -> bool {
+    let result = invoke(387, instance.id, [box(arg_filter)]);
+    valid(result)
+}
+
+fn get_mouse_filter(instance: Control) -> i64 {
+    let result = invoke(388, instance.id, []);
+    as_int(result)
+}
+
+fn get_mouse_filter_with_override(instance: Control) -> i64 {
+    let result = invoke(389, instance.id, []);
+    as_int(result)
+}
+
+fn set_mouse_behavior_recursive(instance: Control, arg_mouse_behavior_recursive: i64) -> bool {
+    let result = invoke(390, instance.id, [box(arg_mouse_behavior_recursive)]);
+    valid(result)
+}
+
+fn get_mouse_behavior_recursive(instance: Control) -> i64 {
+    let result = invoke(391, instance.id, []);
+    as_int(result)
+}
+
+fn set_force_pass_scroll_events(instance: Control, arg_force_pass_scroll_events: bool) -> bool {
+    let result = invoke(392, instance.id, [box(arg_force_pass_scroll_events)]);
+    valid(result)
+}
+
+fn is_force_pass_scroll_events(instance: Control) -> bool {
+    let result = invoke(393, instance.id, []);
+    as_bool(result)
+}
+
+fn set_clip_contents(instance: Control, arg_enable: bool) -> bool {
+    let result = invoke(394, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_clipping_contents(instance: Control) -> bool {
+    let result = invoke(395, instance.id, []);
+    as_bool(result)
+}
+
+fn grab_click_focus(instance: Control) -> bool {
+    let result = invoke(396, instance.id, []);
+    valid(result)
+}
+
+fn set_drag_preview(instance: Control, arg_control: Control) -> bool {
+    let result = invoke(397, instance.id, [object_value(arg_control.id)]);
+    valid(result)
+}
+
+fn is_drag_successful(instance: Control) -> bool {
+    let result = invoke(398, instance.id, []);
+    as_bool(result)
+}
+
+fn warp_mouse(instance: Control, arg_position: Vector2) -> bool {
+    let result = invoke(399, instance.id, [box(arg_position)]);
+    valid(result)
+}
+
+fn set_shortcut_context(instance: Control, arg_node: Node) -> bool {
+    let result = invoke(400, instance.id, [object_value(arg_node.id)]);
+    valid(result)
+}
+
+fn get_shortcut_context(instance: Control) -> Node {
+    let result = invoke(401, instance.id, []);
+    Node { object_id(result) }
+}
+
+fn update_maximum_size(instance: Control) -> bool {
+    let result = invoke(402, instance.id, []);
+    valid(result)
+}
+
+fn update_minimum_size(instance: Control) -> bool {
+    let result = invoke(403, instance.id, []);
+    valid(result)
+}
+
+fn set_layout_direction(instance: Control, arg_direction: i64) -> bool {
+    let result = invoke(404, instance.id, [box(arg_direction)]);
+    valid(result)
+}
+
+fn get_layout_direction(instance: Control) -> i64 {
+    let result = invoke(405, instance.id, []);
+    as_int(result)
+}
+
+fn is_layout_rtl(instance: Control) -> bool {
+    let result = invoke(406, instance.id, []);
+    as_bool(result)
+}
+
+fn set_auto_translate(instance: Control, arg_enable: bool) -> bool {
+    let result = invoke(407, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_auto_translating(instance: Control) -> bool {
+    let result = invoke(408, instance.id, []);
+    as_bool(result)
+}
+
+fn set_localize_numeral_system(instance: Control, arg_enable: bool) -> bool {
+    let result = invoke(409, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_localizing_numeral_system(instance: Control) -> bool {
+    let result = invoke(410, instance.id, []);
+    as_bool(result)
+}
+
+struct Label {
+    id: u64,
+}
+
+fn set_horizontal_alignment(instance: Label, arg_alignment: i64) -> bool {
+    let result = invoke(411, instance.id, [box(arg_alignment)]);
+    valid(result)
+}
+
+fn get_horizontal_alignment(instance: Label) -> i64 {
+    let result = invoke(412, instance.id, []);
+    as_int(result)
+}
+
+fn set_vertical_alignment(instance: Label, arg_alignment: i64) -> bool {
+    let result = invoke(413, instance.id, [box(arg_alignment)]);
+    valid(result)
+}
+
+fn get_vertical_alignment(instance: Label) -> i64 {
+    let result = invoke(414, instance.id, []);
+    as_int(result)
+}
+
+fn set_text(instance: Label, arg_text: const u8[:]) -> bool {
+    let result = invoke(415, instance.id, [box(arg_text)]);
+    valid(result)
+}
+
+fn get_text(instance: Label) -> u8[>..] {
+    let result = invoke(416, instance.id, []);
+    utf8(result)
+}
+
+fn set_text_direction(instance: Label, arg_direction: i64) -> bool {
+    let result = invoke(417, instance.id, [box(arg_direction)]);
+    valid(result)
+}
+
+fn get_text_direction(instance: Label) -> i64 {
+    let result = invoke(418, instance.id, []);
+    as_int(result)
+}
+
+fn set_language(instance: Label, arg_language: const u8[:]) -> bool {
+    let result = invoke(419, instance.id, [box(arg_language)]);
+    valid(result)
+}
+
+fn get_language(instance: Label) -> u8[>..] {
+    let result = invoke(420, instance.id, []);
+    utf8(result)
+}
+
+fn set_paragraph_separator(instance: Label, arg_paragraph_separator: const u8[:]) -> bool {
+    let result = invoke(421, instance.id, [box(arg_paragraph_separator)]);
+    valid(result)
+}
+
+fn get_paragraph_separator(instance: Label) -> u8[>..] {
+    let result = invoke(422, instance.id, []);
+    utf8(result)
+}
+
+fn set_autowrap_mode(instance: Label, arg_autowrap_mode: i64) -> bool {
+    let result = invoke(423, instance.id, [box(arg_autowrap_mode)]);
+    valid(result)
+}
+
+fn get_autowrap_mode(instance: Label) -> i64 {
+    let result = invoke(424, instance.id, []);
+    as_int(result)
+}
+
+fn set_autowrap_trim_flags(instance: Label, arg_autowrap_trim_flags: i64) -> bool {
+    let result = invoke(425, instance.id, [box(arg_autowrap_trim_flags)]);
+    valid(result)
+}
+
+fn get_autowrap_trim_flags(instance: Label) -> i64 {
+    let result = invoke(426, instance.id, []);
+    as_int(result)
+}
+
+fn set_justification_flags(instance: Label, arg_justification_flags: i64) -> bool {
+    let result = invoke(427, instance.id, [box(arg_justification_flags)]);
+    valid(result)
+}
+
+fn get_justification_flags(instance: Label) -> i64 {
+    let result = invoke(428, instance.id, []);
+    as_int(result)
+}
+
+fn set_clip_text(instance: Label, arg_enable: bool) -> bool {
+    let result = invoke(429, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_clipping_text(instance: Label) -> bool {
+    let result = invoke(430, instance.id, []);
+    as_bool(result)
+}
+
+fn set_text_overrun_behavior(instance: Label, arg_overrun_behavior: i64) -> bool {
+    let result = invoke(431, instance.id, [box(arg_overrun_behavior)]);
+    valid(result)
+}
+
+fn get_text_overrun_behavior(instance: Label) -> i64 {
+    let result = invoke(432, instance.id, []);
+    as_int(result)
+}
+
+fn set_ellipsis_char(instance: Label, arg_char: const u8[:]) -> bool {
+    let result = invoke(433, instance.id, [box(arg_char)]);
+    valid(result)
+}
+
+fn get_ellipsis_char(instance: Label) -> u8[>..] {
+    let result = invoke(434, instance.id, []);
+    utf8(result)
+}
+
+fn set_uppercase(instance: Label, arg_enable: bool) -> bool {
+    let result = invoke(435, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_uppercase(instance: Label) -> bool {
+    let result = invoke(436, instance.id, []);
+    as_bool(result)
+}
+
+fn get_line_height(instance: Label) -> i64 {
+    let result = invoke(437, instance.id, []);
+    as_int(result)
+}
+
+fn get_line_height(instance: Label, arg_line: i64) -> i64 {
+    let result = invoke(437, instance.id, [box(arg_line)]);
+    as_int(result)
+}
+
+fn get_line_count(instance: Label) -> i64 {
+    let result = invoke(438, instance.id, []);
+    as_int(result)
+}
+
+fn get_visible_line_count(instance: Label) -> i64 {
+    let result = invoke(439, instance.id, []);
+    as_int(result)
+}
+
+fn get_total_character_count(instance: Label) -> i64 {
+    let result = invoke(440, instance.id, []);
+    as_int(result)
+}
+
+fn set_visible_characters(instance: Label, arg_amount: i64) -> bool {
+    let result = invoke(441, instance.id, [box(arg_amount)]);
+    valid(result)
+}
+
+fn get_visible_characters(instance: Label) -> i64 {
+    let result = invoke(442, instance.id, []);
+    as_int(result)
+}
+
+fn get_visible_characters_behavior(instance: Label) -> i64 {
+    let result = invoke(443, instance.id, []);
+    as_int(result)
+}
+
+fn set_visible_characters_behavior(instance: Label, arg_behavior: i64) -> bool {
+    let result = invoke(444, instance.id, [box(arg_behavior)]);
+    valid(result)
+}
+
+fn set_visible_ratio(instance: Label, arg_ratio: f64) -> bool {
+    let result = invoke(445, instance.id, [box(arg_ratio)]);
+    valid(result)
+}
+
+fn get_visible_ratio(instance: Label) -> f64 {
+    let result = invoke(446, instance.id, []);
+    as_float(result)
+}
+
+fn set_lines_skipped(instance: Label, arg_lines_skipped: i64) -> bool {
+    let result = invoke(447, instance.id, [box(arg_lines_skipped)]);
+    valid(result)
+}
+
+fn get_lines_skipped(instance: Label) -> i64 {
+    let result = invoke(448, instance.id, []);
+    as_int(result)
+}
+
+fn set_max_lines_visible(instance: Label, arg_lines_visible: i64) -> bool {
+    let result = invoke(449, instance.id, [box(arg_lines_visible)]);
+    valid(result)
+}
+
+fn get_max_lines_visible(instance: Label) -> i64 {
+    let result = invoke(450, instance.id, []);
+    as_int(result)
+}
+
+fn set_structured_text_bidi_override(instance: Label, arg_parser: i64) -> bool {
+    let result = invoke(451, instance.id, [box(arg_parser)]);
+    valid(result)
+}
+
+fn get_structured_text_bidi_override(instance: Label) -> i64 {
+    let result = invoke(452, instance.id, []);
+    as_int(result)
+}
+
+struct Button {
+    id: u64,
+}
+
+fn set_text(instance: Button, arg_text: const u8[:]) -> bool {
+    let result = invoke(453, instance.id, [box(arg_text)]);
+    valid(result)
+}
+
+fn get_text(instance: Button) -> u8[>..] {
+    let result = invoke(454, instance.id, []);
+    utf8(result)
+}
+
+fn set_text_overrun_behavior(instance: Button, arg_overrun_behavior: i64) -> bool {
+    let result = invoke(455, instance.id, [box(arg_overrun_behavior)]);
+    valid(result)
+}
+
+fn get_text_overrun_behavior(instance: Button) -> i64 {
+    let result = invoke(456, instance.id, []);
+    as_int(result)
+}
+
+fn set_autowrap_mode(instance: Button, arg_autowrap_mode: i64) -> bool {
+    let result = invoke(457, instance.id, [box(arg_autowrap_mode)]);
+    valid(result)
+}
+
+fn get_autowrap_mode(instance: Button) -> i64 {
+    let result = invoke(458, instance.id, []);
+    as_int(result)
+}
+
+fn set_autowrap_trim_flags(instance: Button, arg_autowrap_trim_flags: i64) -> bool {
+    let result = invoke(459, instance.id, [box(arg_autowrap_trim_flags)]);
+    valid(result)
+}
+
+fn get_autowrap_trim_flags(instance: Button) -> i64 {
+    let result = invoke(460, instance.id, []);
+    as_int(result)
+}
+
+fn set_text_direction(instance: Button, arg_direction: i64) -> bool {
+    let result = invoke(461, instance.id, [box(arg_direction)]);
+    valid(result)
+}
+
+fn get_text_direction(instance: Button) -> i64 {
+    let result = invoke(462, instance.id, []);
+    as_int(result)
+}
+
+fn set_language(instance: Button, arg_language: const u8[:]) -> bool {
+    let result = invoke(463, instance.id, [box(arg_language)]);
+    valid(result)
+}
+
+fn get_language(instance: Button) -> u8[>..] {
+    let result = invoke(464, instance.id, []);
+    utf8(result)
+}
+
+fn set_flat(instance: Button, arg_enabled: bool) -> bool {
+    let result = invoke(465, instance.id, [box(arg_enabled)]);
+    valid(result)
+}
+
+fn is_flat(instance: Button) -> bool {
+    let result = invoke(466, instance.id, []);
+    as_bool(result)
+}
+
+fn set_clip_text(instance: Button, arg_enabled: bool) -> bool {
+    let result = invoke(467, instance.id, [box(arg_enabled)]);
+    valid(result)
+}
+
+fn get_clip_text(instance: Button) -> bool {
+    let result = invoke(468, instance.id, []);
+    as_bool(result)
+}
+
+fn set_text_alignment(instance: Button, arg_alignment: i64) -> bool {
+    let result = invoke(469, instance.id, [box(arg_alignment)]);
+    valid(result)
+}
+
+fn get_text_alignment(instance: Button) -> i64 {
+    let result = invoke(470, instance.id, []);
+    as_int(result)
+}
+
+fn set_icon_alignment(instance: Button, arg_icon_alignment: i64) -> bool {
+    let result = invoke(471, instance.id, [box(arg_icon_alignment)]);
+    valid(result)
+}
+
+fn get_icon_alignment(instance: Button) -> i64 {
+    let result = invoke(472, instance.id, []);
+    as_int(result)
+}
+
+fn set_vertical_icon_alignment(instance: Button, arg_vertical_icon_alignment: i64) -> bool {
+    let result = invoke(473, instance.id, [box(arg_vertical_icon_alignment)]);
+    valid(result)
+}
+
+fn get_vertical_icon_alignment(instance: Button) -> i64 {
+    let result = invoke(474, instance.id, []);
+    as_int(result)
+}
+
+fn set_expand_icon(instance: Button, arg_enabled: bool) -> bool {
+    let result = invoke(475, instance.id, [box(arg_enabled)]);
+    valid(result)
+}
+
+fn is_expand_icon(instance: Button) -> bool {
+    let result = invoke(476, instance.id, []);
+    as_bool(result)
+}
+
+fn set_wait_time(instance: Timer, arg_time_sec: f64) -> bool {
+    let result = invoke(477, instance.id, [box(arg_time_sec)]);
+    valid(result)
+}
+
+fn get_wait_time(instance: Timer) -> f64 {
+    let result = invoke(478, instance.id, []);
+    as_float(result)
+}
+
+fn is_one_shot(instance: Timer) -> bool {
+    let result = invoke(479, instance.id, []);
+    as_bool(result)
+}
+
+fn set_autostart(instance: Timer, arg_enable: bool) -> bool {
+    let result = invoke(480, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn has_autostart(instance: Timer) -> bool {
+    let result = invoke(481, instance.id, []);
+    as_bool(result)
+}
+
+fn stop(instance: Timer) -> bool {
+    let result = invoke(482, instance.id, []);
+    valid(result)
+}
+
+fn set_paused(instance: Timer, arg_paused: bool) -> bool {
+    let result = invoke(483, instance.id, [box(arg_paused)]);
+    valid(result)
+}
+
+fn is_paused(instance: Timer) -> bool {
+    let result = invoke(484, instance.id, []);
+    as_bool(result)
+}
+
+fn set_ignore_time_scale(instance: Timer, arg_ignore: bool) -> bool {
+    let result = invoke(485, instance.id, [box(arg_ignore)]);
+    valid(result)
+}
+
+fn is_ignoring_time_scale(instance: Timer) -> bool {
+    let result = invoke(486, instance.id, []);
+    as_bool(result)
+}
+
+fn is_stopped(instance: Timer) -> bool {
+    let result = invoke(487, instance.id, []);
+    as_bool(result)
+}
+
+fn get_time_left(instance: Timer) -> f64 {
+    let result = invoke(488, instance.id, []);
+    as_float(result)
+}
+
+fn set_timer_process_callback(instance: Timer, arg_callback: i64) -> bool {
+    let result = invoke(489, instance.id, [box(arg_callback)]);
+    valid(result)
+}
+
+fn get_timer_process_callback(instance: Timer) -> i64 {
+    let result = invoke(490, instance.id, []);
+    as_int(result)
+}
+
+struct Camera2D {
+    id: u64,
+}
+
+fn set_offset(instance: Camera2D, arg_offset: Vector2) -> bool {
+    let result = invoke(491, instance.id, [box(arg_offset)]);
+    valid(result)
+}
+
+fn get_offset(instance: Camera2D) -> Vector2 {
+    let result = invoke(492, instance.id, []);
+    as_vector2(result)
+}
+
+fn set_anchor_mode(instance: Camera2D, arg_anchor_mode: i64) -> bool {
+    let result = invoke(493, instance.id, [box(arg_anchor_mode)]);
+    valid(result)
+}
+
+fn get_anchor_mode(instance: Camera2D) -> i64 {
+    let result = invoke(494, instance.id, []);
+    as_int(result)
+}
+
+fn set_ignore_rotation(instance: Camera2D, arg_ignore: bool) -> bool {
+    let result = invoke(495, instance.id, [box(arg_ignore)]);
+    valid(result)
+}
+
+fn is_ignoring_rotation(instance: Camera2D) -> bool {
+    let result = invoke(496, instance.id, []);
+    as_bool(result)
+}
+
+fn set_process_callback(instance: Camera2D, arg_mode: i64) -> bool {
+    let result = invoke(497, instance.id, [box(arg_mode)]);
+    valid(result)
+}
+
+fn get_process_callback(instance: Camera2D) -> i64 {
+    let result = invoke(498, instance.id, []);
+    as_int(result)
+}
+
+fn set_enabled(instance: Camera2D, arg_enabled: bool) -> bool {
+    let result = invoke(499, instance.id, [box(arg_enabled)]);
+    valid(result)
+}
+
+fn is_enabled(instance: Camera2D) -> bool {
+    let result = invoke(500, instance.id, []);
+    as_bool(result)
+}
+
+fn make_current(instance: Camera2D) -> bool {
+    let result = invoke(501, instance.id, []);
+    valid(result)
+}
+
+fn is_current(instance: Camera2D) -> bool {
+    let result = invoke(502, instance.id, []);
+    as_bool(result)
+}
+
+fn set_limit_enabled(instance: Camera2D, arg_limit_enabled: bool) -> bool {
+    let result = invoke(503, instance.id, [box(arg_limit_enabled)]);
+    valid(result)
+}
+
+fn is_limit_enabled(instance: Camera2D) -> bool {
+    let result = invoke(504, instance.id, []);
+    as_bool(result)
+}
+
+fn set_limit(instance: Camera2D, arg_margin: i64, arg_limit: i64) -> bool {
+    let result = invoke(505, instance.id, [box(arg_margin), box(arg_limit)]);
+    valid(result)
+}
+
+fn get_limit(instance: Camera2D, arg_margin: i64) -> i64 {
+    let result = invoke(506, instance.id, [box(arg_margin)]);
+    as_int(result)
+}
+
+fn set_limit_smoothing_enabled(instance: Camera2D, arg_limit_smoothing_enabled: bool) -> bool {
+    let result = invoke(507, instance.id, [box(arg_limit_smoothing_enabled)]);
+    valid(result)
+}
+
+fn is_limit_smoothing_enabled(instance: Camera2D) -> bool {
+    let result = invoke(508, instance.id, []);
+    as_bool(result)
+}
+
+fn set_drag_vertical_enabled(instance: Camera2D, arg_enabled: bool) -> bool {
+    let result = invoke(509, instance.id, [box(arg_enabled)]);
+    valid(result)
+}
+
+fn is_drag_vertical_enabled(instance: Camera2D) -> bool {
+    let result = invoke(510, instance.id, []);
+    as_bool(result)
+}
+
+fn set_drag_horizontal_enabled(instance: Camera2D, arg_enabled: bool) -> bool {
+    let result = invoke(511, instance.id, [box(arg_enabled)]);
+    valid(result)
+}
+
+fn is_drag_horizontal_enabled(instance: Camera2D) -> bool {
+    let result = invoke(512, instance.id, []);
+    as_bool(result)
+}
+
+fn set_drag_vertical_offset(instance: Camera2D, arg_offset: f64) -> bool {
+    let result = invoke(513, instance.id, [box(arg_offset)]);
+    valid(result)
+}
+
+fn get_drag_vertical_offset(instance: Camera2D) -> f64 {
+    let result = invoke(514, instance.id, []);
+    as_float(result)
+}
+
+fn set_drag_horizontal_offset(instance: Camera2D, arg_offset: f64) -> bool {
+    let result = invoke(515, instance.id, [box(arg_offset)]);
+    valid(result)
+}
+
+fn get_drag_horizontal_offset(instance: Camera2D) -> f64 {
+    let result = invoke(516, instance.id, []);
+    as_float(result)
+}
+
+fn set_drag_margin(instance: Camera2D, arg_margin: i64, arg_drag_margin: f64) -> bool {
+    let result = invoke(517, instance.id, [box(arg_margin), box(arg_drag_margin)]);
+    valid(result)
+}
+
+fn get_drag_margin(instance: Camera2D, arg_margin: i64) -> f64 {
+    let result = invoke(518, instance.id, [box(arg_margin)]);
+    as_float(result)
+}
+
+fn get_target_position(instance: Camera2D) -> Vector2 {
+    let result = invoke(519, instance.id, []);
+    as_vector2(result)
+}
+
+fn get_screen_center_position(instance: Camera2D) -> Vector2 {
+    let result = invoke(520, instance.id, []);
+    as_vector2(result)
+}
+
+fn get_screen_rotation(instance: Camera2D) -> f64 {
+    let result = invoke(521, instance.id, []);
+    as_float(result)
+}
+
+fn set_zoom(instance: Camera2D, arg_zoom: Vector2) -> bool {
+    let result = invoke(522, instance.id, [box(arg_zoom)]);
+    valid(result)
+}
+
+fn get_zoom(instance: Camera2D) -> Vector2 {
+    let result = invoke(523, instance.id, []);
+    as_vector2(result)
+}
+
+fn set_custom_viewport(instance: Camera2D, arg_viewport: Node) -> bool {
+    let result = invoke(524, instance.id, [object_value(arg_viewport.id)]);
+    valid(result)
+}
+
+fn get_custom_viewport(instance: Camera2D) -> Node {
+    let result = invoke(525, instance.id, []);
+    Node { object_id(result) }
+}
+
+fn set_position_smoothing_speed(instance: Camera2D, arg_position_smoothing_speed: f64) -> bool {
+    let result = invoke(526, instance.id, [box(arg_position_smoothing_speed)]);
+    valid(result)
+}
+
+fn get_position_smoothing_speed(instance: Camera2D) -> f64 {
+    let result = invoke(527, instance.id, []);
+    as_float(result)
+}
+
+fn set_position_smoothing_enabled(instance: Camera2D, arg_enabled: bool) -> bool {
+    let result = invoke(528, instance.id, [box(arg_enabled)]);
+    valid(result)
+}
+
+fn is_position_smoothing_enabled(instance: Camera2D) -> bool {
+    let result = invoke(529, instance.id, []);
+    as_bool(result)
+}
+
+fn set_rotation_smoothing_enabled(instance: Camera2D, arg_enabled: bool) -> bool {
+    let result = invoke(530, instance.id, [box(arg_enabled)]);
+    valid(result)
+}
+
+fn is_rotation_smoothing_enabled(instance: Camera2D) -> bool {
+    let result = invoke(531, instance.id, []);
+    as_bool(result)
+}
+
+fn set_rotation_smoothing_speed(instance: Camera2D, arg_speed: f64) -> bool {
+    let result = invoke(532, instance.id, [box(arg_speed)]);
+    valid(result)
+}
+
+fn get_rotation_smoothing_speed(instance: Camera2D) -> f64 {
+    let result = invoke(533, instance.id, []);
+    as_float(result)
+}
+
+fn force_update_scroll(instance: Camera2D) -> bool {
+    let result = invoke(534, instance.id, []);
+    valid(result)
+}
+
+fn reset_smoothing(instance: Camera2D) -> bool {
+    let result = invoke(535, instance.id, []);
+    valid(result)
+}
+
+fn align(instance: Camera2D) -> bool {
+    let result = invoke(536, instance.id, []);
+    valid(result)
+}
+
+fn set_screen_drawing_enabled(instance: Camera2D, arg_screen_drawing_enabled: bool) -> bool {
+    let result = invoke(537, instance.id, [box(arg_screen_drawing_enabled)]);
+    valid(result)
+}
+
+fn is_screen_drawing_enabled(instance: Camera2D) -> bool {
+    let result = invoke(538, instance.id, []);
+    as_bool(result)
+}
+
+fn set_limit_drawing_enabled(instance: Camera2D, arg_limit_drawing_enabled: bool) -> bool {
+    let result = invoke(539, instance.id, [box(arg_limit_drawing_enabled)]);
+    valid(result)
+}
+
+fn is_limit_drawing_enabled(instance: Camera2D) -> bool {
+    let result = invoke(540, instance.id, []);
+    as_bool(result)
+}
+
+fn set_margin_drawing_enabled(instance: Camera2D, arg_margin_drawing_enabled: bool) -> bool {
+    let result = invoke(541, instance.id, [box(arg_margin_drawing_enabled)]);
+    valid(result)
+}
+
+fn is_margin_drawing_enabled(instance: Camera2D) -> bool {
+    let result = invoke(542, instance.id, []);
+    as_bool(result)
+}
+
+struct Camera3D {
+    id: u64,
+}
+
+fn project_ray_normal(instance: Camera3D, arg_screen_point: Vector2) -> Vector3 {
+    let result = invoke(543, instance.id, [box(arg_screen_point)]);
+    as_vector3(result)
+}
+
+fn project_local_ray_normal(instance: Camera3D, arg_screen_point: Vector2) -> Vector3 {
+    let result = invoke(544, instance.id, [box(arg_screen_point)]);
+    as_vector3(result)
+}
+
+fn project_ray_origin(instance: Camera3D, arg_screen_point: Vector2) -> Vector3 {
+    let result = invoke(545, instance.id, [box(arg_screen_point)]);
+    as_vector3(result)
+}
+
+fn unproject_position(instance: Camera3D, arg_world_point: Vector3) -> Vector2 {
+    let result = invoke(546, instance.id, [box(arg_world_point)]);
+    as_vector2(result)
+}
+
+fn is_position_behind(instance: Camera3D, arg_world_point: Vector3) -> bool {
+    let result = invoke(547, instance.id, [box(arg_world_point)]);
+    as_bool(result)
+}
+
+fn project_position(instance: Camera3D, arg_screen_point: Vector2, arg_z_depth: f64) -> Vector3 {
+    let result = invoke(548, instance.id, [box(arg_screen_point), box(arg_z_depth)]);
+    as_vector3(result)
+}
+
+fn set_perspective(instance: Camera3D, arg_fov: f64, arg_z_near: f64, arg_z_far: f64) -> bool {
+    let result = invoke(549, instance.id, [box(arg_fov), box(arg_z_near), box(arg_z_far)]);
+    valid(result)
+}
+
+fn set_orthogonal(instance: Camera3D, arg_size: f64, arg_z_near: f64, arg_z_far: f64) -> bool {
+    let result = invoke(550, instance.id, [box(arg_size), box(arg_z_near), box(arg_z_far)]);
+    valid(result)
+}
+
+fn set_frustum(instance: Camera3D, arg_size: f64, arg_offset: Vector2, arg_z_near: f64, arg_z_far: f64) -> bool {
+    let result = invoke(551, instance.id, [box(arg_size), box(arg_offset), box(arg_z_near), box(arg_z_far)]);
+    valid(result)
+}
+
+fn make_current(instance: Camera3D) -> bool {
+    let result = invoke(552, instance.id, []);
+    valid(result)
+}
+
+fn clear_current(instance: Camera3D) -> bool {
+    let result = invoke(553, instance.id, []);
+    valid(result)
+}
+
+fn clear_current(instance: Camera3D, arg_enable_next: bool) -> bool {
+    let result = invoke(553, instance.id, [box(arg_enable_next)]);
+    valid(result)
+}
+
+fn set_current(instance: Camera3D, arg_enabled: bool) -> bool {
+    let result = invoke(554, instance.id, [box(arg_enabled)]);
+    valid(result)
+}
+
+fn is_current(instance: Camera3D) -> bool {
+    let result = invoke(555, instance.id, []);
+    as_bool(result)
+}
+
+fn get_fov(instance: Camera3D) -> f64 {
+    let result = invoke(556, instance.id, []);
+    as_float(result)
+}
+
+fn get_frustum_offset(instance: Camera3D) -> Vector2 {
+    let result = invoke(557, instance.id, []);
+    as_vector2(result)
+}
+
+fn get_size(instance: Camera3D) -> f64 {
+    let result = invoke(558, instance.id, []);
+    as_float(result)
+}
+
+fn get_far(instance: Camera3D) -> f64 {
+    let result = invoke(559, instance.id, []);
+    as_float(result)
+}
+
+fn get_near(instance: Camera3D) -> f64 {
+    let result = invoke(560, instance.id, []);
+    as_float(result)
+}
+
+fn set_fov(instance: Camera3D, arg_fov: f64) -> bool {
+    let result = invoke(561, instance.id, [box(arg_fov)]);
+    valid(result)
+}
+
+fn set_frustum_offset(instance: Camera3D, arg_offset: Vector2) -> bool {
+    let result = invoke(562, instance.id, [box(arg_offset)]);
+    valid(result)
+}
+
+fn set_size(instance: Camera3D, arg_size: f64) -> bool {
+    let result = invoke(563, instance.id, [box(arg_size)]);
+    valid(result)
+}
+
+fn set_far(instance: Camera3D, arg_far: f64) -> bool {
+    let result = invoke(564, instance.id, [box(arg_far)]);
+    valid(result)
+}
+
+fn set_near(instance: Camera3D, arg_near: f64) -> bool {
+    let result = invoke(565, instance.id, [box(arg_near)]);
+    valid(result)
+}
+
+fn get_projection(instance: Camera3D) -> i64 {
+    let result = invoke(566, instance.id, []);
+    as_int(result)
+}
+
+fn set_projection(instance: Camera3D, arg_mode: i64) -> bool {
+    let result = invoke(567, instance.id, [box(arg_mode)]);
+    valid(result)
+}
+
+fn set_h_offset(instance: Camera3D, arg_offset: f64) -> bool {
+    let result = invoke(568, instance.id, [box(arg_offset)]);
+    valid(result)
+}
+
+fn get_h_offset(instance: Camera3D) -> f64 {
+    let result = invoke(569, instance.id, []);
+    as_float(result)
+}
+
+fn set_v_offset(instance: Camera3D, arg_offset: f64) -> bool {
+    let result = invoke(570, instance.id, [box(arg_offset)]);
+    valid(result)
+}
+
+fn get_v_offset(instance: Camera3D) -> f64 {
+    let result = invoke(571, instance.id, []);
+    as_float(result)
+}
+
+fn set_cull_mask(instance: Camera3D, arg_mask: i64) -> bool {
+    let result = invoke(572, instance.id, [box(arg_mask)]);
+    valid(result)
+}
+
+fn get_cull_mask(instance: Camera3D) -> i64 {
+    let result = invoke(573, instance.id, []);
+    as_int(result)
+}
+
+fn set_keep_aspect_mode(instance: Camera3D, arg_mode: i64) -> bool {
+    let result = invoke(574, instance.id, [box(arg_mode)]);
+    valid(result)
+}
+
+fn get_keep_aspect_mode(instance: Camera3D) -> i64 {
+    let result = invoke(575, instance.id, []);
+    as_int(result)
+}
+
+fn set_doppler_tracking(instance: Camera3D, arg_mode: i64) -> bool {
+    let result = invoke(576, instance.id, [box(arg_mode)]);
+    valid(result)
+}
+
+fn get_doppler_tracking(instance: Camera3D) -> i64 {
+    let result = invoke(577, instance.id, []);
+    as_int(result)
+}
+
+fn is_position_in_frustum(instance: Camera3D, arg_world_point: Vector3) -> bool {
+    let result = invoke(578, instance.id, [box(arg_world_point)]);
+    as_bool(result)
+}
+
+fn set_cull_mask_value(instance: Camera3D, arg_layer_number: i64, arg_value: bool) -> bool {
+    let result = invoke(579, instance.id, [box(arg_layer_number), box(arg_value)]);
+    valid(result)
+}
+
+fn get_cull_mask_value(instance: Camera3D, arg_layer_number: i64) -> bool {
+    let result = invoke(580, instance.id, [box(arg_layer_number)]);
+    as_bool(result)
+}
+
+struct Area2D {
+    id: u64,
+}
+
+fn set_gravity_space_override_mode(instance: Area2D, arg_space_override_mode: i64) -> bool {
+    let result = invoke(581, instance.id, [box(arg_space_override_mode)]);
+    valid(result)
+}
+
+fn get_gravity_space_override_mode(instance: Area2D) -> i64 {
+    let result = invoke(582, instance.id, []);
+    as_int(result)
+}
+
+fn set_gravity_is_point(instance: Area2D, arg_enable: bool) -> bool {
+    let result = invoke(583, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_gravity_a_point(instance: Area2D) -> bool {
+    let result = invoke(584, instance.id, []);
+    as_bool(result)
+}
+
+fn set_gravity_point_unit_distance(instance: Area2D, arg_distance_scale: f64) -> bool {
+    let result = invoke(585, instance.id, [box(arg_distance_scale)]);
+    valid(result)
+}
+
+fn get_gravity_point_unit_distance(instance: Area2D) -> f64 {
+    let result = invoke(586, instance.id, []);
+    as_float(result)
+}
+
+fn set_gravity_point_center(instance: Area2D, arg_center: Vector2) -> bool {
+    let result = invoke(587, instance.id, [box(arg_center)]);
+    valid(result)
+}
+
+fn get_gravity_point_center(instance: Area2D) -> Vector2 {
+    let result = invoke(588, instance.id, []);
+    as_vector2(result)
+}
+
+fn set_gravity_direction(instance: Area2D, arg_direction: Vector2) -> bool {
+    let result = invoke(589, instance.id, [box(arg_direction)]);
+    valid(result)
+}
+
+fn get_gravity_direction(instance: Area2D) -> Vector2 {
+    let result = invoke(590, instance.id, []);
+    as_vector2(result)
+}
+
+fn set_gravity(instance: Area2D, arg_gravity: f64) -> bool {
+    let result = invoke(591, instance.id, [box(arg_gravity)]);
+    valid(result)
+}
+
+fn get_gravity(instance: Area2D) -> f64 {
+    let result = invoke(592, instance.id, []);
+    as_float(result)
+}
+
+fn set_linear_damp_space_override_mode(instance: Area2D, arg_space_override_mode: i64) -> bool {
+    let result = invoke(593, instance.id, [box(arg_space_override_mode)]);
+    valid(result)
+}
+
+fn get_linear_damp_space_override_mode(instance: Area2D) -> i64 {
+    let result = invoke(594, instance.id, []);
+    as_int(result)
+}
+
+fn set_angular_damp_space_override_mode(instance: Area2D, arg_space_override_mode: i64) -> bool {
+    let result = invoke(595, instance.id, [box(arg_space_override_mode)]);
+    valid(result)
+}
+
+fn get_angular_damp_space_override_mode(instance: Area2D) -> i64 {
+    let result = invoke(596, instance.id, []);
+    as_int(result)
+}
+
+fn set_linear_damp(instance: Area2D, arg_linear_damp: f64) -> bool {
+    let result = invoke(597, instance.id, [box(arg_linear_damp)]);
+    valid(result)
+}
+
+fn get_linear_damp(instance: Area2D) -> f64 {
+    let result = invoke(598, instance.id, []);
+    as_float(result)
+}
+
+fn set_angular_damp(instance: Area2D, arg_angular_damp: f64) -> bool {
+    let result = invoke(599, instance.id, [box(arg_angular_damp)]);
+    valid(result)
+}
+
+fn get_angular_damp(instance: Area2D) -> f64 {
+    let result = invoke(600, instance.id, []);
+    as_float(result)
+}
+
+fn set_priority(instance: Area2D, arg_priority: i64) -> bool {
+    let result = invoke(601, instance.id, [box(arg_priority)]);
+    valid(result)
+}
+
+fn get_priority(instance: Area2D) -> i64 {
+    let result = invoke(602, instance.id, []);
+    as_int(result)
+}
+
+fn set_monitoring(instance: Area2D, arg_enable: bool) -> bool {
+    let result = invoke(603, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_monitoring(instance: Area2D) -> bool {
+    let result = invoke(604, instance.id, []);
+    as_bool(result)
+}
+
+fn set_monitorable(instance: Area2D, arg_enable: bool) -> bool {
+    let result = invoke(605, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_monitorable(instance: Area2D) -> bool {
+    let result = invoke(606, instance.id, []);
+    as_bool(result)
+}
+
+fn has_overlapping_bodies(instance: Area2D) -> bool {
+    let result = invoke(607, instance.id, []);
+    as_bool(result)
+}
+
+fn has_overlapping_areas(instance: Area2D) -> bool {
+    let result = invoke(608, instance.id, []);
+    as_bool(result)
+}
+
+fn overlaps_body(instance: Area2D, arg_body: Node) -> bool {
+    let result = invoke(609, instance.id, [object_value(arg_body.id)]);
+    as_bool(result)
+}
+
+fn overlaps_area(instance: Area2D, arg_area: Node) -> bool {
+    let result = invoke(610, instance.id, [object_value(arg_area.id)]);
+    as_bool(result)
+}
+
+fn set_audio_bus_name(instance: Area2D, arg_name: const u8[:]) -> bool {
+    let result = invoke(611, instance.id, [string_name(arg_name)]);
+    valid(result)
+}
+
+fn get_audio_bus_name(instance: Area2D) -> u8[>..] {
+    let result = invoke(612, instance.id, []);
+    utf8(result)
+}
+
+fn set_audio_bus_override(instance: Area2D, arg_enable: bool) -> bool {
+    let result = invoke(613, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_overriding_audio_bus(instance: Area2D) -> bool {
+    let result = invoke(614, instance.id, []);
+    as_bool(result)
+}
+
+struct Area3D {
+    id: u64,
+}
+
+fn set_gravity_space_override_mode(instance: Area3D, arg_space_override_mode: i64) -> bool {
+    let result = invoke(615, instance.id, [box(arg_space_override_mode)]);
+    valid(result)
+}
+
+fn get_gravity_space_override_mode(instance: Area3D) -> i64 {
+    let result = invoke(616, instance.id, []);
+    as_int(result)
+}
+
+fn set_gravity_is_point(instance: Area3D, arg_enable: bool) -> bool {
+    let result = invoke(617, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_gravity_a_point(instance: Area3D) -> bool {
+    let result = invoke(618, instance.id, []);
+    as_bool(result)
+}
+
+fn set_gravity_point_unit_distance(instance: Area3D, arg_distance_scale: f64) -> bool {
+    let result = invoke(619, instance.id, [box(arg_distance_scale)]);
+    valid(result)
+}
+
+fn get_gravity_point_unit_distance(instance: Area3D) -> f64 {
+    let result = invoke(620, instance.id, []);
+    as_float(result)
+}
+
+fn set_gravity_point_center(instance: Area3D, arg_center: Vector3) -> bool {
+    let result = invoke(621, instance.id, [box(arg_center)]);
+    valid(result)
+}
+
+fn get_gravity_point_center(instance: Area3D) -> Vector3 {
+    let result = invoke(622, instance.id, []);
+    as_vector3(result)
+}
+
+fn set_gravity_direction(instance: Area3D, arg_direction: Vector3) -> bool {
+    let result = invoke(623, instance.id, [box(arg_direction)]);
+    valid(result)
+}
+
+fn get_gravity_direction(instance: Area3D) -> Vector3 {
+    let result = invoke(624, instance.id, []);
+    as_vector3(result)
+}
+
+fn set_gravity(instance: Area3D, arg_gravity: f64) -> bool {
+    let result = invoke(625, instance.id, [box(arg_gravity)]);
+    valid(result)
+}
+
+fn get_gravity(instance: Area3D) -> f64 {
+    let result = invoke(626, instance.id, []);
+    as_float(result)
+}
+
+fn set_linear_damp_space_override_mode(instance: Area3D, arg_space_override_mode: i64) -> bool {
+    let result = invoke(627, instance.id, [box(arg_space_override_mode)]);
+    valid(result)
+}
+
+fn get_linear_damp_space_override_mode(instance: Area3D) -> i64 {
+    let result = invoke(628, instance.id, []);
+    as_int(result)
+}
+
+fn set_angular_damp_space_override_mode(instance: Area3D, arg_space_override_mode: i64) -> bool {
+    let result = invoke(629, instance.id, [box(arg_space_override_mode)]);
+    valid(result)
+}
+
+fn get_angular_damp_space_override_mode(instance: Area3D) -> i64 {
+    let result = invoke(630, instance.id, []);
+    as_int(result)
+}
+
+fn set_angular_damp(instance: Area3D, arg_angular_damp: f64) -> bool {
+    let result = invoke(631, instance.id, [box(arg_angular_damp)]);
+    valid(result)
+}
+
+fn get_angular_damp(instance: Area3D) -> f64 {
+    let result = invoke(632, instance.id, []);
+    as_float(result)
+}
+
+fn set_linear_damp(instance: Area3D, arg_linear_damp: f64) -> bool {
+    let result = invoke(633, instance.id, [box(arg_linear_damp)]);
+    valid(result)
+}
+
+fn get_linear_damp(instance: Area3D) -> f64 {
+    let result = invoke(634, instance.id, []);
+    as_float(result)
+}
+
+fn set_priority(instance: Area3D, arg_priority: i64) -> bool {
+    let result = invoke(635, instance.id, [box(arg_priority)]);
+    valid(result)
+}
+
+fn get_priority(instance: Area3D) -> i64 {
+    let result = invoke(636, instance.id, []);
+    as_int(result)
+}
+
+fn set_wind_force_magnitude(instance: Area3D, arg_wind_force_magnitude: f64) -> bool {
+    let result = invoke(637, instance.id, [box(arg_wind_force_magnitude)]);
+    valid(result)
+}
+
+fn get_wind_force_magnitude(instance: Area3D) -> f64 {
+    let result = invoke(638, instance.id, []);
+    as_float(result)
+}
+
+fn set_wind_attenuation_factor(instance: Area3D, arg_wind_attenuation_factor: f64) -> bool {
+    let result = invoke(639, instance.id, [box(arg_wind_attenuation_factor)]);
+    valid(result)
+}
+
+fn get_wind_attenuation_factor(instance: Area3D) -> f64 {
+    let result = invoke(640, instance.id, []);
+    as_float(result)
+}
+
+fn set_wind_source_path(instance: Area3D, arg_wind_source_path: const u8[:]) -> bool {
+    let result = invoke(641, instance.id, [node_path(arg_wind_source_path)]);
+    valid(result)
+}
+
+fn get_wind_source_path(instance: Area3D) -> u8[>..] {
+    let result = invoke(642, instance.id, []);
+    utf8(result)
+}
+
+fn set_monitorable(instance: Area3D, arg_enable: bool) -> bool {
+    let result = invoke(643, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_monitorable(instance: Area3D) -> bool {
+    let result = invoke(644, instance.id, []);
+    as_bool(result)
+}
+
+fn set_monitoring(instance: Area3D, arg_enable: bool) -> bool {
+    let result = invoke(645, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_monitoring(instance: Area3D) -> bool {
+    let result = invoke(646, instance.id, []);
+    as_bool(result)
+}
+
+fn has_overlapping_bodies(instance: Area3D) -> bool {
+    let result = invoke(647, instance.id, []);
+    as_bool(result)
+}
+
+fn has_overlapping_areas(instance: Area3D) -> bool {
+    let result = invoke(648, instance.id, []);
+    as_bool(result)
+}
+
+fn overlaps_body(instance: Area3D, arg_body: Node) -> bool {
+    let result = invoke(649, instance.id, [object_value(arg_body.id)]);
+    as_bool(result)
+}
+
+fn overlaps_area(instance: Area3D, arg_area: Node) -> bool {
+    let result = invoke(650, instance.id, [object_value(arg_area.id)]);
+    as_bool(result)
+}
+
+fn set_audio_bus_override(instance: Area3D, arg_enable: bool) -> bool {
+    let result = invoke(651, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_overriding_audio_bus(instance: Area3D) -> bool {
+    let result = invoke(652, instance.id, []);
+    as_bool(result)
+}
+
+fn set_audio_bus_name(instance: Area3D, arg_name: const u8[:]) -> bool {
+    let result = invoke(653, instance.id, [string_name(arg_name)]);
+    valid(result)
+}
+
+fn get_audio_bus_name(instance: Area3D) -> u8[>..] {
+    let result = invoke(654, instance.id, []);
+    utf8(result)
+}
+
+fn set_use_reverb_bus(instance: Area3D, arg_enable: bool) -> bool {
+    let result = invoke(655, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_using_reverb_bus(instance: Area3D) -> bool {
+    let result = invoke(656, instance.id, []);
+    as_bool(result)
+}
+
+fn set_reverb_bus_name(instance: Area3D, arg_name: const u8[:]) -> bool {
+    let result = invoke(657, instance.id, [string_name(arg_name)]);
+    valid(result)
+}
+
+fn get_reverb_bus_name(instance: Area3D) -> u8[>..] {
+    let result = invoke(658, instance.id, []);
+    utf8(result)
+}
+
+fn set_reverb_amount(instance: Area3D, arg_amount: f64) -> bool {
+    let result = invoke(659, instance.id, [box(arg_amount)]);
+    valid(result)
+}
+
+fn get_reverb_amount(instance: Area3D) -> f64 {
+    let result = invoke(660, instance.id, []);
+    as_float(result)
+}
+
+fn set_reverb_uniformity(instance: Area3D, arg_amount: f64) -> bool {
+    let result = invoke(661, instance.id, [box(arg_amount)]);
+    valid(result)
+}
+
+fn get_reverb_uniformity(instance: Area3D) -> f64 {
+    let result = invoke(662, instance.id, []);
+    as_float(result)
+}
+
+struct CharacterBody2D {
+    id: u64,
+}
+
+fn move_and_slide(instance: CharacterBody2D) -> bool {
+    let result = invoke(663, instance.id, []);
+    as_bool(result)
+}
+
+fn apply_floor_snap(instance: CharacterBody2D) -> bool {
+    let result = invoke(664, instance.id, []);
+    valid(result)
+}
+
+fn set_velocity(instance: CharacterBody2D, arg_velocity: Vector2) -> bool {
+    let result = invoke(665, instance.id, [box(arg_velocity)]);
+    valid(result)
+}
+
+fn get_velocity(instance: CharacterBody2D) -> Vector2 {
+    let result = invoke(666, instance.id, []);
+    as_vector2(result)
+}
+
+fn set_safe_margin(instance: CharacterBody2D, arg_margin: f64) -> bool {
+    let result = invoke(667, instance.id, [box(arg_margin)]);
+    valid(result)
+}
+
+fn get_safe_margin(instance: CharacterBody2D) -> f64 {
+    let result = invoke(668, instance.id, []);
+    as_float(result)
+}
+
+fn is_floor_stop_on_slope_enabled(instance: CharacterBody2D) -> bool {
+    let result = invoke(669, instance.id, []);
+    as_bool(result)
+}
+
+fn set_floor_stop_on_slope_enabled(instance: CharacterBody2D, arg_enabled: bool) -> bool {
+    let result = invoke(670, instance.id, [box(arg_enabled)]);
+    valid(result)
+}
+
+fn set_floor_constant_speed_enabled(instance: CharacterBody2D, arg_enabled: bool) -> bool {
+    let result = invoke(671, instance.id, [box(arg_enabled)]);
+    valid(result)
+}
+
+fn is_floor_constant_speed_enabled(instance: CharacterBody2D) -> bool {
+    let result = invoke(672, instance.id, []);
+    as_bool(result)
+}
+
+fn set_floor_block_on_wall_enabled(instance: CharacterBody2D, arg_enabled: bool) -> bool {
+    let result = invoke(673, instance.id, [box(arg_enabled)]);
+    valid(result)
+}
+
+fn is_floor_block_on_wall_enabled(instance: CharacterBody2D) -> bool {
+    let result = invoke(674, instance.id, []);
+    as_bool(result)
+}
+
+fn set_slide_on_ceiling_enabled(instance: CharacterBody2D, arg_enabled: bool) -> bool {
+    let result = invoke(675, instance.id, [box(arg_enabled)]);
+    valid(result)
+}
+
+fn is_slide_on_ceiling_enabled(instance: CharacterBody2D) -> bool {
+    let result = invoke(676, instance.id, []);
+    as_bool(result)
+}
+
+fn set_platform_floor_layers(instance: CharacterBody2D, arg_exclude_layer: i64) -> bool {
+    let result = invoke(677, instance.id, [box(arg_exclude_layer)]);
+    valid(result)
+}
+
+fn get_platform_floor_layers(instance: CharacterBody2D) -> i64 {
+    let result = invoke(678, instance.id, []);
+    as_int(result)
+}
+
+fn set_platform_wall_layers(instance: CharacterBody2D, arg_exclude_layer: i64) -> bool {
+    let result = invoke(679, instance.id, [box(arg_exclude_layer)]);
+    valid(result)
+}
+
+fn get_platform_wall_layers(instance: CharacterBody2D) -> i64 {
+    let result = invoke(680, instance.id, []);
+    as_int(result)
+}
+
+fn get_max_slides(instance: CharacterBody2D) -> i64 {
+    let result = invoke(681, instance.id, []);
+    as_int(result)
+}
+
+fn set_max_slides(instance: CharacterBody2D, arg_max_slides: i64) -> bool {
+    let result = invoke(682, instance.id, [box(arg_max_slides)]);
+    valid(result)
+}
+
+fn get_floor_max_angle(instance: CharacterBody2D) -> f64 {
+    let result = invoke(683, instance.id, []);
+    as_float(result)
+}
+
+fn set_floor_max_angle(instance: CharacterBody2D, arg_radians: f64) -> bool {
+    let result = invoke(684, instance.id, [box(arg_radians)]);
+    valid(result)
+}
+
+fn get_floor_snap_length(instance: CharacterBody2D) -> f64 {
+    let result = invoke(685, instance.id, []);
+    as_float(result)
+}
+
+fn set_floor_snap_length(instance: CharacterBody2D, arg_floor_snap_length: f64) -> bool {
+    let result = invoke(686, instance.id, [box(arg_floor_snap_length)]);
+    valid(result)
+}
+
+fn get_wall_min_slide_angle(instance: CharacterBody2D) -> f64 {
+    let result = invoke(687, instance.id, []);
+    as_float(result)
+}
+
+fn set_wall_min_slide_angle(instance: CharacterBody2D, arg_radians: f64) -> bool {
+    let result = invoke(688, instance.id, [box(arg_radians)]);
+    valid(result)
+}
+
+fn get_up_direction(instance: CharacterBody2D) -> Vector2 {
+    let result = invoke(689, instance.id, []);
+    as_vector2(result)
+}
+
+fn set_up_direction(instance: CharacterBody2D, arg_up_direction: Vector2) -> bool {
+    let result = invoke(690, instance.id, [box(arg_up_direction)]);
+    valid(result)
+}
+
+fn set_motion_mode(instance: CharacterBody2D, arg_mode: i64) -> bool {
+    let result = invoke(691, instance.id, [box(arg_mode)]);
+    valid(result)
+}
+
+fn get_motion_mode(instance: CharacterBody2D) -> i64 {
+    let result = invoke(692, instance.id, []);
+    as_int(result)
+}
+
+fn set_platform_on_leave(instance: CharacterBody2D, arg_on_leave_apply_velocity: i64) -> bool {
+    let result = invoke(693, instance.id, [box(arg_on_leave_apply_velocity)]);
+    valid(result)
+}
+
+fn get_platform_on_leave(instance: CharacterBody2D) -> i64 {
+    let result = invoke(694, instance.id, []);
+    as_int(result)
+}
+
+fn is_on_floor(instance: CharacterBody2D) -> bool {
+    let result = invoke(695, instance.id, []);
+    as_bool(result)
+}
+
+fn is_on_floor_only(instance: CharacterBody2D) -> bool {
+    let result = invoke(696, instance.id, []);
+    as_bool(result)
+}
+
+fn is_on_ceiling(instance: CharacterBody2D) -> bool {
+    let result = invoke(697, instance.id, []);
+    as_bool(result)
+}
+
+fn is_on_ceiling_only(instance: CharacterBody2D) -> bool {
+    let result = invoke(698, instance.id, []);
+    as_bool(result)
+}
+
+fn is_on_wall(instance: CharacterBody2D) -> bool {
+    let result = invoke(699, instance.id, []);
+    as_bool(result)
+}
+
+fn is_on_wall_only(instance: CharacterBody2D) -> bool {
+    let result = invoke(700, instance.id, []);
+    as_bool(result)
+}
+
+fn get_floor_normal(instance: CharacterBody2D) -> Vector2 {
+    let result = invoke(701, instance.id, []);
+    as_vector2(result)
+}
+
+fn get_wall_normal(instance: CharacterBody2D) -> Vector2 {
+    let result = invoke(702, instance.id, []);
+    as_vector2(result)
+}
+
+fn get_last_motion(instance: CharacterBody2D) -> Vector2 {
+    let result = invoke(703, instance.id, []);
+    as_vector2(result)
+}
+
+fn get_position_delta(instance: CharacterBody2D) -> Vector2 {
+    let result = invoke(704, instance.id, []);
+    as_vector2(result)
+}
+
+fn get_real_velocity(instance: CharacterBody2D) -> Vector2 {
+    let result = invoke(705, instance.id, []);
+    as_vector2(result)
+}
+
+fn get_floor_angle(instance: CharacterBody2D) -> f64 {
+    let result = invoke(706, instance.id, []);
+    as_float(result)
+}
+
+fn get_floor_angle(instance: CharacterBody2D, arg_up_direction: Vector2) -> f64 {
+    let result = invoke(706, instance.id, [box(arg_up_direction)]);
+    as_float(result)
+}
+
+fn get_platform_velocity(instance: CharacterBody2D) -> Vector2 {
+    let result = invoke(707, instance.id, []);
+    as_vector2(result)
+}
+
+fn get_slide_collision_count(instance: CharacterBody2D) -> i64 {
+    let result = invoke(708, instance.id, []);
+    as_int(result)
+}
+
+struct CharacterBody3D {
+    id: u64,
+}
+
+fn move_and_slide(instance: CharacterBody3D) -> bool {
+    let result = invoke(709, instance.id, []);
+    as_bool(result)
+}
+
+fn apply_floor_snap(instance: CharacterBody3D) -> bool {
+    let result = invoke(710, instance.id, []);
+    valid(result)
+}
+
+fn set_velocity(instance: CharacterBody3D, arg_velocity: Vector3) -> bool {
+    let result = invoke(711, instance.id, [box(arg_velocity)]);
+    valid(result)
+}
+
+fn get_velocity(instance: CharacterBody3D) -> Vector3 {
+    let result = invoke(712, instance.id, []);
+    as_vector3(result)
+}
+
+fn set_safe_margin(instance: CharacterBody3D, arg_margin: f64) -> bool {
+    let result = invoke(713, instance.id, [box(arg_margin)]);
+    valid(result)
+}
+
+fn get_safe_margin(instance: CharacterBody3D) -> f64 {
+    let result = invoke(714, instance.id, []);
+    as_float(result)
+}
+
+fn is_floor_stop_on_slope_enabled(instance: CharacterBody3D) -> bool {
+    let result = invoke(715, instance.id, []);
+    as_bool(result)
+}
+
+fn set_floor_stop_on_slope_enabled(instance: CharacterBody3D, arg_enabled: bool) -> bool {
+    let result = invoke(716, instance.id, [box(arg_enabled)]);
+    valid(result)
+}
+
+fn set_floor_constant_speed_enabled(instance: CharacterBody3D, arg_enabled: bool) -> bool {
+    let result = invoke(717, instance.id, [box(arg_enabled)]);
+    valid(result)
+}
+
+fn is_floor_constant_speed_enabled(instance: CharacterBody3D) -> bool {
+    let result = invoke(718, instance.id, []);
+    as_bool(result)
+}
+
+fn set_floor_block_on_wall_enabled(instance: CharacterBody3D, arg_enabled: bool) -> bool {
+    let result = invoke(719, instance.id, [box(arg_enabled)]);
+    valid(result)
+}
+
+fn is_floor_block_on_wall_enabled(instance: CharacterBody3D) -> bool {
+    let result = invoke(720, instance.id, []);
+    as_bool(result)
+}
+
+fn set_slide_on_ceiling_enabled(instance: CharacterBody3D, arg_enabled: bool) -> bool {
+    let result = invoke(721, instance.id, [box(arg_enabled)]);
+    valid(result)
+}
+
+fn is_slide_on_ceiling_enabled(instance: CharacterBody3D) -> bool {
+    let result = invoke(722, instance.id, []);
+    as_bool(result)
+}
+
+fn set_platform_floor_layers(instance: CharacterBody3D, arg_exclude_layer: i64) -> bool {
+    let result = invoke(723, instance.id, [box(arg_exclude_layer)]);
+    valid(result)
+}
+
+fn get_platform_floor_layers(instance: CharacterBody3D) -> i64 {
+    let result = invoke(724, instance.id, []);
+    as_int(result)
+}
+
+fn set_platform_wall_layers(instance: CharacterBody3D, arg_exclude_layer: i64) -> bool {
+    let result = invoke(725, instance.id, [box(arg_exclude_layer)]);
+    valid(result)
+}
+
+fn get_platform_wall_layers(instance: CharacterBody3D) -> i64 {
+    let result = invoke(726, instance.id, []);
+    as_int(result)
+}
+
+fn get_max_slides(instance: CharacterBody3D) -> i64 {
+    let result = invoke(727, instance.id, []);
+    as_int(result)
+}
+
+fn set_max_slides(instance: CharacterBody3D, arg_max_slides: i64) -> bool {
+    let result = invoke(728, instance.id, [box(arg_max_slides)]);
+    valid(result)
+}
+
+fn get_floor_max_angle(instance: CharacterBody3D) -> f64 {
+    let result = invoke(729, instance.id, []);
+    as_float(result)
+}
+
+fn set_floor_max_angle(instance: CharacterBody3D, arg_radians: f64) -> bool {
+    let result = invoke(730, instance.id, [box(arg_radians)]);
+    valid(result)
+}
+
+fn get_floor_snap_length(instance: CharacterBody3D) -> f64 {
+    let result = invoke(731, instance.id, []);
+    as_float(result)
+}
+
+fn set_floor_snap_length(instance: CharacterBody3D, arg_floor_snap_length: f64) -> bool {
+    let result = invoke(732, instance.id, [box(arg_floor_snap_length)]);
+    valid(result)
+}
+
+fn get_wall_min_slide_angle(instance: CharacterBody3D) -> f64 {
+    let result = invoke(733, instance.id, []);
+    as_float(result)
+}
+
+fn set_wall_min_slide_angle(instance: CharacterBody3D, arg_radians: f64) -> bool {
+    let result = invoke(734, instance.id, [box(arg_radians)]);
+    valid(result)
+}
+
+fn get_up_direction(instance: CharacterBody3D) -> Vector3 {
+    let result = invoke(735, instance.id, []);
+    as_vector3(result)
+}
+
+fn set_up_direction(instance: CharacterBody3D, arg_up_direction: Vector3) -> bool {
+    let result = invoke(736, instance.id, [box(arg_up_direction)]);
+    valid(result)
+}
+
+fn set_motion_mode(instance: CharacterBody3D, arg_mode: i64) -> bool {
+    let result = invoke(737, instance.id, [box(arg_mode)]);
+    valid(result)
+}
+
+fn get_motion_mode(instance: CharacterBody3D) -> i64 {
+    let result = invoke(738, instance.id, []);
+    as_int(result)
+}
+
+fn set_platform_on_leave(instance: CharacterBody3D, arg_on_leave_apply_velocity: i64) -> bool {
+    let result = invoke(739, instance.id, [box(arg_on_leave_apply_velocity)]);
+    valid(result)
+}
+
+fn get_platform_on_leave(instance: CharacterBody3D) -> i64 {
+    let result = invoke(740, instance.id, []);
+    as_int(result)
+}
+
+fn is_on_floor(instance: CharacterBody3D) -> bool {
+    let result = invoke(741, instance.id, []);
+    as_bool(result)
+}
+
+fn is_on_floor_only(instance: CharacterBody3D) -> bool {
+    let result = invoke(742, instance.id, []);
+    as_bool(result)
+}
+
+fn is_on_ceiling(instance: CharacterBody3D) -> bool {
+    let result = invoke(743, instance.id, []);
+    as_bool(result)
+}
+
+fn is_on_ceiling_only(instance: CharacterBody3D) -> bool {
+    let result = invoke(744, instance.id, []);
+    as_bool(result)
+}
+
+fn is_on_wall(instance: CharacterBody3D) -> bool {
+    let result = invoke(745, instance.id, []);
+    as_bool(result)
+}
+
+fn is_on_wall_only(instance: CharacterBody3D) -> bool {
+    let result = invoke(746, instance.id, []);
+    as_bool(result)
+}
+
+fn get_floor_normal(instance: CharacterBody3D) -> Vector3 {
+    let result = invoke(747, instance.id, []);
+    as_vector3(result)
+}
+
+fn get_wall_normal(instance: CharacterBody3D) -> Vector3 {
+    let result = invoke(748, instance.id, []);
+    as_vector3(result)
+}
+
+fn get_last_motion(instance: CharacterBody3D) -> Vector3 {
+    let result = invoke(749, instance.id, []);
+    as_vector3(result)
+}
+
+fn get_position_delta(instance: CharacterBody3D) -> Vector3 {
+    let result = invoke(750, instance.id, []);
+    as_vector3(result)
+}
+
+fn get_real_velocity(instance: CharacterBody3D) -> Vector3 {
+    let result = invoke(751, instance.id, []);
+    as_vector3(result)
+}
+
+fn get_floor_angle(instance: CharacterBody3D) -> f64 {
+    let result = invoke(752, instance.id, []);
+    as_float(result)
+}
+
+fn get_floor_angle(instance: CharacterBody3D, arg_up_direction: Vector3) -> f64 {
+    let result = invoke(752, instance.id, [box(arg_up_direction)]);
+    as_float(result)
+}
+
+fn get_platform_velocity(instance: CharacterBody3D) -> Vector3 {
+    let result = invoke(753, instance.id, []);
+    as_vector3(result)
+}
+
+fn get_platform_angular_velocity(instance: CharacterBody3D) -> Vector3 {
+    let result = invoke(754, instance.id, []);
+    as_vector3(result)
+}
+
+fn get_slide_collision_count(instance: CharacterBody3D) -> i64 {
+    let result = invoke(755, instance.id, []);
+    as_int(result)
+}
+
+struct RigidBody2D {
+    id: u64,
+}
+
+fn set_mass(instance: RigidBody2D, arg_mass: f64) -> bool {
+    let result = invoke(756, instance.id, [box(arg_mass)]);
+    valid(result)
+}
+
+fn get_mass(instance: RigidBody2D) -> f64 {
+    let result = invoke(757, instance.id, []);
+    as_float(result)
+}
+
+fn get_inertia(instance: RigidBody2D) -> f64 {
+    let result = invoke(758, instance.id, []);
+    as_float(result)
+}
+
+fn set_inertia(instance: RigidBody2D, arg_inertia: f64) -> bool {
+    let result = invoke(759, instance.id, [box(arg_inertia)]);
+    valid(result)
+}
+
+fn set_center_of_mass_mode(instance: RigidBody2D, arg_mode: i64) -> bool {
+    let result = invoke(760, instance.id, [box(arg_mode)]);
+    valid(result)
+}
+
+fn get_center_of_mass_mode(instance: RigidBody2D) -> i64 {
+    let result = invoke(761, instance.id, []);
+    as_int(result)
+}
+
+fn set_center_of_mass(instance: RigidBody2D, arg_center_of_mass: Vector2) -> bool {
+    let result = invoke(762, instance.id, [box(arg_center_of_mass)]);
+    valid(result)
+}
+
+fn get_center_of_mass(instance: RigidBody2D) -> Vector2 {
+    let result = invoke(763, instance.id, []);
+    as_vector2(result)
+}
+
+fn set_gravity_scale(instance: RigidBody2D, arg_gravity_scale: f64) -> bool {
+    let result = invoke(764, instance.id, [box(arg_gravity_scale)]);
+    valid(result)
+}
+
+fn get_gravity_scale(instance: RigidBody2D) -> f64 {
+    let result = invoke(765, instance.id, []);
+    as_float(result)
+}
+
+fn set_linear_damp_mode(instance: RigidBody2D, arg_linear_damp_mode: i64) -> bool {
+    let result = invoke(766, instance.id, [box(arg_linear_damp_mode)]);
+    valid(result)
+}
+
+fn get_linear_damp_mode(instance: RigidBody2D) -> i64 {
+    let result = invoke(767, instance.id, []);
+    as_int(result)
+}
+
+fn set_angular_damp_mode(instance: RigidBody2D, arg_angular_damp_mode: i64) -> bool {
+    let result = invoke(768, instance.id, [box(arg_angular_damp_mode)]);
+    valid(result)
+}
+
+fn get_angular_damp_mode(instance: RigidBody2D) -> i64 {
+    let result = invoke(769, instance.id, []);
+    as_int(result)
+}
+
+fn set_linear_damp(instance: RigidBody2D, arg_linear_damp: f64) -> bool {
+    let result = invoke(770, instance.id, [box(arg_linear_damp)]);
+    valid(result)
+}
+
+fn get_linear_damp(instance: RigidBody2D) -> f64 {
+    let result = invoke(771, instance.id, []);
+    as_float(result)
+}
+
+fn set_angular_damp(instance: RigidBody2D, arg_angular_damp: f64) -> bool {
+    let result = invoke(772, instance.id, [box(arg_angular_damp)]);
+    valid(result)
+}
+
+fn get_angular_damp(instance: RigidBody2D) -> f64 {
+    let result = invoke(773, instance.id, []);
+    as_float(result)
+}
+
+fn set_linear_velocity(instance: RigidBody2D, arg_linear_velocity: Vector2) -> bool {
+    let result = invoke(774, instance.id, [box(arg_linear_velocity)]);
+    valid(result)
+}
+
+fn get_linear_velocity(instance: RigidBody2D) -> Vector2 {
+    let result = invoke(775, instance.id, []);
+    as_vector2(result)
+}
+
+fn set_angular_velocity(instance: RigidBody2D, arg_angular_velocity: f64) -> bool {
+    let result = invoke(776, instance.id, [box(arg_angular_velocity)]);
+    valid(result)
+}
+
+fn get_angular_velocity(instance: RigidBody2D) -> f64 {
+    let result = invoke(777, instance.id, []);
+    as_float(result)
+}
+
+fn set_max_contacts_reported(instance: RigidBody2D, arg_amount: i64) -> bool {
+    let result = invoke(778, instance.id, [box(arg_amount)]);
+    valid(result)
+}
+
+fn get_max_contacts_reported(instance: RigidBody2D) -> i64 {
+    let result = invoke(779, instance.id, []);
+    as_int(result)
+}
+
+fn get_contact_count(instance: RigidBody2D) -> i64 {
+    let result = invoke(780, instance.id, []);
+    as_int(result)
+}
+
+fn set_use_custom_integrator(instance: RigidBody2D, arg_enable: bool) -> bool {
+    let result = invoke(781, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_using_custom_integrator(instance: RigidBody2D) -> bool {
+    let result = invoke(782, instance.id, []);
+    as_bool(result)
+}
+
+fn set_contact_monitor(instance: RigidBody2D, arg_enabled: bool) -> bool {
+    let result = invoke(783, instance.id, [box(arg_enabled)]);
+    valid(result)
+}
+
+fn is_contact_monitor_enabled(instance: RigidBody2D) -> bool {
+    let result = invoke(784, instance.id, []);
+    as_bool(result)
+}
+
+fn set_continuous_collision_detection_mode(instance: RigidBody2D, arg_mode: i64) -> bool {
+    let result = invoke(785, instance.id, [box(arg_mode)]);
+    valid(result)
+}
+
+fn get_continuous_collision_detection_mode(instance: RigidBody2D) -> i64 {
+    let result = invoke(786, instance.id, []);
+    as_int(result)
+}
+
+fn set_axis_velocity(instance: RigidBody2D, arg_axis_velocity: Vector2) -> bool {
+    let result = invoke(787, instance.id, [box(arg_axis_velocity)]);
+    valid(result)
+}
+
+fn apply_central_impulse(instance: RigidBody2D) -> bool {
+    let result = invoke(788, instance.id, []);
+    valid(result)
+}
+
+fn apply_central_impulse(instance: RigidBody2D, arg_impulse: Vector2) -> bool {
+    let result = invoke(788, instance.id, [box(arg_impulse)]);
+    valid(result)
+}
+
+fn apply_impulse(instance: RigidBody2D, arg_impulse: Vector2) -> bool {
+    let result = invoke(789, instance.id, [box(arg_impulse)]);
+    valid(result)
+}
+
+fn apply_impulse(instance: RigidBody2D, arg_impulse: Vector2, arg_position: Vector2) -> bool {
+    let result = invoke(789, instance.id, [box(arg_impulse), box(arg_position)]);
+    valid(result)
+}
+
+fn apply_torque_impulse(instance: RigidBody2D, arg_torque: f64) -> bool {
+    let result = invoke(790, instance.id, [box(arg_torque)]);
+    valid(result)
+}
+
+fn apply_central_force(instance: RigidBody2D, arg_force: Vector2) -> bool {
+    let result = invoke(791, instance.id, [box(arg_force)]);
+    valid(result)
+}
+
+fn apply_force(instance: RigidBody2D, arg_force: Vector2) -> bool {
+    let result = invoke(792, instance.id, [box(arg_force)]);
+    valid(result)
+}
+
+fn apply_force(instance: RigidBody2D, arg_force: Vector2, arg_position: Vector2) -> bool {
+    let result = invoke(792, instance.id, [box(arg_force), box(arg_position)]);
+    valid(result)
+}
+
+fn apply_torque(instance: RigidBody2D, arg_torque: f64) -> bool {
+    let result = invoke(793, instance.id, [box(arg_torque)]);
+    valid(result)
+}
+
+fn add_constant_central_force(instance: RigidBody2D, arg_force: Vector2) -> bool {
+    let result = invoke(794, instance.id, [box(arg_force)]);
+    valid(result)
+}
+
+fn add_constant_force(instance: RigidBody2D, arg_force: Vector2) -> bool {
+    let result = invoke(795, instance.id, [box(arg_force)]);
+    valid(result)
+}
+
+fn add_constant_force(instance: RigidBody2D, arg_force: Vector2, arg_position: Vector2) -> bool {
+    let result = invoke(795, instance.id, [box(arg_force), box(arg_position)]);
+    valid(result)
+}
+
+fn add_constant_torque(instance: RigidBody2D, arg_torque: f64) -> bool {
+    let result = invoke(796, instance.id, [box(arg_torque)]);
+    valid(result)
+}
+
+fn set_constant_force(instance: RigidBody2D, arg_force: Vector2) -> bool {
+    let result = invoke(797, instance.id, [box(arg_force)]);
+    valid(result)
+}
+
+fn get_constant_force(instance: RigidBody2D) -> Vector2 {
+    let result = invoke(798, instance.id, []);
+    as_vector2(result)
+}
+
+fn set_constant_torque(instance: RigidBody2D, arg_torque: f64) -> bool {
+    let result = invoke(799, instance.id, [box(arg_torque)]);
+    valid(result)
+}
+
+fn get_constant_torque(instance: RigidBody2D) -> f64 {
+    let result = invoke(800, instance.id, []);
+    as_float(result)
+}
+
+fn set_sleeping(instance: RigidBody2D, arg_sleeping: bool) -> bool {
+    let result = invoke(801, instance.id, [box(arg_sleeping)]);
+    valid(result)
+}
+
+fn is_sleeping(instance: RigidBody2D) -> bool {
+    let result = invoke(802, instance.id, []);
+    as_bool(result)
+}
+
+fn set_can_sleep(instance: RigidBody2D, arg_able_to_sleep: bool) -> bool {
+    let result = invoke(803, instance.id, [box(arg_able_to_sleep)]);
+    valid(result)
+}
+
+fn is_able_to_sleep(instance: RigidBody2D) -> bool {
+    let result = invoke(804, instance.id, []);
+    as_bool(result)
+}
+
+fn set_lock_rotation_enabled(instance: RigidBody2D, arg_lock_rotation: bool) -> bool {
+    let result = invoke(805, instance.id, [box(arg_lock_rotation)]);
+    valid(result)
+}
+
+fn is_lock_rotation_enabled(instance: RigidBody2D) -> bool {
+    let result = invoke(806, instance.id, []);
+    as_bool(result)
+}
+
+fn set_freeze_enabled(instance: RigidBody2D, arg_freeze_mode: bool) -> bool {
+    let result = invoke(807, instance.id, [box(arg_freeze_mode)]);
+    valid(result)
+}
+
+fn is_freeze_enabled(instance: RigidBody2D) -> bool {
+    let result = invoke(808, instance.id, []);
+    as_bool(result)
+}
+
+fn set_freeze_mode(instance: RigidBody2D, arg_freeze_mode: i64) -> bool {
+    let result = invoke(809, instance.id, [box(arg_freeze_mode)]);
+    valid(result)
+}
+
+fn get_freeze_mode(instance: RigidBody2D) -> i64 {
+    let result = invoke(810, instance.id, []);
+    as_int(result)
+}
+
+struct RigidBody3D {
+    id: u64,
+}
+
+fn set_mass(instance: RigidBody3D, arg_mass: f64) -> bool {
+    let result = invoke(811, instance.id, [box(arg_mass)]);
+    valid(result)
+}
+
+fn get_mass(instance: RigidBody3D) -> f64 {
+    let result = invoke(812, instance.id, []);
+    as_float(result)
+}
+
+fn set_inertia(instance: RigidBody3D, arg_inertia: Vector3) -> bool {
+    let result = invoke(813, instance.id, [box(arg_inertia)]);
+    valid(result)
+}
+
+fn get_inertia(instance: RigidBody3D) -> Vector3 {
+    let result = invoke(814, instance.id, []);
+    as_vector3(result)
+}
+
+fn set_center_of_mass_mode(instance: RigidBody3D, arg_mode: i64) -> bool {
+    let result = invoke(815, instance.id, [box(arg_mode)]);
+    valid(result)
+}
+
+fn get_center_of_mass_mode(instance: RigidBody3D) -> i64 {
+    let result = invoke(816, instance.id, []);
+    as_int(result)
+}
+
+fn set_center_of_mass(instance: RigidBody3D, arg_center_of_mass: Vector3) -> bool {
+    let result = invoke(817, instance.id, [box(arg_center_of_mass)]);
+    valid(result)
+}
+
+fn get_center_of_mass(instance: RigidBody3D) -> Vector3 {
+    let result = invoke(818, instance.id, []);
+    as_vector3(result)
+}
+
+fn set_linear_velocity(instance: RigidBody3D, arg_linear_velocity: Vector3) -> bool {
+    let result = invoke(819, instance.id, [box(arg_linear_velocity)]);
+    valid(result)
+}
+
+fn get_linear_velocity(instance: RigidBody3D) -> Vector3 {
+    let result = invoke(820, instance.id, []);
+    as_vector3(result)
+}
+
+fn set_angular_velocity(instance: RigidBody3D, arg_angular_velocity: Vector3) -> bool {
+    let result = invoke(821, instance.id, [box(arg_angular_velocity)]);
+    valid(result)
+}
+
+fn get_angular_velocity(instance: RigidBody3D) -> Vector3 {
+    let result = invoke(822, instance.id, []);
+    as_vector3(result)
+}
+
+fn set_gravity_scale(instance: RigidBody3D, arg_gravity_scale: f64) -> bool {
+    let result = invoke(823, instance.id, [box(arg_gravity_scale)]);
+    valid(result)
+}
+
+fn get_gravity_scale(instance: RigidBody3D) -> f64 {
+    let result = invoke(824, instance.id, []);
+    as_float(result)
+}
+
+fn set_linear_damp_mode(instance: RigidBody3D, arg_linear_damp_mode: i64) -> bool {
+    let result = invoke(825, instance.id, [box(arg_linear_damp_mode)]);
+    valid(result)
+}
+
+fn get_linear_damp_mode(instance: RigidBody3D) -> i64 {
+    let result = invoke(826, instance.id, []);
+    as_int(result)
+}
+
+fn set_angular_damp_mode(instance: RigidBody3D, arg_angular_damp_mode: i64) -> bool {
+    let result = invoke(827, instance.id, [box(arg_angular_damp_mode)]);
+    valid(result)
+}
+
+fn get_angular_damp_mode(instance: RigidBody3D) -> i64 {
+    let result = invoke(828, instance.id, []);
+    as_int(result)
+}
+
+fn set_linear_damp(instance: RigidBody3D, arg_linear_damp: f64) -> bool {
+    let result = invoke(829, instance.id, [box(arg_linear_damp)]);
+    valid(result)
+}
+
+fn get_linear_damp(instance: RigidBody3D) -> f64 {
+    let result = invoke(830, instance.id, []);
+    as_float(result)
+}
+
+fn set_angular_damp(instance: RigidBody3D, arg_angular_damp: f64) -> bool {
+    let result = invoke(831, instance.id, [box(arg_angular_damp)]);
+    valid(result)
+}
+
+fn get_angular_damp(instance: RigidBody3D) -> f64 {
+    let result = invoke(832, instance.id, []);
+    as_float(result)
+}
+
+fn set_max_contacts_reported(instance: RigidBody3D, arg_amount: i64) -> bool {
+    let result = invoke(833, instance.id, [box(arg_amount)]);
+    valid(result)
+}
+
+fn get_max_contacts_reported(instance: RigidBody3D) -> i64 {
+    let result = invoke(834, instance.id, []);
+    as_int(result)
+}
+
+fn get_contact_count(instance: RigidBody3D) -> i64 {
+    let result = invoke(835, instance.id, []);
+    as_int(result)
+}
+
+fn set_use_custom_integrator(instance: RigidBody3D, arg_enable: bool) -> bool {
+    let result = invoke(836, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_using_custom_integrator(instance: RigidBody3D) -> bool {
+    let result = invoke(837, instance.id, []);
+    as_bool(result)
+}
+
+fn set_contact_monitor(instance: RigidBody3D, arg_enabled: bool) -> bool {
+    let result = invoke(838, instance.id, [box(arg_enabled)]);
+    valid(result)
+}
+
+fn is_contact_monitor_enabled(instance: RigidBody3D) -> bool {
+    let result = invoke(839, instance.id, []);
+    as_bool(result)
+}
+
+fn set_use_continuous_collision_detection(instance: RigidBody3D, arg_enable: bool) -> bool {
+    let result = invoke(840, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_using_continuous_collision_detection(instance: RigidBody3D) -> bool {
+    let result = invoke(841, instance.id, []);
+    as_bool(result)
+}
+
+fn set_axis_velocity(instance: RigidBody3D, arg_axis_velocity: Vector3) -> bool {
+    let result = invoke(842, instance.id, [box(arg_axis_velocity)]);
+    valid(result)
+}
+
+fn apply_central_impulse(instance: RigidBody3D, arg_impulse: Vector3) -> bool {
+    let result = invoke(843, instance.id, [box(arg_impulse)]);
+    valid(result)
+}
+
+fn apply_impulse(instance: RigidBody3D, arg_impulse: Vector3) -> bool {
+    let result = invoke(844, instance.id, [box(arg_impulse)]);
+    valid(result)
+}
+
+fn apply_impulse(instance: RigidBody3D, arg_impulse: Vector3, arg_position: Vector3) -> bool {
+    let result = invoke(844, instance.id, [box(arg_impulse), box(arg_position)]);
+    valid(result)
+}
+
+fn apply_torque_impulse(instance: RigidBody3D, arg_impulse: Vector3) -> bool {
+    let result = invoke(845, instance.id, [box(arg_impulse)]);
+    valid(result)
+}
+
+fn apply_central_force(instance: RigidBody3D, arg_force: Vector3) -> bool {
+    let result = invoke(846, instance.id, [box(arg_force)]);
+    valid(result)
+}
+
+fn apply_force(instance: RigidBody3D, arg_force: Vector3) -> bool {
+    let result = invoke(847, instance.id, [box(arg_force)]);
+    valid(result)
+}
+
+fn apply_force(instance: RigidBody3D, arg_force: Vector3, arg_position: Vector3) -> bool {
+    let result = invoke(847, instance.id, [box(arg_force), box(arg_position)]);
+    valid(result)
+}
+
+fn apply_torque(instance: RigidBody3D, arg_torque: Vector3) -> bool {
+    let result = invoke(848, instance.id, [box(arg_torque)]);
+    valid(result)
+}
+
+fn add_constant_central_force(instance: RigidBody3D, arg_force: Vector3) -> bool {
+    let result = invoke(849, instance.id, [box(arg_force)]);
+    valid(result)
+}
+
+fn add_constant_force(instance: RigidBody3D, arg_force: Vector3) -> bool {
+    let result = invoke(850, instance.id, [box(arg_force)]);
+    valid(result)
+}
+
+fn add_constant_force(instance: RigidBody3D, arg_force: Vector3, arg_position: Vector3) -> bool {
+    let result = invoke(850, instance.id, [box(arg_force), box(arg_position)]);
+    valid(result)
+}
+
+fn add_constant_torque(instance: RigidBody3D, arg_torque: Vector3) -> bool {
+    let result = invoke(851, instance.id, [box(arg_torque)]);
+    valid(result)
+}
+
+fn set_constant_force(instance: RigidBody3D, arg_force: Vector3) -> bool {
+    let result = invoke(852, instance.id, [box(arg_force)]);
+    valid(result)
+}
+
+fn get_constant_force(instance: RigidBody3D) -> Vector3 {
+    let result = invoke(853, instance.id, []);
+    as_vector3(result)
+}
+
+fn set_constant_torque(instance: RigidBody3D, arg_torque: Vector3) -> bool {
+    let result = invoke(854, instance.id, [box(arg_torque)]);
+    valid(result)
+}
+
+fn get_constant_torque(instance: RigidBody3D) -> Vector3 {
+    let result = invoke(855, instance.id, []);
+    as_vector3(result)
+}
+
+fn set_sleeping(instance: RigidBody3D, arg_sleeping: bool) -> bool {
+    let result = invoke(856, instance.id, [box(arg_sleeping)]);
+    valid(result)
+}
+
+fn is_sleeping(instance: RigidBody3D) -> bool {
+    let result = invoke(857, instance.id, []);
+    as_bool(result)
+}
+
+fn set_can_sleep(instance: RigidBody3D, arg_able_to_sleep: bool) -> bool {
+    let result = invoke(858, instance.id, [box(arg_able_to_sleep)]);
+    valid(result)
+}
+
+fn is_able_to_sleep(instance: RigidBody3D) -> bool {
+    let result = invoke(859, instance.id, []);
+    as_bool(result)
+}
+
+fn set_lock_rotation_enabled(instance: RigidBody3D, arg_lock_rotation: bool) -> bool {
+    let result = invoke(860, instance.id, [box(arg_lock_rotation)]);
+    valid(result)
+}
+
+fn is_lock_rotation_enabled(instance: RigidBody3D) -> bool {
+    let result = invoke(861, instance.id, []);
+    as_bool(result)
+}
+
+fn set_freeze_enabled(instance: RigidBody3D, arg_freeze_mode: bool) -> bool {
+    let result = invoke(862, instance.id, [box(arg_freeze_mode)]);
+    valid(result)
+}
+
+fn is_freeze_enabled(instance: RigidBody3D) -> bool {
+    let result = invoke(863, instance.id, []);
+    as_bool(result)
+}
+
+fn set_freeze_mode(instance: RigidBody3D, arg_freeze_mode: i64) -> bool {
+    let result = invoke(864, instance.id, [box(arg_freeze_mode)]);
+    valid(result)
+}
+
+fn get_freeze_mode(instance: RigidBody3D) -> i64 {
+    let result = invoke(865, instance.id, []);
+    as_int(result)
+}
+
+struct AnimationPlayer {
+    id: u64,
+}
+
+fn animation_set_next(instance: AnimationPlayer, arg_animation_from: const u8[:], arg_animation_to: const u8[:]) -> bool {
+    let result = invoke(866, instance.id, [string_name(arg_animation_from), string_name(arg_animation_to)]);
+    valid(result)
+}
+
+fn animation_get_next(instance: AnimationPlayer, arg_animation_from: const u8[:]) -> u8[>..] {
+    let result = invoke(867, instance.id, [string_name(arg_animation_from)]);
+    utf8(result)
+}
+
+fn set_blend_time(instance: AnimationPlayer, arg_animation_from: const u8[:], arg_animation_to: const u8[:], arg_sec: f64) -> bool {
+    let result = invoke(868, instance.id, [string_name(arg_animation_from), string_name(arg_animation_to), box(arg_sec)]);
+    valid(result)
+}
+
+fn get_blend_time(instance: AnimationPlayer, arg_animation_from: const u8[:], arg_animation_to: const u8[:]) -> f64 {
+    let result = invoke(869, instance.id, [string_name(arg_animation_from), string_name(arg_animation_to)]);
+    as_float(result)
+}
+
+fn set_default_blend_time(instance: AnimationPlayer, arg_sec: f64) -> bool {
+    let result = invoke(870, instance.id, [box(arg_sec)]);
+    valid(result)
+}
+
+fn get_default_blend_time(instance: AnimationPlayer) -> f64 {
+    let result = invoke(871, instance.id, []);
+    as_float(result)
+}
+
+fn set_auto_capture(instance: AnimationPlayer, arg_auto_capture: bool) -> bool {
+    let result = invoke(872, instance.id, [box(arg_auto_capture)]);
+    valid(result)
+}
+
+fn is_auto_capture(instance: AnimationPlayer) -> bool {
+    let result = invoke(873, instance.id, []);
+    as_bool(result)
+}
+
+fn set_auto_capture_duration(instance: AnimationPlayer, arg_auto_capture_duration: f64) -> bool {
+    let result = invoke(874, instance.id, [box(arg_auto_capture_duration)]);
+    valid(result)
+}
+
+fn get_auto_capture_duration(instance: AnimationPlayer) -> f64 {
+    let result = invoke(875, instance.id, []);
+    as_float(result)
+}
+
+fn set_auto_capture_transition_type(instance: AnimationPlayer, arg_auto_capture_transition_type: i64) -> bool {
+    let result = invoke(876, instance.id, [box(arg_auto_capture_transition_type)]);
+    valid(result)
+}
+
+fn get_auto_capture_transition_type(instance: AnimationPlayer) -> i64 {
+    let result = invoke(877, instance.id, []);
+    as_int(result)
+}
+
+fn set_auto_capture_ease_type(instance: AnimationPlayer, arg_auto_capture_ease_type: i64) -> bool {
+    let result = invoke(878, instance.id, [box(arg_auto_capture_ease_type)]);
+    valid(result)
+}
+
+fn get_auto_capture_ease_type(instance: AnimationPlayer) -> i64 {
+    let result = invoke(879, instance.id, []);
+    as_int(result)
+}
+
+fn play(instance: AnimationPlayer) -> bool {
+    let result = invoke(880, instance.id, []);
+    valid(result)
+}
+
+fn play(instance: AnimationPlayer, arg_name: const u8[:]) -> bool {
+    let result = invoke(880, instance.id, [string_name(arg_name)]);
+    valid(result)
+}
+
+fn play(instance: AnimationPlayer, arg_name: const u8[:], arg_custom_blend: f64) -> bool {
+    let result = invoke(880, instance.id, [string_name(arg_name), box(arg_custom_blend)]);
+    valid(result)
+}
+
+fn play(instance: AnimationPlayer, arg_name: const u8[:], arg_custom_blend: f64, arg_custom_speed: f64) -> bool {
+    let result = invoke(880, instance.id, [string_name(arg_name), box(arg_custom_blend), box(arg_custom_speed)]);
+    valid(result)
+}
+
+fn play(instance: AnimationPlayer, arg_name: const u8[:], arg_custom_blend: f64, arg_custom_speed: f64, arg_from_end: bool) -> bool {
+    let result = invoke(880, instance.id, [string_name(arg_name), box(arg_custom_blend), box(arg_custom_speed), box(arg_from_end)]);
+    valid(result)
+}
+
+fn play_section_with_markers(instance: AnimationPlayer) -> bool {
+    let result = invoke(881, instance.id, []);
+    valid(result)
+}
+
+fn play_section_with_markers(instance: AnimationPlayer, arg_name: const u8[:]) -> bool {
+    let result = invoke(881, instance.id, [string_name(arg_name)]);
+    valid(result)
+}
+
+fn play_section_with_markers(instance: AnimationPlayer, arg_name: const u8[:], arg_start_marker: const u8[:]) -> bool {
+    let result = invoke(881, instance.id, [string_name(arg_name), string_name(arg_start_marker)]);
+    valid(result)
+}
+
+fn play_section_with_markers(instance: AnimationPlayer, arg_name: const u8[:], arg_start_marker: const u8[:], arg_end_marker: const u8[:]) -> bool {
+    let result = invoke(881, instance.id, [string_name(arg_name), string_name(arg_start_marker), string_name(arg_end_marker)]);
+    valid(result)
+}
+
+fn play_section_with_markers(instance: AnimationPlayer, arg_name: const u8[:], arg_start_marker: const u8[:], arg_end_marker: const u8[:], arg_custom_blend: f64) -> bool {
+    let result = invoke(881, instance.id, [string_name(arg_name), string_name(arg_start_marker), string_name(arg_end_marker), box(arg_custom_blend)]);
+    valid(result)
+}
+
+fn play_section_with_markers(instance: AnimationPlayer, arg_name: const u8[:], arg_start_marker: const u8[:], arg_end_marker: const u8[:], arg_custom_blend: f64, arg_custom_speed: f64) -> bool {
+    let result = invoke(881, instance.id, [string_name(arg_name), string_name(arg_start_marker), string_name(arg_end_marker), box(arg_custom_blend), box(arg_custom_speed)]);
+    valid(result)
+}
+
+fn play_section_with_markers(instance: AnimationPlayer, arg_name: const u8[:], arg_start_marker: const u8[:], arg_end_marker: const u8[:], arg_custom_blend: f64, arg_custom_speed: f64, arg_from_end: bool) -> bool {
+    let result = invoke(881, instance.id, [string_name(arg_name), string_name(arg_start_marker), string_name(arg_end_marker), box(arg_custom_blend), box(arg_custom_speed), box(arg_from_end)]);
+    valid(result)
+}
+
+fn play_section(instance: AnimationPlayer) -> bool {
+    let result = invoke(882, instance.id, []);
+    valid(result)
+}
+
+fn play_section(instance: AnimationPlayer, arg_name: const u8[:]) -> bool {
+    let result = invoke(882, instance.id, [string_name(arg_name)]);
+    valid(result)
+}
+
+fn play_section(instance: AnimationPlayer, arg_name: const u8[:], arg_start_time: f64) -> bool {
+    let result = invoke(882, instance.id, [string_name(arg_name), box(arg_start_time)]);
+    valid(result)
+}
+
+fn play_section(instance: AnimationPlayer, arg_name: const u8[:], arg_start_time: f64, arg_end_time: f64) -> bool {
+    let result = invoke(882, instance.id, [string_name(arg_name), box(arg_start_time), box(arg_end_time)]);
+    valid(result)
+}
+
+fn play_section(instance: AnimationPlayer, arg_name: const u8[:], arg_start_time: f64, arg_end_time: f64, arg_custom_blend: f64) -> bool {
+    let result = invoke(882, instance.id, [string_name(arg_name), box(arg_start_time), box(arg_end_time), box(arg_custom_blend)]);
+    valid(result)
+}
+
+fn play_section(instance: AnimationPlayer, arg_name: const u8[:], arg_start_time: f64, arg_end_time: f64, arg_custom_blend: f64, arg_custom_speed: f64) -> bool {
+    let result = invoke(882, instance.id, [string_name(arg_name), box(arg_start_time), box(arg_end_time), box(arg_custom_blend), box(arg_custom_speed)]);
+    valid(result)
+}
+
+fn play_section(instance: AnimationPlayer, arg_name: const u8[:], arg_start_time: f64, arg_end_time: f64, arg_custom_blend: f64, arg_custom_speed: f64, arg_from_end: bool) -> bool {
+    let result = invoke(882, instance.id, [string_name(arg_name), box(arg_start_time), box(arg_end_time), box(arg_custom_blend), box(arg_custom_speed), box(arg_from_end)]);
+    valid(result)
+}
+
+fn play_backwards(instance: AnimationPlayer) -> bool {
+    let result = invoke(883, instance.id, []);
+    valid(result)
+}
+
+fn play_backwards(instance: AnimationPlayer, arg_name: const u8[:]) -> bool {
+    let result = invoke(883, instance.id, [string_name(arg_name)]);
+    valid(result)
+}
+
+fn play_backwards(instance: AnimationPlayer, arg_name: const u8[:], arg_custom_blend: f64) -> bool {
+    let result = invoke(883, instance.id, [string_name(arg_name), box(arg_custom_blend)]);
+    valid(result)
+}
+
+fn play_section_with_markers_backwards(instance: AnimationPlayer) -> bool {
+    let result = invoke(884, instance.id, []);
+    valid(result)
+}
+
+fn play_section_with_markers_backwards(instance: AnimationPlayer, arg_name: const u8[:]) -> bool {
+    let result = invoke(884, instance.id, [string_name(arg_name)]);
+    valid(result)
+}
+
+fn play_section_with_markers_backwards(instance: AnimationPlayer, arg_name: const u8[:], arg_start_marker: const u8[:]) -> bool {
+    let result = invoke(884, instance.id, [string_name(arg_name), string_name(arg_start_marker)]);
+    valid(result)
+}
+
+fn play_section_with_markers_backwards(instance: AnimationPlayer, arg_name: const u8[:], arg_start_marker: const u8[:], arg_end_marker: const u8[:]) -> bool {
+    let result = invoke(884, instance.id, [string_name(arg_name), string_name(arg_start_marker), string_name(arg_end_marker)]);
+    valid(result)
+}
+
+fn play_section_with_markers_backwards(instance: AnimationPlayer, arg_name: const u8[:], arg_start_marker: const u8[:], arg_end_marker: const u8[:], arg_custom_blend: f64) -> bool {
+    let result = invoke(884, instance.id, [string_name(arg_name), string_name(arg_start_marker), string_name(arg_end_marker), box(arg_custom_blend)]);
+    valid(result)
+}
+
+fn play_section_backwards(instance: AnimationPlayer) -> bool {
+    let result = invoke(885, instance.id, []);
+    valid(result)
+}
+
+fn play_section_backwards(instance: AnimationPlayer, arg_name: const u8[:]) -> bool {
+    let result = invoke(885, instance.id, [string_name(arg_name)]);
+    valid(result)
+}
+
+fn play_section_backwards(instance: AnimationPlayer, arg_name: const u8[:], arg_start_time: f64) -> bool {
+    let result = invoke(885, instance.id, [string_name(arg_name), box(arg_start_time)]);
+    valid(result)
+}
+
+fn play_section_backwards(instance: AnimationPlayer, arg_name: const u8[:], arg_start_time: f64, arg_end_time: f64) -> bool {
+    let result = invoke(885, instance.id, [string_name(arg_name), box(arg_start_time), box(arg_end_time)]);
+    valid(result)
+}
+
+fn play_section_backwards(instance: AnimationPlayer, arg_name: const u8[:], arg_start_time: f64, arg_end_time: f64, arg_custom_blend: f64) -> bool {
+    let result = invoke(885, instance.id, [string_name(arg_name), box(arg_start_time), box(arg_end_time), box(arg_custom_blend)]);
+    valid(result)
+}
+
+fn play_with_capture(instance: AnimationPlayer) -> bool {
+    let result = invoke(886, instance.id, []);
+    valid(result)
+}
+
+fn play_with_capture(instance: AnimationPlayer, arg_name: const u8[:]) -> bool {
+    let result = invoke(886, instance.id, [string_name(arg_name)]);
+    valid(result)
+}
+
+fn play_with_capture(instance: AnimationPlayer, arg_name: const u8[:], arg_duration: f64) -> bool {
+    let result = invoke(886, instance.id, [string_name(arg_name), box(arg_duration)]);
+    valid(result)
+}
+
+fn play_with_capture(instance: AnimationPlayer, arg_name: const u8[:], arg_duration: f64, arg_custom_blend: f64) -> bool {
+    let result = invoke(886, instance.id, [string_name(arg_name), box(arg_duration), box(arg_custom_blend)]);
+    valid(result)
+}
+
+fn play_with_capture(instance: AnimationPlayer, arg_name: const u8[:], arg_duration: f64, arg_custom_blend: f64, arg_custom_speed: f64) -> bool {
+    let result = invoke(886, instance.id, [string_name(arg_name), box(arg_duration), box(arg_custom_blend), box(arg_custom_speed)]);
+    valid(result)
+}
+
+fn play_with_capture(instance: AnimationPlayer, arg_name: const u8[:], arg_duration: f64, arg_custom_blend: f64, arg_custom_speed: f64, arg_from_end: bool) -> bool {
+    let result = invoke(886, instance.id, [string_name(arg_name), box(arg_duration), box(arg_custom_blend), box(arg_custom_speed), box(arg_from_end)]);
+    valid(result)
+}
+
+fn play_with_capture(instance: AnimationPlayer, arg_name: const u8[:], arg_duration: f64, arg_custom_blend: f64, arg_custom_speed: f64, arg_from_end: bool, arg_trans_type: i64) -> bool {
+    let result = invoke(886, instance.id, [string_name(arg_name), box(arg_duration), box(arg_custom_blend), box(arg_custom_speed), box(arg_from_end), box(arg_trans_type)]);
+    valid(result)
+}
+
+fn play_with_capture(instance: AnimationPlayer, arg_name: const u8[:], arg_duration: f64, arg_custom_blend: f64, arg_custom_speed: f64, arg_from_end: bool, arg_trans_type: i64, arg_ease_type: i64) -> bool {
+    let result = invoke(886, instance.id, [string_name(arg_name), box(arg_duration), box(arg_custom_blend), box(arg_custom_speed), box(arg_from_end), box(arg_trans_type), box(arg_ease_type)]);
+    valid(result)
+}
+
+fn pause(instance: AnimationPlayer) -> bool {
+    let result = invoke(887, instance.id, []);
+    valid(result)
+}
+
+fn stop(instance: AnimationPlayer) -> bool {
+    let result = invoke(888, instance.id, []);
+    valid(result)
+}
+
+fn stop(instance: AnimationPlayer, arg_keep_state: bool) -> bool {
+    let result = invoke(888, instance.id, [box(arg_keep_state)]);
+    valid(result)
+}
+
+fn is_playing(instance: AnimationPlayer) -> bool {
+    let result = invoke(889, instance.id, []);
+    as_bool(result)
+}
+
+fn is_animation_active(instance: AnimationPlayer) -> bool {
+    let result = invoke(890, instance.id, []);
+    as_bool(result)
+}
+
+fn set_current_animation(instance: AnimationPlayer, arg_animation: const u8[:]) -> bool {
+    let result = invoke(891, instance.id, [string_name(arg_animation)]);
+    valid(result)
+}
+
+fn get_current_animation(instance: AnimationPlayer) -> u8[>..] {
+    let result = invoke(892, instance.id, []);
+    utf8(result)
+}
+
+fn set_assigned_animation(instance: AnimationPlayer, arg_animation: const u8[:]) -> bool {
+    let result = invoke(893, instance.id, [string_name(arg_animation)]);
+    valid(result)
+}
+
+fn get_assigned_animation(instance: AnimationPlayer) -> u8[>..] {
+    let result = invoke(894, instance.id, []);
+    utf8(result)
+}
+
+fn queue(instance: AnimationPlayer, arg_name: const u8[:]) -> bool {
+    let result = invoke(895, instance.id, [string_name(arg_name)]);
+    valid(result)
+}
+
+fn clear_queue(instance: AnimationPlayer) -> bool {
+    let result = invoke(896, instance.id, []);
+    valid(result)
+}
+
+fn set_speed_scale(instance: AnimationPlayer, arg_speed: f64) -> bool {
+    let result = invoke(897, instance.id, [box(arg_speed)]);
+    valid(result)
+}
+
+fn get_speed_scale(instance: AnimationPlayer) -> f64 {
+    let result = invoke(898, instance.id, []);
+    as_float(result)
+}
+
+fn get_playing_speed(instance: AnimationPlayer) -> f64 {
+    let result = invoke(899, instance.id, []);
+    as_float(result)
+}
+
+fn set_autoplay(instance: AnimationPlayer, arg_name: const u8[:]) -> bool {
+    let result = invoke(900, instance.id, [string_name(arg_name)]);
+    valid(result)
+}
+
+fn get_autoplay(instance: AnimationPlayer) -> u8[>..] {
+    let result = invoke(901, instance.id, []);
+    utf8(result)
+}
+
+fn set_movie_quit_on_finish_enabled(instance: AnimationPlayer, arg_enabled: bool) -> bool {
+    let result = invoke(902, instance.id, [box(arg_enabled)]);
+    valid(result)
+}
+
+fn is_movie_quit_on_finish_enabled(instance: AnimationPlayer) -> bool {
+    let result = invoke(903, instance.id, []);
+    as_bool(result)
+}
+
+fn get_current_animation_position(instance: AnimationPlayer) -> f64 {
+    let result = invoke(904, instance.id, []);
+    as_float(result)
+}
+
+fn get_current_animation_length(instance: AnimationPlayer) -> f64 {
+    let result = invoke(905, instance.id, []);
+    as_float(result)
+}
+
+fn set_section_with_markers(instance: AnimationPlayer) -> bool {
+    let result = invoke(906, instance.id, []);
+    valid(result)
+}
+
+fn set_section_with_markers(instance: AnimationPlayer, arg_start_marker: const u8[:]) -> bool {
+    let result = invoke(906, instance.id, [string_name(arg_start_marker)]);
+    valid(result)
+}
+
+fn set_section_with_markers(instance: AnimationPlayer, arg_start_marker: const u8[:], arg_end_marker: const u8[:]) -> bool {
+    let result = invoke(906, instance.id, [string_name(arg_start_marker), string_name(arg_end_marker)]);
+    valid(result)
+}
+
+fn set_section(instance: AnimationPlayer) -> bool {
+    let result = invoke(907, instance.id, []);
+    valid(result)
+}
+
+fn set_section(instance: AnimationPlayer, arg_start_time: f64) -> bool {
+    let result = invoke(907, instance.id, [box(arg_start_time)]);
+    valid(result)
+}
+
+fn set_section(instance: AnimationPlayer, arg_start_time: f64, arg_end_time: f64) -> bool {
+    let result = invoke(907, instance.id, [box(arg_start_time), box(arg_end_time)]);
+    valid(result)
+}
+
+fn reset_section(instance: AnimationPlayer) -> bool {
+    let result = invoke(908, instance.id, []);
+    valid(result)
+}
+
+fn get_section_start_time(instance: AnimationPlayer) -> f64 {
+    let result = invoke(909, instance.id, []);
+    as_float(result)
+}
+
+fn get_section_end_time(instance: AnimationPlayer) -> f64 {
+    let result = invoke(910, instance.id, []);
+    as_float(result)
+}
+
+fn has_section(instance: AnimationPlayer) -> bool {
+    let result = invoke(911, instance.id, []);
+    as_bool(result)
+}
+
+fn seek(instance: AnimationPlayer, arg_seconds: f64) -> bool {
+    let result = invoke(912, instance.id, [box(arg_seconds)]);
+    valid(result)
+}
+
+fn seek(instance: AnimationPlayer, arg_seconds: f64, arg_update: bool) -> bool {
+    let result = invoke(912, instance.id, [box(arg_seconds), box(arg_update)]);
+    valid(result)
+}
+
+fn seek(instance: AnimationPlayer, arg_seconds: f64, arg_update: bool, arg_update_only: bool) -> bool {
+    let result = invoke(912, instance.id, [box(arg_seconds), box(arg_update), box(arg_update_only)]);
+    valid(result)
+}
+
+fn set_process_callback(instance: AnimationPlayer, arg_mode: i64) -> bool {
+    let result = invoke(913, instance.id, [box(arg_mode)]);
+    valid(result)
+}
+
+fn get_process_callback(instance: AnimationPlayer) -> i64 {
+    let result = invoke(914, instance.id, []);
+    as_int(result)
+}
+
+fn set_method_call_mode(instance: AnimationPlayer, arg_mode: i64) -> bool {
+    let result = invoke(915, instance.id, [box(arg_mode)]);
+    valid(result)
+}
+
+fn get_method_call_mode(instance: AnimationPlayer) -> i64 {
+    let result = invoke(916, instance.id, []);
+    as_int(result)
+}
+
+fn set_root(instance: AnimationPlayer, arg_path: const u8[:]) -> bool {
+    let result = invoke(917, instance.id, [node_path(arg_path)]);
+    valid(result)
+}
+
+fn get_root(instance: AnimationPlayer) -> u8[>..] {
+    let result = invoke(918, instance.id, []);
+    utf8(result)
+}
+
+struct InputEvent {
+    id: u64,
+}
+
+fn set_device(instance: InputEvent, arg_device: i64) -> bool {
+    let result = invoke(919, instance.id, [box(arg_device)]);
+    valid(result)
+}
+
+fn get_device(instance: InputEvent) -> i64 {
+    let result = invoke(920, instance.id, []);
+    as_int(result)
+}
+
+fn is_action(instance: InputEvent, arg_action: const u8[:]) -> bool {
+    let result = invoke(921, instance.id, [string_name(arg_action)]);
+    as_bool(result)
+}
+
+fn is_action(instance: InputEvent, arg_action: const u8[:], arg_exact_match: bool) -> bool {
+    let result = invoke(921, instance.id, [string_name(arg_action), box(arg_exact_match)]);
+    as_bool(result)
+}
+
+fn is_action_pressed(instance: InputEvent, arg_action: const u8[:]) -> bool {
+    let result = invoke(922, instance.id, [string_name(arg_action)]);
+    as_bool(result)
+}
+
+fn is_action_pressed(instance: InputEvent, arg_action: const u8[:], arg_allow_echo: bool) -> bool {
+    let result = invoke(922, instance.id, [string_name(arg_action), box(arg_allow_echo)]);
+    as_bool(result)
+}
+
+fn is_action_pressed(instance: InputEvent, arg_action: const u8[:], arg_allow_echo: bool, arg_exact_match: bool) -> bool {
+    let result = invoke(922, instance.id, [string_name(arg_action), box(arg_allow_echo), box(arg_exact_match)]);
+    as_bool(result)
+}
+
+fn is_action_released(instance: InputEvent, arg_action: const u8[:]) -> bool {
+    let result = invoke(923, instance.id, [string_name(arg_action)]);
+    as_bool(result)
+}
+
+fn is_action_released(instance: InputEvent, arg_action: const u8[:], arg_exact_match: bool) -> bool {
+    let result = invoke(923, instance.id, [string_name(arg_action), box(arg_exact_match)]);
+    as_bool(result)
+}
+
+fn get_action_strength(instance: InputEvent, arg_action: const u8[:]) -> f64 {
+    let result = invoke(924, instance.id, [string_name(arg_action)]);
+    as_float(result)
+}
+
+fn get_action_strength(instance: InputEvent, arg_action: const u8[:], arg_exact_match: bool) -> f64 {
+    let result = invoke(924, instance.id, [string_name(arg_action), box(arg_exact_match)]);
+    as_float(result)
+}
+
+fn is_canceled(instance: InputEvent) -> bool {
+    let result = invoke(925, instance.id, []);
+    as_bool(result)
+}
+
+fn is_pressed(instance: InputEvent) -> bool {
+    let result = invoke(926, instance.id, []);
+    as_bool(result)
+}
+
+fn is_released(instance: InputEvent) -> bool {
+    let result = invoke(927, instance.id, []);
+    as_bool(result)
+}
+
+fn is_echo(instance: InputEvent) -> bool {
+    let result = invoke(928, instance.id, []);
+    as_bool(result)
+}
+
+fn as_text(instance: InputEvent) -> u8[>..] {
+    let result = invoke(929, instance.id, []);
+    utf8(result)
+}
+
+fn is_match(instance: InputEvent, arg_event: InputEvent) -> bool {
+    let result = invoke(930, instance.id, [object_value(arg_event.id)]);
+    as_bool(result)
+}
+
+fn is_match(instance: InputEvent, arg_event: InputEvent, arg_exact_match: bool) -> bool {
+    let result = invoke(930, instance.id, [object_value(arg_event.id), box(arg_exact_match)]);
+    as_bool(result)
+}
+
+fn is_action_type(instance: InputEvent) -> bool {
+    let result = invoke(931, instance.id, []);
+    as_bool(result)
+}
+
+fn accumulate(instance: InputEvent, arg_with_event: InputEvent) -> bool {
+    let result = invoke(932, instance.id, [object_value(arg_with_event.id)]);
+    as_bool(result)
+}
+
+struct SceneTree {
+    id: u64,
+}
+
+fn has_group(instance: SceneTree, arg_name: const u8[:]) -> bool {
+    let result = invoke(933, instance.id, [string_name(arg_name)]);
+    as_bool(result)
+}
+
+fn is_accessibility_enabled(instance: SceneTree) -> bool {
+    let result = invoke(934, instance.id, []);
+    as_bool(result)
+}
+
+fn is_accessibility_supported(instance: SceneTree) -> bool {
+    let result = invoke(935, instance.id, []);
+    as_bool(result)
+}
+
+fn is_auto_accept_quit(instance: SceneTree) -> bool {
+    let result = invoke(936, instance.id, []);
+    as_bool(result)
+}
+
+fn set_auto_accept_quit(instance: SceneTree, arg_enabled: bool) -> bool {
+    let result = invoke(937, instance.id, [box(arg_enabled)]);
+    valid(result)
+}
+
+fn is_quit_on_go_back(instance: SceneTree) -> bool {
+    let result = invoke(938, instance.id, []);
+    as_bool(result)
+}
+
+fn set_quit_on_go_back(instance: SceneTree, arg_enabled: bool) -> bool {
+    let result = invoke(939, instance.id, [box(arg_enabled)]);
+    valid(result)
+}
+
+fn set_debug_collisions_hint(instance: SceneTree, arg_enable: bool) -> bool {
+    let result = invoke(940, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_debugging_collisions_hint(instance: SceneTree) -> bool {
+    let result = invoke(941, instance.id, []);
+    as_bool(result)
+}
+
+fn set_debug_paths_hint(instance: SceneTree, arg_enable: bool) -> bool {
+    let result = invoke(942, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_debugging_paths_hint(instance: SceneTree) -> bool {
+    let result = invoke(943, instance.id, []);
+    as_bool(result)
+}
+
+fn set_debug_navigation_hint(instance: SceneTree, arg_enable: bool) -> bool {
+    let result = invoke(944, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_debugging_navigation_hint(instance: SceneTree) -> bool {
+    let result = invoke(945, instance.id, []);
+    as_bool(result)
+}
+
+fn set_edited_scene_root(instance: SceneTree, arg_scene: Node) -> bool {
+    let result = invoke(946, instance.id, [object_value(arg_scene.id)]);
+    valid(result)
+}
+
+fn get_edited_scene_root(instance: SceneTree) -> Node {
+    let result = invoke(947, instance.id, []);
+    Node { object_id(result) }
+}
+
+fn set_pause(instance: SceneTree, arg_enable: bool) -> bool {
+    let result = invoke(948, instance.id, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_paused(instance: SceneTree) -> bool {
+    let result = invoke(949, instance.id, []);
+    as_bool(result)
+}
+
+fn get_node_count(instance: SceneTree) -> i64 {
+    let result = invoke(950, instance.id, []);
+    as_int(result)
+}
+
+fn get_frame(instance: SceneTree) -> i64 {
+    let result = invoke(951, instance.id, []);
+    as_int(result)
+}
+
+fn quit(instance: SceneTree) -> bool {
+    let result = invoke(952, instance.id, []);
+    valid(result)
+}
+
+fn quit(instance: SceneTree, arg_exit_code: i64) -> bool {
+    let result = invoke(952, instance.id, [box(arg_exit_code)]);
+    valid(result)
+}
+
+fn set_physics_interpolation_enabled(instance: SceneTree, arg_enabled: bool) -> bool {
+    let result = invoke(953, instance.id, [box(arg_enabled)]);
+    valid(result)
+}
+
+fn is_physics_interpolation_enabled(instance: SceneTree) -> bool {
+    let result = invoke(954, instance.id, []);
+    as_bool(result)
+}
+
+fn notify_group_flags(instance: SceneTree, arg_call_flags: i64, arg_group: const u8[:], arg_notification: i64) -> bool {
+    let result = invoke(955, instance.id, [box(arg_call_flags), string_name(arg_group), box(arg_notification)]);
+    valid(result)
+}
+
+fn notify_group(instance: SceneTree, arg_group: const u8[:], arg_notification: i64) -> bool {
+    let result = invoke(956, instance.id, [string_name(arg_group), box(arg_notification)]);
+    valid(result)
+}
+
+fn get_first_node_in_group(instance: SceneTree, arg_group: const u8[:]) -> Node {
+    let result = invoke(957, instance.id, [string_name(arg_group)]);
+    Node { object_id(result) }
+}
+
+fn get_node_count_in_group(instance: SceneTree, arg_group: const u8[:]) -> i64 {
+    let result = invoke(958, instance.id, [string_name(arg_group)]);
+    as_int(result)
+}
+
+fn set_current_scene(instance: SceneTree, arg_child_node: Node) -> bool {
+    let result = invoke(959, instance.id, [object_value(arg_child_node.id)]);
+    valid(result)
+}
+
+fn get_current_scene(instance: SceneTree) -> Node {
+    let result = invoke(960, instance.id, []);
+    Node { object_id(result) }
+}
+
+fn change_scene_to_file(instance: SceneTree, arg_path: const u8[:]) -> i64 {
+    let result = invoke(961, instance.id, [box(arg_path)]);
+    as_int(result)
+}
+
+fn change_scene_to_node(instance: SceneTree, arg_node: Node) -> i64 {
+    let result = invoke(962, instance.id, [object_value(arg_node.id)]);
+    as_int(result)
+}
+
+fn reload_current_scene(instance: SceneTree) -> i64 {
+    let result = invoke(963, instance.id, []);
+    as_int(result)
+}
+
+fn unload_current_scene(instance: SceneTree) -> bool {
+    let result = invoke(964, instance.id, []);
+    valid(result)
+}
+
+fn set_multiplayer_poll_enabled(instance: SceneTree, arg_enabled: bool) -> bool {
+    let result = invoke(965, instance.id, [box(arg_enabled)]);
+    valid(result)
+}
+
+fn is_multiplayer_poll_enabled(instance: SceneTree) -> bool {
+    let result = invoke(966, instance.id, []);
+    as_bool(result)
+}
+
+fn is_anything_pressed() -> bool {
+    let result = invoke(967, 0, []);
+    as_bool(result)
+}
+
+fn is_key_pressed(arg_keycode: i64) -> bool {
+    let result = invoke(968, 0, [box(arg_keycode)]);
+    as_bool(result)
+}
+
+fn is_physical_key_pressed(arg_keycode: i64) -> bool {
+    let result = invoke(969, 0, [box(arg_keycode)]);
+    as_bool(result)
+}
+
+fn is_key_label_pressed(arg_keycode: i64) -> bool {
+    let result = invoke(970, 0, [box(arg_keycode)]);
+    as_bool(result)
+}
+
+fn is_mouse_button_pressed(arg_button: i64) -> bool {
+    let result = invoke(971, 0, [box(arg_button)]);
+    as_bool(result)
+}
+
+fn is_joy_button_pressed(arg_device: i64, arg_button: i64) -> bool {
+    let result = invoke(972, 0, [box(arg_device), box(arg_button)]);
+    as_bool(result)
+}
+
+fn is_action_just_pressed(arg_action: const u8[:]) -> bool {
+    let result = invoke(973, 0, [string_name(arg_action)]);
+    as_bool(result)
+}
+
+fn is_action_just_pressed(arg_action: const u8[:], arg_exact_match: bool) -> bool {
+    let result = invoke(973, 0, [string_name(arg_action), box(arg_exact_match)]);
+    as_bool(result)
+}
+
+fn is_action_just_released(arg_action: const u8[:]) -> bool {
+    let result = invoke(974, 0, [string_name(arg_action)]);
+    as_bool(result)
+}
+
+fn is_action_just_released(arg_action: const u8[:], arg_exact_match: bool) -> bool {
+    let result = invoke(974, 0, [string_name(arg_action), box(arg_exact_match)]);
+    as_bool(result)
+}
+
+fn is_action_just_pressed_by_event(arg_action: const u8[:], arg_event: InputEvent) -> bool {
+    let result = invoke(975, 0, [string_name(arg_action), object_value(arg_event.id)]);
+    as_bool(result)
+}
+
+fn is_action_just_pressed_by_event(arg_action: const u8[:], arg_event: InputEvent, arg_exact_match: bool) -> bool {
+    let result = invoke(975, 0, [string_name(arg_action), object_value(arg_event.id), box(arg_exact_match)]);
+    as_bool(result)
+}
+
+fn is_action_just_released_by_event(arg_action: const u8[:], arg_event: InputEvent) -> bool {
+    let result = invoke(976, 0, [string_name(arg_action), object_value(arg_event.id)]);
+    as_bool(result)
+}
+
+fn is_action_just_released_by_event(arg_action: const u8[:], arg_event: InputEvent, arg_exact_match: bool) -> bool {
+    let result = invoke(976, 0, [string_name(arg_action), object_value(arg_event.id), box(arg_exact_match)]);
+    as_bool(result)
+}
+
+fn get_action_strength(arg_action: const u8[:]) -> f64 {
+    let result = invoke(977, 0, [string_name(arg_action)]);
+    as_float(result)
+}
+
+fn get_action_strength(arg_action: const u8[:], arg_exact_match: bool) -> f64 {
+    let result = invoke(977, 0, [string_name(arg_action), box(arg_exact_match)]);
+    as_float(result)
+}
+
+fn get_action_raw_strength(arg_action: const u8[:]) -> f64 {
+    let result = invoke(978, 0, [string_name(arg_action)]);
+    as_float(result)
+}
+
+fn get_action_raw_strength(arg_action: const u8[:], arg_exact_match: bool) -> f64 {
+    let result = invoke(978, 0, [string_name(arg_action), box(arg_exact_match)]);
+    as_float(result)
+}
+
+fn get_axis(arg_negative_action: const u8[:], arg_positive_action: const u8[:]) -> f64 {
+    let result = invoke(979, 0, [string_name(arg_negative_action), string_name(arg_positive_action)]);
+    as_float(result)
+}
+
+fn get_vector(arg_negative_x: const u8[:], arg_positive_x: const u8[:], arg_negative_y: const u8[:], arg_positive_y: const u8[:]) -> Vector2 {
+    let result = invoke(980, 0, [string_name(arg_negative_x), string_name(arg_positive_x), string_name(arg_negative_y), string_name(arg_positive_y)]);
+    as_vector2(result)
+}
+
+fn get_vector(arg_negative_x: const u8[:], arg_positive_x: const u8[:], arg_negative_y: const u8[:], arg_positive_y: const u8[:], arg_deadzone: f64) -> Vector2 {
+    let result = invoke(980, 0, [string_name(arg_negative_x), string_name(arg_positive_x), string_name(arg_negative_y), string_name(arg_positive_y), box(arg_deadzone)]);
+    as_vector2(result)
+}
+
+fn add_joy_mapping(arg_mapping: const u8[:]) -> bool {
+    let result = invoke(981, 0, [box(arg_mapping)]);
+    valid(result)
+}
+
+fn add_joy_mapping(arg_mapping: const u8[:], arg_update_existing: bool) -> bool {
+    let result = invoke(981, 0, [box(arg_mapping), box(arg_update_existing)]);
+    valid(result)
+}
+
+fn remove_joy_mapping(arg_guid: const u8[:]) -> bool {
+    let result = invoke(982, 0, [box(arg_guid)]);
+    valid(result)
+}
+
+fn is_joy_known(arg_device: i64) -> bool {
+    let result = invoke(983, 0, [box(arg_device)]);
+    as_bool(result)
+}
+
+fn get_joy_axis(arg_device: i64, arg_axis: i64) -> f64 {
+    let result = invoke(984, 0, [box(arg_device), box(arg_axis)]);
+    as_float(result)
+}
+
+fn get_joy_name(arg_device: i64) -> u8[>..] {
+    let result = invoke(985, 0, [box(arg_device)]);
+    utf8(result)
+}
+
+fn get_joy_guid(arg_device: i64) -> u8[>..] {
+    let result = invoke(986, 0, [box(arg_device)]);
+    utf8(result)
+}
+
+fn should_ignore_device(arg_vendor_id: i64, arg_product_id: i64) -> bool {
+    let result = invoke(987, 0, [box(arg_vendor_id), box(arg_product_id)]);
+    as_bool(result)
+}
+
+fn get_joy_vibration_strength(arg_device: i64) -> Vector2 {
+    let result = invoke(988, 0, [box(arg_device)]);
+    as_vector2(result)
+}
+
+fn get_joy_vibration_duration(arg_device: i64) -> f64 {
+    let result = invoke(989, 0, [box(arg_device)]);
+    as_float(result)
+}
+
+fn get_joy_vibration_remaining_duration(arg_device: i64) -> f64 {
+    let result = invoke(990, 0, [box(arg_device)]);
+    as_float(result)
+}
+
+fn is_joy_vibrating(arg_device: i64) -> bool {
+    let result = invoke(991, 0, [box(arg_device)]);
+    as_bool(result)
+}
+
+fn has_joy_vibration(arg_device: i64) -> bool {
+    let result = invoke(992, 0, [box(arg_device)]);
+    as_bool(result)
+}
+
+fn start_joy_vibration(arg_device: i64, arg_weak_magnitude: f64, arg_strong_magnitude: f64) -> bool {
+    let result = invoke(993, 0, [box(arg_device), box(arg_weak_magnitude), box(arg_strong_magnitude)]);
+    valid(result)
+}
+
+fn start_joy_vibration(arg_device: i64, arg_weak_magnitude: f64, arg_strong_magnitude: f64, arg_duration: f64) -> bool {
+    let result = invoke(993, 0, [box(arg_device), box(arg_weak_magnitude), box(arg_strong_magnitude), box(arg_duration)]);
+    valid(result)
+}
+
+fn stop_joy_vibration(arg_device: i64) -> bool {
+    let result = invoke(994, 0, [box(arg_device)]);
+    valid(result)
+}
+
+fn vibrate_handheld() -> bool {
+    let result = invoke(995, 0, []);
+    valid(result)
+}
+
+fn vibrate_handheld(arg_duration_ms: i64) -> bool {
+    let result = invoke(995, 0, [box(arg_duration_ms)]);
+    valid(result)
+}
+
+fn vibrate_handheld(arg_duration_ms: i64, arg_amplitude: f64) -> bool {
+    let result = invoke(995, 0, [box(arg_duration_ms), box(arg_amplitude)]);
+    valid(result)
+}
+
+fn set_ignore_joypad_on_unfocused_application(arg_enable: bool) -> bool {
+    let result = invoke(996, 0, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_ignoring_joypad_on_unfocused_application() -> bool {
+    let result = invoke(997, 0, []);
+    as_bool(result)
+}
+
+fn get_gravity() -> Vector3 {
+    let result = invoke(998, 0, []);
+    as_vector3(result)
+}
+
+fn get_accelerometer() -> Vector3 {
+    let result = invoke(999, 0, []);
+    as_vector3(result)
+}
+
+fn get_magnetometer() -> Vector3 {
+    let result = invoke(1000, 0, []);
+    as_vector3(result)
+}
+
+fn get_gyroscope() -> Vector3 {
+    let result = invoke(1001, 0, []);
+    as_vector3(result)
+}
+
+fn get_joy_accelerometer(arg_device: i64) -> Vector3 {
+    let result = invoke(1002, 0, [box(arg_device)]);
+    as_vector3(result)
+}
+
+fn get_joy_gravity(arg_device: i64) -> Vector3 {
+    let result = invoke(1003, 0, [box(arg_device)]);
+    as_vector3(result)
+}
+
+fn get_joy_gyroscope(arg_device: i64) -> Vector3 {
+    let result = invoke(1004, 0, [box(arg_device)]);
+    as_vector3(result)
+}
+
+fn get_joy_motion_sensors_rate(arg_device: i64) -> f64 {
+    let result = invoke(1005, 0, [box(arg_device)]);
+    as_float(result)
+}
+
+fn is_joy_motion_sensors_enabled(arg_device: i64) -> bool {
+    let result = invoke(1006, 0, [box(arg_device)]);
+    as_bool(result)
+}
+
+fn set_joy_motion_sensors_enabled(arg_device: i64, arg_enable: bool) -> bool {
+    let result = invoke(1007, 0, [box(arg_device), box(arg_enable)]);
+    valid(result)
+}
+
+fn has_joy_motion_sensors(arg_device: i64) -> bool {
+    let result = invoke(1008, 0, [box(arg_device)]);
+    as_bool(result)
+}
+
+fn start_joy_motion_sensors_calibration(arg_device: i64) -> bool {
+    let result = invoke(1009, 0, [box(arg_device)]);
+    valid(result)
+}
+
+fn stop_joy_motion_sensors_calibration(arg_device: i64) -> bool {
+    let result = invoke(1010, 0, [box(arg_device)]);
+    valid(result)
+}
+
+fn clear_joy_motion_sensors_calibration(arg_device: i64) -> bool {
+    let result = invoke(1011, 0, [box(arg_device)]);
+    valid(result)
+}
+
+fn is_joy_motion_sensors_calibrated(arg_device: i64) -> bool {
+    let result = invoke(1012, 0, [box(arg_device)]);
+    as_bool(result)
+}
+
+fn is_joy_motion_sensors_calibrating(arg_device: i64) -> bool {
+    let result = invoke(1013, 0, [box(arg_device)]);
+    as_bool(result)
+}
+
+fn set_gravity(arg_value: Vector3) -> bool {
+    let result = invoke(1014, 0, [box(arg_value)]);
+    valid(result)
+}
+
+fn set_accelerometer(arg_value: Vector3) -> bool {
+    let result = invoke(1015, 0, [box(arg_value)]);
+    valid(result)
+}
+
+fn set_magnetometer(arg_value: Vector3) -> bool {
+    let result = invoke(1016, 0, [box(arg_value)]);
+    valid(result)
+}
+
+fn set_gyroscope(arg_value: Vector3) -> bool {
+    let result = invoke(1017, 0, [box(arg_value)]);
+    valid(result)
+}
+
+fn set_joy_light(arg_device: i64, arg_color: Color) -> bool {
+    let result = invoke(1018, 0, [box(arg_device), box(arg_color)]);
+    valid(result)
+}
+
+fn has_joy_light(arg_device: i64) -> bool {
+    let result = invoke(1019, 0, [box(arg_device)]);
+    as_bool(result)
+}
+
+fn get_last_mouse_velocity() -> Vector2 {
+    let result = invoke(1020, 0, []);
+    as_vector2(result)
+}
+
+fn get_last_mouse_screen_velocity() -> Vector2 {
+    let result = invoke(1021, 0, []);
+    as_vector2(result)
+}
+
+fn get_mouse_button_mask() -> i64 {
+    let result = invoke(1022, 0, []);
+    as_int(result)
+}
+
+fn set_mouse_mode(arg_mode: i64) -> bool {
+    let result = invoke(1023, 0, [box(arg_mode)]);
+    valid(result)
+}
+
+fn get_mouse_mode() -> i64 {
+    let result = invoke(1024, 0, []);
+    as_int(result)
+}
+
+fn warp_mouse(arg_position: Vector2) -> bool {
+    let result = invoke(1025, 0, [box(arg_position)]);
+    valid(result)
+}
+
+fn action_press(arg_action: const u8[:]) -> bool {
+    let result = invoke(1026, 0, [string_name(arg_action)]);
+    valid(result)
+}
+
+fn action_press(arg_action: const u8[:], arg_strength: f64) -> bool {
+    let result = invoke(1026, 0, [string_name(arg_action), box(arg_strength)]);
+    valid(result)
+}
+
+fn action_release(arg_action: const u8[:]) -> bool {
+    let result = invoke(1027, 0, [string_name(arg_action)]);
+    valid(result)
+}
+
+fn set_default_cursor_shape() -> bool {
+    let result = invoke(1028, 0, []);
+    valid(result)
+}
+
+fn set_default_cursor_shape(arg_shape: i64) -> bool {
+    let result = invoke(1028, 0, [box(arg_shape)]);
+    valid(result)
+}
+
+fn get_current_cursor_shape() -> i64 {
+    let result = invoke(1029, 0, []);
+    as_int(result)
+}
+
+fn parse_input_event(arg_event: InputEvent) -> bool {
+    let result = invoke(1030, 0, [object_value(arg_event.id)]);
+    valid(result)
+}
+
+fn set_use_accumulated_input(arg_enable: bool) -> bool {
+    let result = invoke(1031, 0, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_using_accumulated_input() -> bool {
+    let result = invoke(1032, 0, []);
+    as_bool(result)
+}
+
+fn flush_buffered_events() -> bool {
+    let result = invoke(1033, 0, []);
+    valid(result)
+}
+
+fn set_emulate_mouse_from_touch(arg_enable: bool) -> bool {
+    let result = invoke(1034, 0, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_emulating_mouse_from_touch() -> bool {
+    let result = invoke(1035, 0, []);
+    as_bool(result)
+}
+
+fn set_emulate_touch_from_mouse(arg_enable: bool) -> bool {
+    let result = invoke(1036, 0, [box(arg_enable)]);
+    valid(result)
+}
+
+fn is_emulating_touch_from_mouse() -> bool {
+    let result = invoke(1037, 0, []);
+    as_bool(result)
+}

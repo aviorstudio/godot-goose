@@ -78,3 +78,29 @@ execute_process(COMMAND "${GODOT}" --headless --path "${project}" --quit-after 1
 if(NOT status EQUAL 0 OR "${output}\n${errors}" MATCHES "ERROR:" OR NOT output MATCHES "Hello from Goose!")
     message(FATAL_ERROR "The generated extension did not run (${status})\n${output}\n${errors}")
 endif()
+
+if(MODE STREQUAL "new")
+    file(MAKE_DIRECTORY "${project}/addons/editor_build_test")
+    file(COPY "${CMAKE_CURRENT_LIST_DIR}/editor_build.gd" DESTINATION "${project}/addons/editor_build_test")
+    file(WRITE "${project}/addons/editor_build_test/plugin.cfg"
+        "[plugin]\nname=\"Editor build test\"\nscript=\"editor_build.gd\"\n")
+    file(READ "${project}/project.godot" config)
+    string(REPLACE [[PackedStringArray("res://addons/goose_game/plugin.cfg")]]
+        [[PackedStringArray("res://addons/goose_game/plugin.cfg", "res://addons/editor_build_test/plugin.cfg")]]
+        config "${config}")
+    file(WRITE "${project}/project.godot" "${config}")
+    execute_process(COMMAND "${GODOT}" --headless --editor --path "${project}"
+        --log-file "${project}/.godot/editor.log" TIMEOUT 50
+        RESULT_VARIABLE status OUTPUT_VARIABLE output ERROR_VARIABLE errors)
+    if(NOT status STREQUAL "0" OR NOT output MATCHES "Editor build integration passed"
+        OR NOT errors MATCHES "game\\.goose:[0-9]+:[0-9]+:")
+        message(FATAL_ERROR "Editor build or diagnostic failed (${status})\n${output}\n${errors}")
+    endif()
+    execute_process(COMMAND "${GODOT}" --headless --path "${project}" --quit-after 10
+        --log-file "${project}/.godot/after-rebuild.log"
+        RESULT_VARIABLE status OUTPUT_VARIABLE output ERROR_VARIABLE errors)
+    if(NOT status STREQUAL "0" OR "${output}\n${errors}" MATCHES "ERROR:"
+        OR NOT output MATCHES "Rebuilt from the editor!")
+        message(FATAL_ERROR "Godot did not load the rebuilt extension\n${output}\n${errors}")
+    endif()
+endif()

@@ -97,6 +97,41 @@ func exercise_resources() -> void:
 		and restored.get("stored_scene") is PackedScene, "Saved custom resource data and references should restore")
 	check(DirAccess.remove_absolute("user://binding-test.tres") == OK, "Remove the saved fixture resource")
 
+func exercise_interop(first) -> void:
+	var probe = ClassDB.instantiate("InteropProbe")
+	var label := Label.new()
+	label.name = "Label"
+	probe.add_child(label)
+	var body := CharacterBody3D.new()
+	body.name = "Body"
+	probe.add_child(body)
+	add_child(probe)
+	check(probe.enabled and probe.configure_nodes(9, "HUD 雪"), "Call a typed multi-argument native method")
+	check(label.text == "HUD 雪" and label.modulate == Color(0.25, 0.5, 0.75, 1),
+		"Generated Control APIs should round-trip text and color")
+	check(body.position == Vector3(2, 3, 4) and body.velocity == Vector3(9, 0, 0),
+		"Generated 3D and physics APIs should handle vector positions and velocities")
+	var deliveries: Array = []
+	probe.updated.connect(func(value: int, text: String) -> void: deliveries.append([value, text]))
+	probe.updated.connect(Callable(probe, "accept_update"))
+	probe.publish(7, "signal payload")
+	check(deliveries == [[7, "signal payload"]], "Both signal arguments should arrive in order")
+	check(probe.read_events()[5] == 0, "A reentrant native method should defer")
+	var child_id: int = first.spawn_fixture()
+	var event := InputEventAction.new()
+	event.action = "test_action"
+	event.pressed = true
+	Input.parse_input_event(event)
+	for frame in range(3):
+		await get_tree().process_frame
+	var counts: Array = probe.read_events()
+	check(counts[0] == 1 and counts[1] > 0, "Enter-tree and draw callbacks should run")
+	check(counts[2] == 1 and counts[3] == 1 and counts[4] == 1,
+		"Input reaches native and attached scripts: %s" % [counts])
+	check(counts[5] == 7, "All deferred arguments should survive until the next frame")
+	first.release_fixture(child_id)
+	probe.queue_free()
+
 func exercise_engine(first) -> void:
 	var child_id: int = first.spawn_fixture()
 	var child := instance_from_id(child_id) as Node2D
@@ -129,6 +164,7 @@ func _ready() -> void:
 	await exercise_signal(first)
 	exercise_values(first)
 	exercise_resources()
+	await exercise_interop(first)
 	await exercise_engine(first)
 	if failures == 0:
 		print("Extension integration passed")

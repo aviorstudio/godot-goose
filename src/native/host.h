@@ -23,10 +23,15 @@ typedef struct {
 #pragma pack(pop)
 
 // This header is shared by the ABI adapters, independent of any game.
+enum { GOOSE_MAX_ARGUMENTS = 8 };
+enum { READY, PROCESS, PHYSICS_PROCESS, EXIT_TREE, METHOD, ENTER_TREE, INPUT, DRAW, UNHANDLED_INPUT, EVENT_COUNT };
+enum { GOOSE_CALLBACKS = ((1 << EVENT_COUNT) - 1) & ~(1 << METHOD) };
+extern const char *const goose_event_names[EVENT_COUNT];
 bool goose_host_running(void);
 bool goose_host_enter(void);
 void goose_host_leave(void);
-void goose_host_lifecycle(int64_t class_id, uint64_t object_id, int64_t event, double delta);
+void goose_host_lifecycle(int64_t class_id, uint64_t object_id, int64_t event, double delta,
+    GDExtensionConstVariantPtr argument);
 GDExtensionObjectPtr goose_host_object(uint64_t id);
 GDExtensionMethodBindPtr goose_host_method(const char *class_name, const char *name, uint32_t hash);
 void goose_host_error(const char *message);
