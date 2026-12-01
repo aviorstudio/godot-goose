@@ -36,14 +36,11 @@ function(goose_godot_add_project target source resources)
     foreach(resource IN LISTS resources)
         configure_file("${project_source}/${resource}" "${project_dir}/${resource}" COPYONLY)
     endforeach()
-    if(GAME_HOT_RELOAD)
-        set(reloadable true)
-    else()
-        set(reloadable false)
-    endif()
     file(GENERATE OUTPUT "${project_dir}/.godot/extension_list.cfg" CONTENT "res://${target}.gdextension\n")
-    file(GENERATE OUTPUT "${project_dir}/${target}.gdextension" CONTENT
-        "[configuration]\nentry_symbol = \"goose_project_init\"\ncompatibility_minimum = \"4.7.2\"\nreloadable = ${reloadable}\n\n[libraries]\n${GOOSE_GODOT_FEATURE} = \"res://bin/$<TARGET_FILE_NAME:${target}>\"\n")
+    if(NOT GAME_HOT_RELOAD)
+        file(GENERATE OUTPUT "${project_dir}/${target}.gdextension" CONTENT
+            "[configuration]\nentry_symbol = \"goose_project_init\"\ncompatibility_minimum = \"4.7.2\"\n\n[libraries]\n${GOOSE_GODOT_FEATURE} = \"res://bin/$<TARGET_FILE_NAME:${target}>\"\n")
+    endif()
     if(NOT "export_presets.cfg" IN_LIST resources)
         set(export_platform "${GOOSE_GODOT_PLATFORM}")
         set(export_arch "${GOOSE_GODOT_ARCH}")
@@ -109,4 +106,13 @@ function(goose_godot_add_project target source resources)
         LIBRARY_OUTPUT_DIRECTORY "$<1:${project_dir}/bin>"
         RUNTIME_OUTPUT_DIRECTORY "$<1:${project_dir}/bin>"
     )
+    if(GAME_HOT_RELOAD)
+        target_compile_definitions(${target} PRIVATE GOOSE_NATIVE_HOT_RELOAD=1)
+        add_custom_command(TARGET ${target} POST_BUILD
+            COMMAND "${CMAKE_COMMAND}" "-DLIBRARY=$<TARGET_FILE:${target}>" "-DPROJECT=${project_dir}"
+                "-DTARGET=${target}" "-DFEATURE=${GOOSE_GODOT_FEATURE}"
+                -P "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/StageReload.cmake"
+            VERBATIM
+        )
+    endif()
 endfunction()

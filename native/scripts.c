@@ -63,6 +63,10 @@ static GOOSE_THREAD_LOCAL ScriptObject *constructed_script;
 
 uint8_t goose_scripts_define(int64_t id, GooseBytes path, GooseBytes base, GooseBytes code, int64_t events)
 {
+#ifdef GOOSE_NATIVE_HOT_RELOAD
+    goose_host_error("Attached Goose scripts require a project restart after rebuilding");
+    return false;
+#endif
     if (enabled || path.len < 12 || base.len <= 0 || (events & ~15)) {
         return false;
     }

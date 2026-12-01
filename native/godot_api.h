@@ -55,6 +55,4 @@ extern GodotApi godot;
 
 bool goose_godot_load_api(GDExtensionInterfaceGetProcAddress lookup);
 GDExtensionMethodBindPtr goose_godot_bind(const char *class_name, const char *method_name, GDExtensionInt hash);
-uint8_t goose_godot_node2d_is_valid(uint64_t id);
-uint8_t goose_godot_node2d_translate(uint64_t id, float x, float y);
 GDExtensionPtrOperatorEvaluator goose_godot_variant_equal(GDExtensionVariantType type);

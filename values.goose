@@ -120,3 +120,7 @@ fn invoke(method: u32, owner: u64, arguments: const Variant[:]) -> Variant {
     for argument in arguments { ids.push(argument.id); }
     return Variant { engine_call(method, owner, ids) };
 }
+
+fn argument_int() -> i64 { as_int(argument()) }
+fn return_int(value: i64) { return_value(box(value)); }
+fn return_bool(value: bool) { return_value(box(value)); }

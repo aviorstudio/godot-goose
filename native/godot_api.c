@@ -5,8 +5,6 @@
 
 GodotApi godot;
 static GDExtensionInterfaceClassdbGetMethodBind get_method_bind;
-static void *node2d_tag;
-static GDExtensionMethodBindPtr translate;
 
 GDExtensionMethodBindPtr goose_godot_bind(const char *class_name, const char *method_name, GDExtensionInt hash)
 {
@@ -83,39 +81,10 @@ bool goose_godot_load_api(GDExtensionInterfaceGetProcAddress lookup)
         return false;
     }
 
-    GodotStringName node2d;
-    godot.new_name(&node2d, "Node2D", false);
-    node2d_tag = godot.get_class_tag(&node2d);
-    godot.destroy_name(&node2d);
-    translate = goose_godot_bind("Node2D", "translate", 743155724);
-    return node2d_tag && translate;
+    return true;
 }
 
 GDExtensionPtrOperatorEvaluator goose_godot_variant_equal(GDExtensionVariantType type)
 {
     return godot.get_operator(GDEXTENSION_VARIANT_OP_EQUAL, type, type);
-}
-
-static GDExtensionObjectPtr resolve_node2d(uint64_t id)
-{
-    GDExtensionObjectPtr object = id ? godot.get_instance(id) : NULL;
-    return object ? godot.cast_to(object, node2d_tag) : NULL;
-}
-
-uint8_t goose_godot_node2d_is_valid(uint64_t id)
-{
-    return resolve_node2d(id) != NULL;
-}
-
-uint8_t goose_godot_node2d_translate(uint64_t id, float x, float y)
-{
-    GDExtensionObjectPtr node = resolve_node2d(id);
-    if (!node) {
-        return false;
-    }
-
-    const float offset[2] = { x, y };
-    const GDExtensionConstTypePtr args[] = { offset };
-    godot.ptrcall(translate, node, args, NULL);
-    return true;
 }

@@ -7,6 +7,7 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [rendering]
 renderer/rendering_method="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
 
 [input]
 test_action={"deadzone": 0.5, "events": []}

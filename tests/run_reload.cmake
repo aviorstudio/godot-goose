@@ -2,7 +2,7 @@ file(REMOVE_RECURSE "${SCRATCH}")
 file(MAKE_DIRECTORY "${SCRATCH}")
 file(COPY "${PROJECT}/" DESTINATION "${SCRATCH}")
 execute_process(COMMAND "${GODOT}" --headless --editor --path "${SCRATCH}" --log-file "${LOG}"
-    -- "${CANDIDATE}" "${SCRATCH}/bin/${LIBRARY}"
+    -- "${CANDIDATE}"
     RESULT_VARIABLE status OUTPUT_VARIABLE output ERROR_VARIABLE errors TIMEOUT 65)
 if(EXISTS "${LOG}")
     file(READ "${LOG}" log)

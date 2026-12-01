@@ -55,7 +55,7 @@ fn start_spawner(id: u64) {
     let settings_id = godot::object_id(settings);
     let scene = godot::get_property(settings_id, "launch_projectile");
     if godot::object_id(scene) != 0 && godot::retain(scene) {
-        let lifetime = godot::get_int_property(settings_id, "launch_lifetime_ms") as f64 / 1000.0;
+        let lifetime = godot::as_int(godot::get_property(settings_id, "launch_lifetime_ms")) as f64 / 1000.0;
         let timer = godot::get_node(godot::Node { id }, "ShotTimer");
         godot::connect_signal(timer.id, "timeout", godot::callable(id, "on_timeout"));
         spawners.push(Spawner { id: id, scene: godot::PackedScene { scene }, lifetime: lifetime, .. });

@@ -76,6 +76,8 @@ fn main() {
             "[object_value(child.id)]", "valid(result)" },
         Recipe { "Node", "queue_free", false, "queue_free(node: Node) -> bool", "node.id",
             "[]", "valid(result)" },
+        Recipe { "Node2D", "translate", false, "translate(node: Node2D, offset: Vector2) -> bool", "node.id",
+            "[box(offset)]", "valid(result)" },
         Recipe { "Node2D", "set_position", false, "set_position(node: Node2D, position: Vector2) -> bool", "node.id",
             "[box(position)]", "valid(result)" },
         Recipe { "Input", "is_action_pressed", true, "is_action_pressed(action: const u8[:]) -> bool", "0",

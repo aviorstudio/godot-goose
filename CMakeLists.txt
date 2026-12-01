@@ -20,17 +20,10 @@ foreach(target mover arena integration)
     set_tests_properties(import_${target} PROPERTIES FIXTURES_SETUP ${target}_import
         FAIL_REGULAR_EXPRESSION "ERROR:" TIMEOUT 90)
 
-    set(quit_args --quit-after 4)
-    if(target STREQUAL "integration")
-        set(quit_args)
-    endif()
-    add_test(NAME run_${target} COMMAND "${GODOT_EXECUTABLE}" --headless --path "${project_dir}"
-        --fixed-fps 60 ${quit_args} --log-file "${logs}/run.log")
-    set_tests_properties(run_${target} PROPERTIES FIXTURES_REQUIRED ${target}_import
-        FAIL_REGULAR_EXPRESSION "ERROR:" TIMEOUT 45)
-    if(target STREQUAL "integration")
-        set_tests_properties(run_${target} PROPERTIES PASS_REGULAR_EXPRESSION "Extension integration passed")
-    endif()
+    add_test(NAME run_${target} COMMAND "${CMAKE_COMMAND}" "-DARTIFACT=${GODOT_EXECUTABLE}"
+        "-DPROJECT_DIR=${project_dir}" "-DLOG=${logs}/run.log" "-DINTEGRATION=$<STREQUAL:${target},integration>"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/run_game.cmake")
+    set_tests_properties(run_${target} PROPERTIES FIXTURES_REQUIRED ${target}_import TIMEOUT 45)
 
     if(GODOT_EXPORT_TEST)
         set(export_dir "${CMAKE_CURRENT_BINARY_DIR}/export/${target}")
@@ -42,7 +35,7 @@ foreach(target mover arena integration)
             FIXTURES_SETUP ${target}_export FAIL_REGULAR_EXPRESSION "ERROR:" TIMEOUT 180)
         add_test(NAME run_${target}_export COMMAND "${CMAKE_COMMAND}" "-DARTIFACT=${artifact}"
             "-DLOG=${logs}/export-run.log" "-DINTEGRATION=$<STREQUAL:${target},integration>"
-            -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/run_export.cmake")
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/run_game.cmake")
         set_tests_properties(run_${target}_export PROPERTIES FIXTURES_REQUIRED ${target}_export TIMEOUT 45)
     endif()
 endforeach()
@@ -56,7 +49,13 @@ if(GODOT_RELOAD_TEST)
         "-DPROJECT=${CMAKE_CURRENT_BINARY_DIR}/reload_check"
         "-DSCRATCH=${CMAKE_CURRENT_BINARY_DIR}/reload-scratch"
         "-DLOG=${CMAKE_CURRENT_BINARY_DIR}/reload.log"
-        "-DCANDIDATE=$<TARGET_FILE:reload_candidate>" "-DLIBRARY=$<TARGET_FILE_NAME:reload_check>"
+        "-DCANDIDATE=$<TARGET_FILE:reload_candidate>"
         -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/run_reload.cmake")
     set_tests_properties(native_reload PROPERTIES TIMEOUT 75)
 endif()
+
+add_test(NAME toolchain_diagnostics COMMAND "${CMAKE_COMMAND}" "-DGOOSE=${GOOSE_EXECUTABLE}"
+    "-DBINDGEN=${CMAKE_CURRENT_SOURCE_DIR}/tools/bindgen.goose"
+    "-DFIXTURES=${CMAKE_CURRENT_SOURCE_DIR}/tests/toolchain" "-DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}"
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/toolchain/check_errors.cmake")
+set_tests_properties(toolchain_diagnostics PROPERTIES TIMEOUT 45)

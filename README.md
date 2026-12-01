@@ -34,9 +34,9 @@ Use one Goose entry point per extension and register its classes and compiled sc
 
 ## Editing and reload
 
-Run `cmake --build build --target arena_check` for JSON compiler diagnostics. Rebuild the extension after changing code. Pass `HOT_RELOAD` to the project helper to enable Godot editor reload for native classes. Godot restores saved properties when the library reloads, and Goose starts with fresh runtime state.
+Run `cmake --build build --target arena_check` for JSON compiler diagnostics. Rebuild the extension after changing code. Pass `HOT_RELOAD` to the project helper for projects that register native classes. The build stages each revision at a distinct library path. Reload the `.gdextension` with `GDExtensionManager.reload_extension` from an editor script. Godot restores saved properties when the library reloads, and Goose starts with fresh runtime state.
 
-Attachable scripts use build-time compilation. Import the script from your Goose entry point, register its resource path and base class with `define_script`, and list the file among the staged resources. The binding dispatches registered lifecycle callbacks to Goose. Source changes require a rebuild, and the editor reports when the source differs from the compiled copy.
+Attachable scripts use build-time compilation. Import the script from your Goose entry point, register its resource path and base class with `define_script`, and list the file among the staged resources. The binding dispatches registered lifecycle callbacks to Goose. Rebuild and restart after changing an attached script. The editor reports when the source differs from the compiled copy.
 
 ## Tests
 

@@ -397,3 +397,16 @@ int64_t goose_value_utf8_slice(uint64_t id, int64_t capacity, GooseOutputBytes o
     }
     return goose_value_utf8(id, capacity, capacity ? output.data : NULL);
 }
+
+uint8_t goose_value_object_is(uint64_t id, GooseBytes class_name)
+{
+    GDExtensionObjectPtr object = goose_host_object(id);
+    if (!object) {
+        return false;
+    }
+    GodotStringName name;
+    godot.new_name_bytes(&name, (const char *)class_name.data, class_name.len);
+    void *tag = godot.get_class_tag(&name);
+    godot.destroy_name(&name);
+    return tag && godot.cast_to(object, tag) != NULL;
+}

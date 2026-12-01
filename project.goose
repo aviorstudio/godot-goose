@@ -33,11 +33,6 @@ extern fn define_int_property(class_id: i64, name: const u8[:], value: i64, hint
 extern fn define_signal(class_id: i64, name: const u8[:], arg: u8) -> bool =
     "goose_host_define_signal";
 
-extern fn argument_int() -> i64 = "goose_host_argument_int";
-extern fn return_int(value: i64) = "goose_host_return_int";
-extern fn return_bool(value: bool) = "goose_host_return_bool";
-extern fn get_int_property(node: u64, name: const u8[:]) -> i64 = "goose_host_get_int_property";
-
 extern fn define_float_property(class_id: i64, name: const u8[:], value: f64, hint: i64,
     hint_string: const u8[:]) -> bool = "goose_host_define_float_property";
 extern fn define_string_property(class_id: i64, name: const u8[:], value: const u8[:]) -> bool =
