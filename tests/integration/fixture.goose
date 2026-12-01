@@ -1,8 +1,4 @@
 import godot from "../..";
-import godot.engine;
-import godot.node2d;
-import godot.project;
-import godot.values;
 import .attached;
 
 let PROBE = 1;

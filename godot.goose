@@ -1,5 +1,6 @@
 namespace godot;
 
-struct Node2D {
-    id: u64,
-}
+import .src.goose.project;
+import .src.goose.values;
+import .src.goose.engine;
+import .src.goose.node2d;

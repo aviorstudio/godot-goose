@@ -1,6 +1,6 @@
 namespace godot;
 
-import project;
+import .project;
 
 struct Variant {
     id: u64,
@@ -25,6 +25,10 @@ struct Color {
 }
 
 struct Node {
+    id: u64,
+}
+
+struct Node2D {
     id: u64,
 }
 

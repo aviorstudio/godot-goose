@@ -1,8 +1,4 @@
 import godot from "../..";
-import godot.project;
-import godot.node2d;
-import godot.values;
-import godot.engine;
 import std;
 import .projectile;
 

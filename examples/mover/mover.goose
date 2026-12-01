@@ -1,8 +1,4 @@
 import godot from "../..";
-import godot.engine;
-import godot.node2d;
-import godot.project;
-import godot.values;
 
 let MOVER = 1;
 let ADVANCED = 0;

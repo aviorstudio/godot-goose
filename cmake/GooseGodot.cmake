@@ -31,6 +31,8 @@ function(goose_godot_add_project target source resources)
     get_filename_component(source "${source}" ABSOLUTE BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
     get_filename_component(project_source "${source}" DIRECTORY)
     get_filename_component(binding "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/.." ABSOLUTE)
+    set(engine_bindings "${binding}/src/goose/engine.goose")
+    set(native_sources "${binding}/src/native")
     set(generated "${CMAKE_CURRENT_BINARY_DIR}/${target}-generated")
     set(project_dir "${CMAKE_CURRENT_BINARY_DIR}/${target}")
     file(MAKE_DIRECTORY "${generated}" "${project_dir}/bin")
@@ -63,14 +65,14 @@ function(goose_godot_add_project target source resources)
         COMMAND "${GOOSE_EXECUTABLE}" run "${binding}/tools/bindgen.goose" --
             "${generated}/extension_api.json" "${generated}/engine_methods.h" "${generated}/engine.goose"
             "${generated}/script_virtuals.h"
-        COMMAND "${CMAKE_COMMAND}" -E compare_files "${generated}/engine.goose" "${binding}/engine.goose"
-        DEPENDS "${GODOT_EXECUTABLE}" "${GOOSE_EXECUTABLE}" "${binding}/tools/bindgen.goose" "${binding}/engine.goose"
+        COMMAND "${CMAKE_COMMAND}" -E compare_files "${generated}/engine.goose" "${engine_bindings}"
+        DEPENDS "${GODOT_EXECUTABLE}" "${GOOSE_EXECUTABLE}" "${binding}/tools/bindgen.goose" "${engine_bindings}"
         WORKING_DIRECTORY "${generated}"
         VERBATIM
     )
 
     file(GLOB_RECURSE project_goose CONFIGURE_DEPENDS "${project_source}/*.goose")
-    file(GLOB binding_goose CONFIGURE_DEPENDS "${binding}/*.goose")
+    file(GLOB_RECURSE binding_goose CONFIGURE_DEPENDS "${binding}/src/goose/*.goose")
     add_custom_target(${target}_check
         COMMAND "${GOOSE_EXECUTABLE}" check --offline --diagnostics json "${source}"
         VERBATIM
@@ -79,20 +81,21 @@ function(goose_godot_add_project target source resources)
         OUTPUT "${generated}/game.c" "${generated}/game.h"
         COMMAND "${GOOSE_EXECUTABLE}" --offline --standalone --header "${generated}/game.h"
             -o "${generated}/game.c" "${source}"
-        DEPENDS "${GOOSE_EXECUTABLE}" ${project_goose} ${binding_goose} "${binding}/godot.build"
+        DEPENDS "${GOOSE_EXECUTABLE}" ${project_goose} ${binding_goose}
+            "${binding}/godot.goose" "${binding}/godot.build"
         VERBATIM
     )
     add_library(${target} SHARED
-        "${binding}/native/godot_api.c"
-        "${binding}/native/host.c"
-        "${binding}/native/scripts.c"
-        "${binding}/native/values.c"
+        "${native_sources}/godot_api.c"
+        "${native_sources}/host.c"
+        "${native_sources}/scripts.c"
+        "${native_sources}/values.c"
         "${generated}/gdextension_interface.h"
         "${generated}/engine_methods.h"
         "${generated}/script_virtuals.h"
         "${generated}/game.c"
     )
-    target_include_directories(${target} PRIVATE "${binding}/native" "${generated}")
+    target_include_directories(${target} PRIVATE "${native_sources}" "${generated}")
     target_link_libraries(${target} PRIVATE Threads::Threads ${CMAKE_DL_LIBS})
     if(UNIX)
         target_link_libraries(${target} PRIVATE m)

@@ -1,5 +1,4 @@
 import godot from "../..";
-import godot.project;
 
 export fn goose_project_register() -> bool {
     godot::define_class(1, "ReloadFixture", "Resource", 0) &&

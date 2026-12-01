@@ -19,7 +19,7 @@ Open the staged `project.godot` in `build/mover` or `build/arena`. Edit the sour
 
 ## Use it in another project
 
-Import the binding package in the Goose entry point. Copy the registration and event callbacks from [the mover](examples/mover/mover.goose). Include the CMake helper from your checkout and pass your Goose entry point and the project files to stage.
+Import the binding package in your Goose entry point with `import godot from "path/to/godot-goose";`. The package entry point loads the full binding API. Copy the registration and event callbacks from [the mover](examples/mover/mover.goose). Include the CMake helper from your checkout and pass your Goose entry point and the project files to stage.
 
 ```cmake
 cmake_minimum_required(VERSION 3.22)
@@ -30,7 +30,16 @@ goose_godot_add_project(my_game game.goose "project.godot;main.tscn")
 
 Use one Goose entry point per extension and register its classes and compiled scripts there. Node handles store IDs and resolve them before use. Engine values are scoped to a callback. Retain a value before storing it across callbacks, and release it with its owner. Calls into the engine and Goose game callbacks run on the scene thread.
 
-`engine.goose` contains the first typed engine wrappers. The build runs the Goose generator against Godot's `extension_api.json` and checks that regeneration matches the package. The package also provides conversion for vectors, color, UTF-8 strings, scene paths, Variants, arrays, dictionaries, and packed bytes.
+[The typed engine wrappers](src/goose/engine.goose) are generated from Godot's `extension_api.json`. The build checks that regeneration matches the package. The package also provides conversion for vectors, color, UTF-8 strings, scene paths, Variants, arrays, dictionaries, and packed bytes.
+
+## Repository layout
+
+- [`src/goose/`](src/goose) contains the bindings and generated engine wrappers.
+- [`src/native/`](src/native) contains the C adapter for Godot's GDExtension ABI.
+- [`cmake/`](cmake) contains the project build helper. [`tools/`](tools) contains the Goose binding generator and CI installer.
+- [`examples/`](examples) contains playable projects. [`tests/`](tests) contains dedicated test projects and fixtures.
+
+Goose loads [`godot.goose`](godot.goose) and [`godot.build`](godot.build) from the package root. CMake starts at [`CMakeLists.txt`](CMakeLists.txt).
 
 ## Editing and reload
 

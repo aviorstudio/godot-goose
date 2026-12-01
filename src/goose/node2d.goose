@@ -1,8 +1,7 @@
 namespace godot;
 
-import godot;
-import values;
-import engine;
+import .values;
+import .engine;
 
 extern fn object_is(id: u64, class_name: const u8[:]) -> bool = "goose_value_object_is";
 
