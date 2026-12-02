@@ -1,7 +1,7 @@
 config_version=5
 
 [application]
-config/name="Vector Rally"
+config/name="Pong"
 run/main_scene="res://game.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
@@ -11,6 +11,18 @@ window/size/viewport_height=460
 window/stretch/mode="canvas_items"
 
 [input]
+local_match={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":50)]
+}
+rival_up={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":87)]
+}
+rival_down={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":83)]
+}
 restart_game={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"physical_keycode":82)]

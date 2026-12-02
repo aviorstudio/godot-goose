@@ -33,7 +33,7 @@ offset_left = 24.0
 offset_top = 14.0
 theme_override_colors/font_color = Color(0.82, 0.96, 0.94, 1)
 theme_override_font_sizes/font_size = 30
-text = "Lantern Ridge"
+text = "Mario"
 
 [node name="Status" type="Label" parent="HUD"]
 offset_left = 26.0
@@ -45,7 +45,7 @@ offset_left = 26.0
 offset_top = 443.0
 theme_override_colors/font_color = Color(0.68, 0.77, 0.88, 1)
 theme_override_font_sizes/font_size = 16
-text = "Left / Right  Run     Space  Jump     R  Restart"
+text = "← / →  Run     Tap or hold Space  Jump     Land on patrols to stomp     R  Restart"
 
 [node name="Player" type="CharacterBody2D" parent="."]
 position = Vector2(94, 360)

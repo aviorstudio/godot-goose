@@ -13,15 +13,20 @@ let dark = godot::Color { 0.10, 0.20, 0.26, 1.0 };
 let cyan = godot::Color { 0.39, 0.87, 0.94, 1.0 };
 let amber = godot::Color { 0.98, 0.65, 0.30, 1.0 };
 let red = godot::Color { 0.94, 0.38, 0.47, 1.0 };
+let steel = godot::Color { 0.60, 0.71, 0.79, 1.0 };
 
 var player = godot::CharacterBody2D { 0 };
 var status = godot::Label { 0 };
 var checkpoint = godot::Vector2 { 78.0, 155.0 };
 var powered = 0;
 var count = 0;
-var phase: f32 = 0.0;
 var grace: f32 = 0.0;
 var cleared = false;
+var facing = godot::Vector2 { 1.0, 0.0 };
+var attack_time: f32 = 0.0;
+var attack_cooldown: f32 = 0.0;
+var phases: f32[2] = [0.0, 0.0];
+var stunned: f32[2] = [0.0, 0.0];
 
 export fn goose_project_register() -> bool {
     godot::define_class(1, "BeaconVault", "Node2D",
@@ -46,18 +51,35 @@ fn teleport(point: godot::Vector2) {
 fn reset() {
     powered = 0;
     count = 0;
-    phase = 0.0;
     grace = 0.0;
     cleared = false;
+    facing = godot::Vector2 { 1.0, 0.0 };
+    attack_time = 0.0;
+    attack_cooldown = 0.0;
+    phases = [0.0, 0.0];
+    stunned = [0.0, 0.0];
     checkpoint = start;
     teleport(start);
     report("Power the three beacons before opening the vault.");
 }
 
 fn patrol(index: i64) -> godot::Vector2 {
-    let sweep = 1.0 - abs(phase - 1.0);
+    let sweep = 1.0 - abs(phases[index] - 1.0);
     if index == 0 { return godot::Vector2 { 319.0 + sweep * 148.0, 398.0 }; }
-    return godot::Vector2 { 622.0, 338.0 + sweep * 115.0 };
+    return godot::Vector2 { 622.0, 355.0 + sweep * 116.0 };
+}
+
+fn attack(position: godot::Vector2) {
+    attack_time = 0.19;
+    attack_cooldown = 0.4;
+    for index in stunned.len {
+        let enemy = patrol(index);
+        let ahead = (enemy.x - position.x) * facing.x + (enemy.y - position.y) * facing.y;
+        if ahead >= 10.0 && nearby(position, enemy, 61.0) {
+            stunned[index] = 4.0;
+            report("Patrol stunned. Move while the path is clear.");
+        }
+    }
 }
 
 fn activate(position: godot::Vector2) {
@@ -77,6 +99,7 @@ fn activate(position: godot::Vector2) {
     }
     if nearby(position, exit, 44.0) {
         cleared = count == stations.len;
+        if cleared { attack_time = 0.0; }
         report(if cleared { "Vault open! Press R to explore again." } else { "The gate needs all three beacons." });
         return;
     }
@@ -89,19 +112,33 @@ fn tick(dt: f32) {
         return;
     }
     guard !cleared else { return; }
-    phase += dt * 0.74;
-    if phase >= 2.0 { phase -= 2.0; }
     grace = max(0.0, grace - dt);
+    attack_time = max(0.0, attack_time - dt);
+    attack_cooldown = max(0.0, attack_cooldown - dt);
+    for index in stunned.len {
+        if stunned[index] > 0.0 {
+            stunned[index] = max(0.0, stunned[index] - dt);
+        } else {
+            phases[index] += dt * 0.74;
+            if phases[index] >= 2.0 { phases[index] -= 2.0; }
+        }
+    }
     let direction = godot::get_vector("ui_left", "ui_right", "ui_up", "ui_down");
+    if direction.x != 0.0 || direction.y != 0.0 { facing = direction; }
     godot::set_velocity(player, godot::Vector2 { direction.x * 208.0, direction.y * 208.0 });
     godot::move_and_slide(player);
 
     let position = godot::get_position(godot::Node2D { player.id });
-    if grace == 0.0 && (nearby(position, patrol(0), 22.0) || nearby(position, patrol(1), 22.0)) {
-        teleport(checkpoint);
-        grace = 0.9;
-        report("Patrol contact. Returned to your checkpoint.");
-        return;
+    if attack_cooldown == 0.0 && godot::is_action_just_pressed("vault_attack") { attack(position); }
+    if grace == 0.0 {
+        for remaining, index in stunned {
+            if remaining == 0.0 && nearby(position, patrol(index), 22.0) {
+                teleport(checkpoint);
+                grace = 0.9;
+                report("Patrol contact. Returned to your checkpoint.");
+                return;
+            }
+        }
     }
     if godot::is_action_just_pressed("ui_accept") { activate(position); }
 }
@@ -121,10 +158,17 @@ fn draw(canvas: godot::CanvasItem) {
         godot::draw_circle(canvas, beacon, 26.0, color, false, 2.0, true);
         godot::draw_circle(canvas, beacon, 8.0, color, true, -1.0, true);
     }
-    for index in 2 {
+    for remaining, index in stunned {
         let center = patrol(index);
-        godot::draw_circle(canvas, center, 22.0, red, false, 1.0, true);
-        godot::draw_circle(canvas, center, 10.0, red, true, -1.0, true);
+        let color = if remaining > 0.0 { steel } else { red };
+        godot::draw_circle(canvas, center, 22.0, color, false, 1.0, true);
+        godot::draw_circle(canvas, center, 10.0, color, true, -1.0, true);
+    }
+    if attack_time > 0.0 {
+        let position = godot::get_position(godot::Node2D { player.id });
+        let start = godot::Vector2 { position.x + facing.x * 17.0, position.y + facing.y * 17.0 };
+        let end = godot::Vector2 { position.x + facing.x * 56.0, position.y + facing.y * 56.0 };
+        godot::draw_line(canvas, start, end, cyan, 7.0, true);
     }
     let gate = if count == stations.len { cyan } else { amber };
     godot::draw_circle(canvas, exit, 30.0, gate, false, 3.0, true);
