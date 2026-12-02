@@ -29,7 +29,7 @@ var phases: f32[2] = [0.0, 0.0];
 var stunned: f32[2] = [0.0, 0.0];
 
 export fn goose_project_register() -> bool {
-    godot::define_class(1, "BeaconVault", "Node2D",
+    godot::define_class(1, "Zelda", "Node2D",
         godot::READY_MASK | godot::PHYSICS_PROCESS_MASK | godot::DRAW_MASK)
 }
 

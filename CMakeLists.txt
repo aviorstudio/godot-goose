@@ -7,7 +7,7 @@ option(GODOT_EXPORT_TEST "Verify exports using installed Godot export templates"
 goose_godot_add_project(mover examples/mover/mover.goose "project.godot;mover.tscn")
 goose_godot_add_project(arena examples/arena/arena.goose
     "project.godot;arena.tscn;projectile.tscn;projectile.goose;launch_settings.tres")
-set(playable_examples rally circuit ridge beacon)
+set(playable_examples pong tetris mario zelda)
 foreach(game IN LISTS playable_examples)
     goose_godot_add_project(${game} examples/${game}/${game}.goose "project.godot;game.tscn")
 endforeach()

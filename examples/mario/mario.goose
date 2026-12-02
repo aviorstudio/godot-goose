@@ -36,7 +36,7 @@ var floor_grace: f32 = 0.0;
 var jumping = false;
 
 export fn goose_project_register() -> bool {
-    godot::define_class(1, "LanternRidge", "Node2D",
+    godot::define_class(1, "Mario", "Node2D",
         godot::READY_MASK | godot::PHYSICS_PROCESS_MASK | godot::DRAW_MASK)
 }
 

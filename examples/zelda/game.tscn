@@ -33,7 +33,7 @@ size = Vector2(172, 16)
 [sub_resource type="RectangleShape2D" id="Wall10"]
 size = Vector2(166, 16)
 
-[node name="Game" type="BeaconVault"]
+[node name="Game" type="Zelda"]
 
 [node name="HUD" type="CanvasLayer" parent="."]
 

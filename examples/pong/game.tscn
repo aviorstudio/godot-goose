@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[node name="Game" type="VectorRally"]
+[node name="Game" type="Pong"]
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
