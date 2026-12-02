@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Write Godot 4 games in Goose. Set up the GDExtension, see how the bindings work, and run six example projects.">
+  <meta name="theme-color" content="#101419">
+  <meta property="og:title" content="Quickstart · godot-goose">
+  <meta property="og:description" content="Write Godot 4 games in Goose. Set up the GDExtension, see how the bindings work, and run six example projects.">
+  <meta property="og:image" content="https://aviorstudio.github.io/godot-goose/assets/pong.png">
+  <title>Quickstart · godot-goose</title>
+  <link rel="canonical" href="https://aviorstudio.github.io/godot-goose/start/">
+  <link rel="icon" href="../assets/icon.svg">
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/site.js" defer></script>
+
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="../" aria-label="godot-goose home"><img src="../assets/icon.svg" width="31" height="31" alt="">godot-goose</a>
+      <nav class="navigation" aria-label="Main navigation"><a href="../start/" aria-current="page">Quickstart</a><a href="../docs/">Docs</a><a href="https://github.com/aviorstudio/godot-goose">GitHub</a></nav>
+    </div>
+  </header>
+  <main id="main">
+<div class="docs-layout wrap">
+  <aside class="on-page">
+    <nav aria-label="On this page">
+      <a href="#setup">Create a starter project</a>
+      <a href="#run">Run the starter in Godot</a>
+    </nav>
+  </aside>
+  <article class="article">
+    <h1 class="visually-hidden">Quickstart</h1>
+<section>
+  <h2 id="setup">Create a starter project</h2>
+<p>Install <a href="https://mise.jdx.dev/getting-started.html">mise</a> 2026.9.12 or later and the C toolchain for your platform. Mise installs the pinned Goose, Godot, CMake, and Ninja tools.</p><dl class="api-map"><div><dt>Linux x86-64</dt><dd>GCC or Clang</dd></div><div><dt>Windows x64</dt><dd>Visual Studio 2022 Build Tools with Desktop development with C++</dd></div><div><dt>macOS arm64</dt><dd>Xcode Command Line Tools</dd></div></dl><div class="listing"><div class="listing-bar"><strong><span class="terminal-icon" aria-hidden="true"></span>Terminal</strong><button type="button" class="copy" data-copy aria-label="Copy commands" title="Copy" hidden></button></div><pre tabindex="0"><code>git clone https://github.com/aviorstudio/godot-goose.git
+cd godot-goose
+mise trust
+mise install
+mise run setup ../my-game</code></pre></div>
+</section>
+<section>
+  <h2 id="run">Run the starter in Godot</h2>
+<p>Open <code>../my-game/project.godot</code> and press <strong>Run Project</strong>. The starter displays “Hello from Goose!”</p><div class="listing"><div class="command-bar"><span class="terminal-prompt" aria-hidden="true">$</span><code>mise exec -- godot --editor --path ../my-game</code><button type="button" class="copy" data-copy aria-label="Copy editor command" title="Copy" hidden></button></div></div><p>Use <code>Godot</code> as the executable name on macOS. Edit <code>addons/goose_game/game.goose</code>, then run the project again to rebuild and see compiler diagnostics in the Output panel.</p>
+</section><div class="next-page"><a class="button primary" href="../docs/">Read the docs</a><a href="../docs/#examples">Run the examples</a></div>
+
+  </article>
+</div>
+  </main>
+</body>
+</html>

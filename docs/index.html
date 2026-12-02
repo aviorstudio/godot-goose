@@ -3,195 +3,35 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Build Godot 4 games in Goose. Set up a project, see how the binding works, and try the Mover and Arena examples.">
-  <meta name="theme-color" content="#10172a">
-  <title>godot-goose · Goose bindings for Godot 4</title>
-  <link rel="icon" type="image/svg+xml" href="icon.svg">
-  <link rel="stylesheet" href="guide.css">
-  <script src="guide.js" defer></script>
+  <meta name="description" content="Write Godot 4 games in Goose. Set up the GDExtension, see how the bindings work, and run six example projects.">
+  <meta name="theme-color" content="#101419">
+  <meta property="og:title" content="godot-goose">
+  <meta property="og:description" content="Write Godot 4 games in Goose. Set up the GDExtension, see how the bindings work, and run six example projects.">
+  <meta property="og:image" content="https://aviorstudio.github.io/godot-goose/assets/pong.png">
+  <title>godot-goose</title>
+  <link rel="canonical" href="https://aviorstudio.github.io/godot-goose/">
+  <link rel="icon" href="./assets/icon.svg">
+  <link rel="stylesheet" href="./assets/site.css">
+  <script src="./assets/site.js" defer></script>
+  <script>const to = ({"#setup": "./start/#setup", "#runtime": "./docs/#runtime", "#examples": "./docs/#examples"})[location.hash]; if (to) location.replace(to);</script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="top">
-    <nav class="wrap nav" aria-label="Main navigation">
-      <a class="wordmark" href="#main"><img src="icon.svg" width="30" height="30" alt=""><span class="brand-text">godot<span>-</span>goose</span></a>
-      <div class="nav-links">
-        <a href="#setup">Setup</a>
-        <a href="#runtime">How it works</a>
-        <a href="#examples">Examples</a>
-        <a class="repo" href="https://github.com/aviorstudio/godot-goose">GitHub</a>
-      </div>
-    </nav>
-  </header>
-
-  <main id="main">
-    <section class="hero" aria-labelledby="title">
-      <div class="wrap hero-grid">
-        <div>
-          <p class="eyebrow">Godot 4.7+ <span aria-hidden="true">/</span> GDExtension</p>
-          <h1 id="title">Godot games in <em>Goose.</em></h1>
-          <p class="hero-copy">Write classes, Inspector properties, signals, and game logic in Goose. Build and play them from the Godot editor.</p>
-          <div class="hero-links">
-            <a class="button primary" href="#setup">Set up a project</a>
-            <a class="button secondary" href="#examples">Explore examples</a>
-          </div>
-        </div>
-
-        <figure class="build-diagram" aria-labelledby="build-caption">
-          <figcaption id="build-caption">From source to scene</figcaption>
-          <ol class="build-flow">
-            <li><span class="step-tag">Source</span><strong>game.goose</strong><span>Classes and game behavior</span></li>
-            <li><span class="step-tag">Build</span><strong>Goose + CMake</strong><span>Compile and link the native adapter</span></li>
-            <li><span class="step-tag">Load</span><strong>GDExtension</strong><span>Godot loads the library into your project</span></li>
-          </ol>
-        </figure>
-      </div>
-    </section>
-
-    <section class="section wrap" id="setup" aria-labelledby="setup-title">
-      <div class="section-intro">
-        <h2 id="setup-title">Your first Goose project</h2>
-        <p>Install <a href="https://mise.jdx.dev/getting-started.html">mise</a> 2026.9.12 or later and the C toolchain for your platform. Mise installs Goose, Godot, CMake, and Ninja from the project lockfile.</p>
-      </div>
-      <dl class="platforms">
-        <div><dt>Linux x86-64</dt><dd>GCC or Clang</dd></div>
-        <div><dt>Windows x64</dt><dd>Visual Studio 2022 Build Tools with Desktop development with C++</dd></div>
-        <div><dt>macOS arm64</dt><dd>Xcode Command Line Tools</dd></div>
-      </dl>
-
-      <div class="setup-grid">
-        <div>
-          <h3>Create the starter</h3>
-          <div class="code-block">
-            <div class="code-header"><span>Terminal</span><button type="button" class="copy" data-copy="setup-code" aria-label="Copy setup commands" hidden>Copy</button></div>
-            <pre><code id="setup-code">git clone https://github.com/aviorstudio/godot-goose.git
-cd godot-goose
-mise trust
-mise install
-mise run setup ../my-game</code></pre>
-          </div>
-          <details>
-            <summary>Add Goose to an existing project</summary>
-            <p>Pass the directory containing its <code>project.godot</code> to <code>mise run setup</code>. Enable <strong>Goose Build</strong> under <strong>Project Settings → Plugins</strong>, then add a <code>GooseGame</code> node to a scene.</p>
-          </details>
-        </div>
-        <div>
-          <h3>Open, run, and edit</h3>
-          <p>Open <code>../my-game/project.godot</code> and press <strong>Run Project</strong>. The starter displays “Hello from Goose!”</p>
-          <p>Edit <code>addons/goose_game/game.goose</code>. The next run rebuilds the extension and puts compiler diagnostics in Godot’s Output panel.</p>
-          <div class="code-block">
-            <div class="code-header"><span>Open the pinned editor</span><button type="button" class="copy" data-copy="editor-code" aria-label="Copy Godot editor command" hidden>Copy</button></div>
-            <pre><code id="editor-code">mise exec -- godot --editor --path ../my-game</code></pre>
-          </div>
-          <p class="detail">Use <code>Godot</code> as the executable name on macOS.</p>
-        </div>
-      </div>
-      <p class="detail"><a href="https://github.com/aviorstudio/godot-goose#start-a-godot-project">Direct CMake setup and tool versions</a></p>
-    </section>
-
-    <section class="runtime" id="runtime" aria-labelledby="runtime-title">
-      <div class="section wrap">
-        <div class="section-intro">
-          <h2 id="runtime-title">How a scene calls Goose</h2>
-          <p>Register classes and callbacks in <code>goose_project_register</code>. Godot calls the extension as the scene runs. Goose responds with game logic and can call back into the engine through <code>godot::</code>.</p>
-        </div>
-        <figure class="runtime-diagram" aria-labelledby="runtime-caption">
-          <figcaption id="runtime-caption">A node becomes ready</figcaption>
-          <ol class="runtime-flow">
-            <li><span>Godot scene</span><strong>_ready</strong><p>The engine sends its ready callback.</p></li>
-            <li><span>Native adapter</span><strong>GDExtension ABI</strong><p>The adapter forwards the event and object ID.</p></li>
-            <li><span>Goose code</span><strong>goose_project_event</strong><p>Your handler uses <code>godot::</code> to update the scene.</p></li>
-          </ol>
-        </figure>
-        <div class="runtime-detail">
-          <div>
-            <h3>Set a label from Goose</h3>
-            <p>The starter registers <code>GooseGame</code> as a <code>Label</code> with <code>READY_MASK</code>. Its handler sets the text when Godot sends <code>READY</code>.</p>
-            <p class="detail">The adapter manages callbacks and engine value lifetimes. Your game code is written in Goose.</p>
-          </div>
-          <div class="code-block">
-            <div class="code-header"><span>game.goose</span><button type="button" class="copy" data-copy="handler-code" aria-label="Copy Goose event handler" hidden>Copy</button></div>
-            <pre><code id="handler-code">export fn goose_project_event(class_id: i64, id: u64,
-    event: i64, delta: f64, method: i64) {
-    guard event == godot::READY else { return; }
-    let message = "Hello from Goose!";
-    guard godot::set_property(id, "text",
-        godot::box(message)) else { return; }
-    print(message);
-}</code></pre>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section wrap" id="examples" aria-labelledby="examples-title">
-      <div class="section-intro">
-        <h2 id="examples-title">Run the examples</h2>
-        <p>Build from the repository root, then open a staged project in Godot. Edit the sources under <code>examples/</code> and build again to try your changes.</p>
-        <p>Pong, Tetris, Mario, and Zelda are standalone Goose examples. Press <kbd>R</kbd> to restart them.</p>
-      </div>
-      <div class="code-block example-command">
-        <div class="code-header"><span>Terminal</span><button type="button" class="copy" data-copy="examples-code" aria-label="Copy example build commands" hidden>Copy</button></div>
-        <pre><code id="examples-code">mise exec -- cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-mise exec -- cmake --build build --config Release --target pong tetris mario zelda mover arena</code></pre>
-      </div>
-      <div class="examples">
-        <article class="example">
-          <div class="example-image game-image pong-image"><img src="pong.png" alt="The Pong example in local two-player mode with two paddles and a live scoreboard." width="760" height="460" loading="lazy"></div>
-          <h3>Pong</h3>
-          <p>Play a first-to-seven paddle match against the CPU or a second player. Paddle contact changes the return angle, and each return speeds up the rally.</p>
-          <p>Press <kbd>2</kbd> to switch modes. Use up and down for the first paddle, <kbd>W</kbd> and <kbd>S</kbd> for the second, and <kbd>Space</kbd> to serve. Open <code>build/pong/project.godot</code>.</p>
-          <a class="text-link" href="https://github.com/aviorstudio/godot-goose/tree/main/examples/pong">Explore the Pong source</a>
-        </article>
-        <article class="example">
-          <div class="example-image game-image tetris-image"><img src="tetris.png" alt="The Tetris example showing its eight-column board, next piece, and held piece." width="680" height="580" loading="lazy"></div>
-          <h3>Tetris</h3>
-          <p>Fill eight horizontal circuits. The landing guide shows where the piece will settle, and clearing several rows at once earns a bonus.</p>
-          <p>Use the arrows to move and rotate, <kbd>Space</kbd> to drop, and <kbd>C</kbd> to hold or swap a piece. Open <code>build/tetris/project.godot</code>.</p>
-          <a class="text-link" href="https://github.com/aviorstudio/godot-goose/tree/main/examples/tetris">Explore the Tetris source</a>
-        </article>
-        <article class="example">
-          <div class="example-image game-image mario-image"><img src="mario.png" alt="The courier in the Mario example bouncing above a platform after stomping a patrol." width="800" height="480" loading="lazy"></div>
-          <h3>Mario</h3>
-          <p>Jump across a scrolling trail, stomp patrolling creatures, and light three lantern checkpoints to open the gate.</p>
-          <p>Use left and right to run. Tap <kbd>Space</kbd> for a short jump or hold it to jump higher. Open <code>build/mario/project.godot</code>.</p>
-          <a class="text-link" href="https://github.com/aviorstudio/godot-goose/tree/main/examples/mario">Explore the Mario source</a>
-        </article>
-        <article class="example">
-          <div class="example-image game-image zelda-image"><img src="zelda.png" alt="The Zelda example showing a directional strike against a patrol in the maze." width="800" height="540" loading="lazy"></div>
-          <h3>Zelda</h3>
-          <p>Explore a top-down maze, stun patrols with a directional strike, and power three beacons to open the exit.</p>
-          <p>Use the arrows to move, <kbd>Space</kbd> to interact, and <kbd>X</kbd> to strike. Open <code>build/zelda/project.godot</code>.</p>
-          <a class="text-link" href="https://github.com/aviorstudio/godot-goose/tree/main/examples/zelda">Explore the Zelda source</a>
-        </article>
-        <article class="example">
-          <div class="example-image mover-image"><img src="mover.png" alt="The Mover example running with two colored nodes on a dark stage." width="640" height="240" loading="lazy"></div>
-          <h3>Mover</h3>
-          <p>Two native Goose nodes move at different speeds. Change <code>speed</code> in the Inspector and inspect the <code>advanced</code> signal.</p>
-          <p>Open <code>build/mover/project.godot</code>.</p>
-          <a class="text-link" href="https://github.com/aviorstudio/godot-goose/tree/main/examples/mover">Explore the Mover source</a>
-        </article>
-        <article class="example">
-          <div class="example-image arena-image"><img src="arena.png" alt="The Goose Arena example running after a projectile launch, with a shot counter." width="640" height="300" loading="lazy"></div>
-          <h3>Arena</h3>
-          <p>Press <kbd>Space</kbd> to launch a projectile. An attached Goose script moves it, a timer removes it, and a signal updates the shot counter.</p>
-          <p>Open <code>build/arena/project.godot</code>. Edit <code>launch_settings.tres</code> to tune the projectile lifetime.</p>
-          <a class="text-link" href="https://github.com/aviorstudio/godot-goose/tree/main/examples/arena">Explore the Arena source</a>
-        </article>
-      </div>
-      <aside class="further" aria-label="Testing and exports">
-        <div><h3>Test the bindings</h3><p>Run <code>mise run test</code> from the checkout. Add <code>--exports</code> after installing the matching Godot templates.</p></div>
-        <div><h3>Export a game</h3><p>The staged examples include a desktop export preset. Android and iOS require their platform SDKs. <a href="https://github.com/aviorstudio/godot-goose#mobile-exports">Mobile export setup</a></p></div>
-      </aside>
-    </section>
-  </main>
-
-  <footer>
-    <div class="wrap footer-content">
-      <a class="wordmark" href="#main">godot<span>-</span>goose</a>
-      <a href="https://github.com/aviorstudio/godot-goose">Source on GitHub</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="./" aria-label="godot-goose home"><img src="./assets/icon.svg" width="31" height="31" alt="">godot-goose</a>
+      <nav class="navigation" aria-label="Main navigation"><a href="./start/">Quickstart</a><a href="./docs/">Docs</a><a href="https://github.com/aviorstudio/godot-goose">GitHub</a></nav>
     </div>
-  </footer>
-  <div id="copy-message" class="sr-only" aria-live="polite"></div>
+  </header>
+  <main id="main">
+<section class="hero wrap"><div class="hero-copy"><h1>Build Godot games <em>in Goose.</em></h1><p class="lede">Create Godot nodes, Inspector properties, and signals in Goose. Run your project from the editor and see compiler diagnostics in its Output panel.</p><div class="actions"><a class="button primary" href="./start/">Get started</a><a class="button secondary" href="./docs/">Read the docs</a></div></div>
+<div role="group" aria-label="Example previews"><div class="showcase"><figure id="showcase-1" class="showcase-panel"><img src="./assets/pong.png" width="760" height="460" alt="Pong in local two-player mode with two paddles and a scoreboard." style="aspect-ratio: 900 / 560; object-fit: contain"></figure>
+<figure id="showcase-2" class="showcase-panel" hidden><img src="./assets/mario.png" width="800" height="480" alt="The platformer courier bouncing above a platform after stomping a patrol." loading="lazy" style="aspect-ratio: 900 / 560; object-fit: contain"></figure>
+<figure id="showcase-3" class="showcase-panel" hidden><img src="./assets/zelda.png" width="800" height="540" alt="A directional strike against a patrol in the top-down maze." loading="lazy" style="aspect-ratio: 900 / 560; object-fit: contain"></figure></div><div class="showcase-controls" role="group" aria-label="Select an example" aria-describedby="showcase-playback" hidden><button type="button" aria-label="Pong" title="Pong" aria-pressed="true" aria-controls="showcase-1"></button>
+<button type="button" aria-label="Mario" title="Mario" aria-pressed="false" aria-controls="showcase-2"></button>
+<button type="button" aria-label="Zelda" title="Zelda" aria-pressed="false" aria-controls="showcase-3"></button></div><p class="visually-hidden" id="showcase-playback">Selecting an example stops automatic rotation.</p></div>
+</section>
+
+  </main>
 </body>
 </html>
