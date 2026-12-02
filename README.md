@@ -42,10 +42,10 @@ godot --path build/arena
 
 - [Mover](examples/mover) is the smallest starter project. Two Goose nodes use independent state and expose speed and a signal in the Inspector.
 - [Arena](examples/arena) loads a configurable projectile scene, launches it with Space, and removes it when a timer expires. The launch settings are a Goose-backed resource that can be edited in Godot.
-- [Pong](examples/rally) is a first-to-seven paddle match with angle-based returns. Press **2** to switch between the CPU and local two-player modes. Use up and down for the first paddle, **W** and **S** for the second paddle, and **Space** to serve.
-- [Tetris](examples/circuit) is an eight-column falling-piece puzzle with a landing guide, a next-piece preview, and row-clear bonuses. Use the arrows to move and rotate, **Space** to drop, and **C** to hold or swap a piece.
-- [Mario](examples/ridge) is a scrolling platformer with lantern checkpoints and stompable patrols. Use left and right to run. Tap **Space** for a short jump or hold it for a higher one.
-- [Zelda](examples/beacon) is a top-down maze with patrols, checkpoints, and a gate powered by three beacons. Use the arrows to move, **Space** to interact, and **X** to strike in the direction you are facing.
+- [Pong](examples/pong) is a first-to-seven paddle match with angle-based returns. Press **2** to switch between the CPU and local two-player modes. Use up and down for the first paddle, **W** and **S** for the second paddle, and **Space** to serve.
+- [Tetris](examples/tetris) is an eight-column falling-piece puzzle with a landing guide, a next-piece preview, and row-clear bonuses. Use the arrows to move and rotate, **Space** to drop, and **C** to hold or swap a piece.
+- [Mario](examples/mario) is a scrolling platformer with lantern checkpoints and stompable patrols. Use left and right to run. Tap **Space** for a short jump or hold it for a higher one.
+- [Zelda](examples/zelda) is a top-down maze with patrols, checkpoints, and a gate powered by three beacons. Use the arrows to move, **Space** to interact, and **X** to strike in the direction you are facing.
 
 Open the staged `project.godot` in `build/<example-directory>`. Press **R** to restart any of the four games. Edit the source projects under `examples/` and rebuild to copy them into the staged projects. The generated `Desktop` preset exports the current platform. On macOS it packages the arm64 binding with Godot's official universal export template.
 

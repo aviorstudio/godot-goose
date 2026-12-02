@@ -32,7 +32,7 @@ jobs:
       - name: Check the static files
         run: |
           node --check site/guide.js
-          for file in index.html guide.css icon.svg rally.png circuit.png ridge.png beacon.png mover.png arena.png; do
+          for file in index.html guide.css icon.svg pong.png tetris.png mario.png zelda.png mover.png arena.png; do
             test -s "site/$file"
           done
 

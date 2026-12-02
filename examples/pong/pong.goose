@@ -24,7 +24,7 @@ var local_match = false;
 var status = godot::Label { 0 };
 
 export fn goose_project_register() -> bool {
-    godot::define_class(1, "VectorRally", "Node2D",
+    godot::define_class(1, "Pong", "Node2D",
         godot::READY_MASK | godot::PHYSICS_PROCESS_MASK | godot::DRAW_MASK)
 }
 

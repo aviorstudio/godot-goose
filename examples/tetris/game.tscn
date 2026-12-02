@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[node name="Game" type="CircuitDrop"]
+[node name="Game" type="Tetris"]
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
