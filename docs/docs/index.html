@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Write Godot 4 games in Goose. Set up the GDExtension, see how the bindings work, and run six example projects.">
+  <meta name="theme-color" content="#101419">
+  <meta property="og:title" content="Docs · godot-goose">
+  <meta property="og:description" content="Write Godot 4 games in Goose. Set up the GDExtension, see how the bindings work, and run six example projects.">
+  <meta property="og:image" content="https://aviorstudio.github.io/godot-goose/assets/pong.png">
+  <title>Docs · godot-goose</title>
+  <link rel="canonical" href="https://aviorstudio.github.io/godot-goose/docs/">
+  <link rel="icon" href="../assets/icon.svg">
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/site.js" defer></script>
+
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="../" aria-label="godot-goose home"><img src="../assets/icon.svg" width="31" height="31" alt="">godot-goose</a>
+      <nav class="navigation" aria-label="Main navigation"><a href="../start/">Quickstart</a><a href="../docs/" aria-current="page">Docs</a><a href="https://github.com/aviorstudio/godot-goose">GitHub</a></nav>
+    </div>
+  </header>
+  <main id="main">
+<div class="docs-layout wrap">
+  <aside class="on-page">
+    <nav aria-label="On this page">
+      <details open><summary>Setup</summary><div class="on-page-subsections" role="group" aria-label="Setup topics"><a href="#setup">Add Goose to an existing project</a>
+<a href="#cmake-setup">Set up directly with CMake</a></div></details>
+      <details open><summary>Usage</summary><div class="on-page-subsections" role="group" aria-label="Usage topics"><a href="#usage">Handle a scene event</a>
+<a href="#custom-build">Integrate a custom build</a>
+<a href="#editing">Rebuild and debug</a></div></details>
+      <details open><summary>Testing</summary><div class="on-page-subsections" role="group" aria-label="Testing topics"><a href="#testing">Run the integration suite</a></div></details>
+      <details open><summary>Architecture</summary><div class="on-page-subsections" role="group" aria-label="Architecture topics"><a href="#runtime">How a scene calls Goose</a>
+<a href="#bindings">Bindings, methods, and signals</a></div></details>
+      <details open><summary>Exports</summary><div class="on-page-subsections" role="group" aria-label="Exports topics"><a href="#exports">Export for desktop</a>
+<a href="#mobile-export">Export for Android or iOS</a></div></details>
+      <details open><summary>Examples</summary><div class="on-page-subsections" role="group" aria-label="Examples topics"><a href="#examples">Build the examples</a>
+<a href="#mover">Mover</a>
+<a href="#arena">Arena</a>
+<a href="#pong">Pong</a>
+<a href="#tetris">Tetris</a>
+<a href="#mario">Mario</a>
+<a href="#zelda">Zelda</a></div></details>
+    </nav>
+  </aside>
+  <article class="article">
+    <h1 class="visually-hidden">Docs</h1>
+<section>
+  <h2 id="setup">Setup</h2>
+<div class="docs-sections">
+<section>
+  <h3 id="existing-project">Add Goose to an existing project</h3>
+<p>Use the directory containing <code>project.godot</code> as the argument to the setup task. Setup adds the build configuration while keeping existing scenes, settings, and Goose source files.</p><div class="listing"><div class="command-bar"><span class="terminal-prompt" aria-hidden="true">$</span><code>mise run setup /path/to/godot-project</code><button type="button" class="copy" data-copy aria-label="Copy setup command" title="Copy" hidden></button></div></div><p>Enable <strong>Goose Build</strong> in <strong>Project Settings → Plugins</strong>. Add a <code>GooseGame</code> node to a scene and run it.</p>
+</section>
+<section>
+  <h3 id="cmake-setup">Set up directly with CMake</h3>
+<p>Use Goose v2026.4, official single-precision Godot 4.7.2, and CMake 3.22 or newer. Put both executables on <code>PATH</code> or pass their paths with <code>GOOSE_EXECUTABLE</code> and <code>GODOT_EXECUTABLE</code>.</p><div class="listing"><div class="command-bar"><span class="terminal-prompt" aria-hidden="true">$</span><code>cmake -DPROJECT_DIR=../my-game -P tools/setup.cmake</code><button type="button" class="copy" data-copy aria-label="Copy CMake setup command" title="Copy" hidden></button></div></div><p>Godot 4.7 is the minimum. CI uses 4.7.2 and also runs the Linux integration project on 4.7 and 4.8 RC1.</p>
+</section>
+</div>
+</section>
+<section>
+  <h2 id="usage">Usage</h2>
+<div class="docs-sections">
+<section>
+  <h3 id="event-handler">Handle a scene event</h3>
+<p>Register the starter’s <code>GooseGame</code> as a <code>Label</code> with <code>READY_MASK</code>. When Godot sends <code>READY</code>, this handler sets the text.</p><div class="listing"><div class="listing-bar"><strong><span class="file-icon" aria-hidden="true"></span>game.goose</strong><button type="button" class="copy" data-copy aria-label="Copy game.goose" title="Copy" hidden></button></div><pre tabindex="0"><code>export fn goose_project_event(class_id: i64, id: u64, event: i64, delta: f64, method: i64) {
+    guard event == godot::READY else { return; }
+    let message = &quot;Hello from Goose!&quot;;
+    guard godot::set_property(id, &quot;text&quot;, godot::box(message)) else { return; }
+    print(message);
+}</code></pre></div>
+</section>
+<section>
+  <h3 id="custom-build">Integrate a custom build</h3>
+<p>Import <code>godot</code> from your Godot Goose checkout in the Goose entry point. Copy the registration and event callbacks from <a href="https://github.com/aviorstudio/godot-goose/blob/main/examples/mover/mover.goose">Mover</a>. Include the project helper in CMake and list files to stage.</p><div class="listing"><div class="listing-bar"><strong><span class="file-icon" aria-hidden="true"></span>CMakeLists.txt</strong><button type="button" class="copy" data-copy aria-label="Copy CMakeLists.txt" title="Copy" hidden></button></div><pre tabindex="0"><code>cmake_minimum_required(VERSION 3.22)
+project(my_game LANGUAGES C)
+include(path/to/godot-goose/cmake/GooseGodot.cmake)
+goose_godot_add_project(my_game game.goose &quot;project.godot;main.tscn&quot;)</code></pre></div><p>To build directly into an existing Godot project, pass an empty resource list and <code>PROJECT_DIR</code>. The extension goes under <code>addons/my_game/</code>. A staged build supports <code>HOT_RELOAD</code> and generated desktop export presets.</p>
+</section>
+<section>
+  <h3 id="editing">Rebuild and debug</h3>
+<p>With Goose Build enabled, <strong>Run Project</strong> compiles updated game code. Reopen the editor to refresh the loaded extension’s classes and compiled script metadata. For staged Arena builds, run <code>cmake --build build --target arena_check</code> for JSON diagnostics.</p><p>Use <code>HOT_RELOAD</code> for native classes in staged builds. Load a new revision with <code>GDExtensionManager.reload_extension</code>. Godot restores saved properties and Goose starts with fresh runtime state.</p><p>Pass <code>-DGOOSE_DEBUG=ON</code> when setting up a native-only project to enable runtime checks and debugger support. Attached Goose scripts already support the debugger. Use <code>debug_break</code> to pause from a callback or <code>debug_point</code> to pause at an enabled breakpoint.</p>
+</section>
+</div>
+</section>
+<section>
+  <h2 id="testing">Testing</h2>
+<div class="docs-sections">
+<section>
+  <h3 id="run-tests">Run the integration suite</h3>
+<p>Run the project suite from the checkout. It covers callbacks, properties, signals, engine calls, resource ownership, attachable scripts, and editor reload.</p><div class="listing"><div class="command-bar"><span class="terminal-prompt" aria-hidden="true">$</span><code>mise run test</code><button type="button" class="copy" data-copy aria-label="Copy test command" title="Copy" hidden></button></div></div><p>Install the matching Godot templates and pass <code>--exports</code> to include desktop export tests.</p>
+</section>
+</div>
+</section>
+<section>
+  <h2 id="runtime">Architecture</h2>
+<div class="docs-sections">
+<section>
+  <h3 id="callbacks">How a scene calls Goose</h3>
+<p>Register classes and callback masks in <code>goose_project_register</code>. The C adapter connects the Godot GDExtension ABI to the Goose event handler.</p><figure class="diagram"><figcaption>A Goose node becomes ready</figcaption><ol class="flow"><li><strong>Registration</strong><span>Subscribes the class to READY</span></li><li><strong>Godot</strong><span>Sends the ready callback</span></li><li class="focus-node"><strong>GDExtension adapter</strong><span>Passes the object ID and event</span></li><li><strong>Goose handler</strong><span>Updates the scene with godot:: calls</span></li></ol></figure><p>Use one Goose entry point per extension. Callbacks run on the scene thread. Node handles store IDs and resolve them before use. Retain engine values that must outlive a callback, then release them with their owner.</p>
+</section>
+<section>
+  <h3 id="bindings">Bindings, methods, and signals</h3>
+<p>Goose contains the public API, conversions, and the generator for the <a href="https://github.com/aviorstudio/godot-goose/blob/main/src/goose/engine.goose">typed engine wrappers</a>. The native C adapter supplies Godot callbacks and manages value lifetimes.</p><p>Use typed wrappers for common Godot methods or <code>godot::call</code> for other engine instance methods. Declare Inspector fields with <code>define_property</code>, and use <code>define_resource_property</code> for typed resource references. <code>define_method</code> and <code>define_signal</code> accept up to eight typed arguments.</p>
+</section>
+</div>
+</section>
+<section>
+  <h2 id="exports">Exports</h2>
+<div class="docs-sections">
+<section>
+  <h3 id="desktop-export">Export for desktop</h3>
+<p>Build a staged example and use its generated <strong>Desktop</strong> preset with the matching Godot export templates. The macOS preset packages the arm64 binding with Godot’s universal export template.</p>
+</section>
+<section>
+  <h3 id="mobile-export">Export for Android or iOS</h3>
+<p>For Android, install the NDK and Ninja and pass <code>-DANDROID_NDK=/path/to/ndk</code> to setup. The build adds arm64-v8a and x86-64 libraries. Configure the SDK, JDK, and matching templates in Godot.</p><p>For iOS, install Xcode and Ninja on macOS and pass <code>-DGOOSE_IOS=ON</code> to setup. Configure your team and bundle identifier in the iOS preset, then export the Xcode project. Rebuild after changing Goose code.</p><p><a href="https://github.com/aviorstudio/godot-goose#mobile-exports">Full mobile setup</a>. Web export requires a <a href="https://github.com/aardappel/goose/blob/master/docs/design/wasm.md">WebAssembly-compatible Goose runtime</a>.</p>
+</section>
+</div>
+</section>
+<section>
+  <h2 id="examples">Examples</h2>
+<div class="docs-sections">
+<section>
+  <h3 id="build-examples">Build the examples</h3>
+<p>From the checkout, build the staged Godot projects with the pinned toolchain. Edit the source projects under <code>examples/</code> and rebuild to stage changes.</p><div class="listing"><div class="listing-bar"><strong><span class="terminal-icon" aria-hidden="true"></span>Terminal</strong><button type="button" class="copy" data-copy aria-label="Copy commands" title="Copy" hidden></button></div><pre tabindex="0"><code>mise exec -- cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+mise exec -- cmake --build build --config Release --target mover arena pong tetris mario zelda</code></pre></div><p>Use <code>Godot</code> in the launch commands on macOS. Press <kbd>R</kbd> to restart Pong, Tetris, Mario, or Zelda.</p>
+</section>
+<section>
+  <h3 id="mover">Mover</h3>
+<p>Two native Goose nodes expose independent speed values and an <code>advanced</code> signal. Edit <code>speed</code> in the Inspector.</p><figure class="output"><figcaption class="command-bar"><span class="terminal-prompt" aria-hidden="true">$</span><code>mise exec -- godot --path build/mover</code><button type="button" class="copy" data-copy aria-label="Copy Mover command" title="Copy" hidden></button></figcaption><img src="../assets/mover.png" width="640" height="240" alt="Two colored Goose nodes running on a dark stage." loading="lazy"></figure><p><a href="https://github.com/aviorstudio/godot-goose/tree/main/examples/mover">Source</a></p>
+</section>
+<section>
+  <h3 id="arena">Arena</h3>
+<p>Press <kbd>Space</kbd> to launch a projectile. A Goose script moves it, a timer removes it, and a signal updates the shot counter. Edit <code>launch_settings.tres</code> to adjust projectile lifetime.</p><figure class="output"><figcaption class="command-bar"><span class="terminal-prompt" aria-hidden="true">$</span><code>mise exec -- godot --path build/arena</code><button type="button" class="copy" data-copy aria-label="Copy Arena command" title="Copy" hidden></button></figcaption><img src="../assets/arena.png" width="640" height="300" alt="Goose Arena immediately after a projectile launch." loading="lazy"></figure><p><a href="https://github.com/aviorstudio/godot-goose/tree/main/examples/arena">Source</a></p>
+</section>
+<section>
+  <h3 id="pong">Pong</h3>
+<p>Play a first-to-seven match. Press <kbd>2</kbd> for local two-player mode. Move the first paddle with the arrows and the second with <kbd>W</kbd> and <kbd>S</kbd>. Serve with <kbd>Space</kbd>.</p><figure class="output"><figcaption class="command-bar"><span class="terminal-prompt" aria-hidden="true">$</span><code>mise exec -- godot --path build/pong</code><button type="button" class="copy" data-copy aria-label="Copy Pong command" title="Copy" hidden></button></figcaption><img src="../assets/pong.png" width="760" height="460" alt="Pong in local two-player mode with two paddles and a scoreboard." loading="lazy"></figure><p><a href="https://github.com/aviorstudio/godot-goose/tree/main/examples/pong">Source</a></p>
+</section>
+<section>
+  <h3 id="tetris">Tetris</h3>
+<p>Use the arrows to move and rotate a piece, <kbd>Space</kbd> to drop, and <kbd>C</kbd> to hold or swap it. The landing guide shows where it will settle.</p><figure class="output"><figcaption class="command-bar"><span class="terminal-prompt" aria-hidden="true">$</span><code>mise exec -- godot --path build/tetris</code><button type="button" class="copy" data-copy aria-label="Copy Tetris command" title="Copy" hidden></button></figcaption><img src="../assets/tetris.png" width="680" height="580" alt="The eight-column Tetris board with the next and held pieces." loading="lazy"></figure><p><a href="https://github.com/aviorstudio/godot-goose/tree/main/examples/tetris">Source</a></p>
+</section>
+<section>
+  <h3 id="mario">Mario</h3>
+<p>Run with the left and right arrows. Tap <kbd>Space</kbd> for a short jump or hold it for a higher jump. Light the three lanterns to open the gate.</p><figure class="output"><figcaption class="command-bar"><span class="terminal-prompt" aria-hidden="true">$</span><code>mise exec -- godot --path build/mario</code><button type="button" class="copy" data-copy aria-label="Copy Mario command" title="Copy" hidden></button></figcaption><img src="../assets/mario.png" width="800" height="480" alt="The platformer courier bouncing above a platform after stomping a patrol." loading="lazy"></figure><p><a href="https://github.com/aviorstudio/godot-goose/tree/main/examples/mario">Source</a></p>
+</section>
+<section>
+  <h3 id="zelda">Zelda</h3>
+<p>Use the arrows to move, <kbd>Space</kbd> to interact, and <kbd>X</kbd> for a directional strike. Power the three beacons to open the exit.</p><figure class="output"><figcaption class="command-bar"><span class="terminal-prompt" aria-hidden="true">$</span><code>mise exec -- godot --path build/zelda</code><button type="button" class="copy" data-copy aria-label="Copy Zelda command" title="Copy" hidden></button></figcaption><img src="../assets/zelda.png" width="800" height="540" alt="A directional strike against a patrol in the top-down maze." loading="lazy"></figure><p><a href="https://github.com/aviorstudio/godot-goose/tree/main/examples/zelda">Source</a></p>
+</section>
+</div>
+</section>
+
+  </article>
+</div>
+  </main>
+</body>
+</html>
