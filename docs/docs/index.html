@@ -104,7 +104,8 @@ goose_godot_add_project(my_game game.goose &quot;project.godot;main.tscn&quot;)<
 </section>
 <section>
   <h3 id="bindings">Bindings, methods, and signals</h3>
-<p>Goose contains the public API, conversions, and the generator for the <a href="https://github.com/aviorstudio/godot-goose/blob/main/src/goose/engine.goose">typed engine wrappers</a>. The native C adapter supplies Godot callbacks and manages value lifetimes.</p><p>Use typed wrappers for common Godot methods or <code>godot::call</code> for other engine instance methods. Declare Inspector fields with <code>define_property</code>, and use <code>define_resource_property</code> for typed resource references. <code>define_method</code> and <code>define_signal</code> accept up to eight typed arguments.</p>
+<p>Goose contains the public API, conversions, and the generator for the <a href="https://github.com/aviorstudio/godot-goose/blob/main/src/goose/engine.goose">typed engine wrappers</a>. The native C adapter supplies Godot callbacks and manages value lifetimes.</p><p>Use typed wrappers for common Godot methods or <code>godot::call</code> for other engine instance methods. Declare Inspector fields with <code>define_property</code> or pass a struct of typed defaults to <code>define_properties</code>. Use <code>define_resource_property</code> for typed resource references. <code>define_method</code> and <code>define_signal</code> accept up to eight typed arguments.</p>
+<p><code>InstanceStates&lt;T&gt;</code> stores Goose state by Godot instance ID. Initialize the entry on the first <code>ENTER_TREE</code>, use <code>with_state</code> to update it, and subscribe to <code>INSTANCE_FREED_MASK</code> to release retained variants and remove the entry when the object is destroyed. The mover keeps its state when it leaves and re-enters the scene tree.</p>
 </section>
 </div>
 </section>

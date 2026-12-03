@@ -31,7 +31,7 @@ struct Probe {
     resource:       godot::Variant,
 }
 
-var probes: Probe[>..<] = [];
+var probes = godot::InstanceStates<Probe> { .. };
 var exits = 0;
 var all_samples = 0;
 var enters = 0;
@@ -41,12 +41,16 @@ var unhandled_events = 0;
 var attached_inputs = 0;
 var deferred_sum = 0;
 
+struct InteropProperties {
+    enabled:   bool           = true,
+    tint:      godot::Color   = godot::Color { 0.25, 0.5, 0.75, 1.0 },
+    offset_3d: godot::Vector3 = godot::Vector3 { 2.0, 3.0, 4.0 },
+}
+
 fn register_interop() -> bool {
     godot::define_class(INTEROP, "InteropProbe", "Node2D",
         godot::ENTER_TREE_MASK | godot::DRAW_MASK | godot::INPUT_MASK | godot::UNHANDLED_INPUT_MASK) &&
-        godot::define_property(INTEROP, "enabled", godot::box(true)) &&
-        godot::define_property(INTEROP, "tint", godot::box(godot::Color { 0.25, 0.5, 0.75, 1.0 })) &&
-        godot::define_property(INTEROP, "offset_3d", godot::box(godot::Vector3 { 2.0, 3.0, 4.0 })) &&
+        godot::define_properties(INTEROP, InteropProperties { .. }) &&
         godot::define_signal(INTEROP, "updated", [godot::TYPE_INT, godot::TYPE_STRING]) &&
         godot::define_method(INTEROP, CONFIGURE, "configure_nodes", [godot::TYPE_INT, godot::TYPE_STRING],
             godot::TYPE_BOOL, false) &&
@@ -56,7 +60,9 @@ fn register_interop() -> bool {
 }
 
 export fn goose_project_register() -> bool {
-    register_interop() && godot::define_class(PROBE, "BindingProbe", "Node2D", 15) &&
+    register_interop() && godot::define_class(PROBE, "BindingProbe", "Node2D",
+        godot::ENTER_TREE_MASK | godot::EXIT_TREE_MASK | godot::PROCESS_MASK | godot::PHYSICS_PROCESS_MASK |
+        godot::INSTANCE_FREED_MASK) &&
         godot::define_class(SETTINGS, "BindingSettings", "Resource", 0) &&
         godot::define_script(ATTACHED, "res://attached.goose", "Node2D", embed_file("attached.goose"),
             godot::PROCESS_MASK | godot::INPUT_MASK) &&
@@ -125,13 +131,6 @@ fn interop_event(owner: u64, event: i64, method: i64) {
         }
         godot::return_value(report);
     }
-}
-
-fn index_of_probe(owner: u64) -> i64 {
-    for probe, index in probes {
-        if probe.owner == owner { return index; }
-    }
-    return -1;
 }
 
 fn inspect(probe: const Probe&) -> godot::Variant {
@@ -238,26 +237,29 @@ export fn goose_project_event(class_id: i64, owner: u64, event: i64, delta: f64,
         interop_event(owner, event, method);
         return;
     }
-    if event == godot::READY {
-        probes.push(Probe { owner: owner, .. });
+    if class_id != PROBE { return; }
+    if event == godot::ENTER_TREE {
+        godot::add_state(probes, owner, Probe { owner: owner, .. });
         return;
     }
-    let index = index_of_probe(owner);
-    guard index >= 0 else { return; }
-    if event == godot::EXIT_TREE {
-        godot::release(probes[index].resource);
-        probes[index] = probes[probes.len - 1];
-        probes.pop();
-        exits++;
-    } else if event == godot::PROCESS {
-        probes[index].frames++;
-    } else if event == godot::PHYSICS_PROCESS {
-        probes[index].physics_frames++;
-        if godot::is_action_pressed("test_action") {
-            let gain = godot::as_float(godot::get_property(owner, "gain"));
-            godot::translate(godot::Node2D { owner }, gain as f32, 0.0);
-        }
-    } else if event == godot::METHOD {
-        handle_method(probes[index], method);
+    if event == godot::INSTANCE_FREED {
+        godot::with_state(probes, owner) { probe => godot::release(probe.resource); };
+        godot::remove_state(probes, owner);
+        return;
     }
+    godot::with_state(probes, owner) { probe =>
+        if event == godot::EXIT_TREE {
+            exits++;
+        } else if event == godot::PROCESS {
+            probe.frames++;
+        } else if event == godot::PHYSICS_PROCESS {
+            probe.physics_frames++;
+            if godot::is_action_pressed("test_action") {
+                let gain = godot::as_float(godot::get_property(owner, "gain"));
+                godot::translate(godot::Node2D { owner }, gain as f32, 0.0);
+            }
+        } else if event == godot::METHOD {
+            handle_method(probe, method);
+        }
+    };
 }

@@ -88,6 +88,8 @@ The generator covers compatible signatures on core nodes, controls, cameras, bod
 
 Pass a slice of type constants to `define_method` or `define_signal` for up to eight arguments. Read method arguments with `godot::argument(index)` and pass a slice of boxed values to `emit_signal`. Use `define_property` with a boxed default to expose a Boolean, scalar, vector, color, or string in the Inspector. Use `define_resource_property` for a typed resource reference.
 
+Use `define_properties` to expose fields from a typed Goose struct of Inspector defaults. For instance-owned state, use `InstanceStates<T>` with `add_state`, `with_state`, and `remove_state`. The mover starts its state when the node first enters the tree and retains it across detachment. Subscribe to `INSTANCE_FREED_MASK` to release retained Variants and erase the entry at destruction. The freed event identifies the instance for cleanup.
+
 ## Repository layout
 
 - [`src/goose/`](src/goose) contains the bindings and generated engine wrappers.

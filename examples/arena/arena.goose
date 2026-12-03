@@ -49,13 +49,15 @@ fn start_spawner(id: u64) {
         godot::load_resource("res://launch_settings.tres", "Resource")
     };
     let settings_id = godot::object_id(settings);
-    let scene = godot::get_property(settings_id, "launch_projectile");
-    if godot::object_id(scene) != 0 && godot::retain(scene) {
-        let lifetime = godot::as_int(godot::get_property(settings_id, "launch_lifetime_ms")) as f64 / 1000.0;
-        let timer = godot::get_node(godot::Node { id }, "ShotTimer");
-        godot::connect_signal(timer.id, "timeout", godot::callable(id, "on_timeout"));
-        spawners.push(Spawner { id: id, scene: godot::PackedScene { scene }, lifetime: lifetime, .. });
+    let scene = godot::as_packed_scene(godot::get_property(settings_id, "launch_projectile"));
+    let timer = godot::as_timer(godot::get_node(godot::Node { id }, "ShotTimer"));
+    guard godot::retain(scene) else { return; }
+    guard godot::connect_timeout(timer, godot::callable(id, "on_timeout")) else {
+        godot::release(scene);
+        return;
     }
+    let lifetime = godot::as_int(godot::get_property(settings_id, "launch_lifetime_ms")) as f64 / 1000.0;
+    spawners.push(Spawner { id: id, scene: scene, lifetime: lifetime, .. });
 }
 
 fn launch(spawner: Spawner&) {
@@ -92,7 +94,7 @@ export fn goose_project_event(class_id: i64, id: u64, event: i64, delta: f64, me
     let index = find_spawner(id);
     guard index >= 0 else { return; }
     if event == godot::EXIT_TREE {
-        godot::release(spawners[index].scene.value);
+        godot::release(spawners[index].scene);
         spawners[index] = spawners[spawners.len - 1];
         spawners.pop();
     } else if event == godot::PHYSICS_PROCESS {
@@ -102,9 +104,9 @@ export fn goose_project_event(class_id: i64, id: u64, event: i64, delta: f64, me
             godot::queue_free(spawners[index].projectile);
             spawners[index].projectile = godot::Node { 0 };
         } else if method == ACKNOWLEDGE {
-            let label = godot::get_node(godot::Node { id }, "../Instructions");
+            let label = godot::as_label(godot::get_node(godot::Node { id }, "../Instructions"));
             let text = str("Goose Arena · Space to launch · Shots: ", godot::argument_int());
-            godot::set_property(label.id, "text", godot::box(text));
+            godot::set_text(label, text);
         }
     }
 }

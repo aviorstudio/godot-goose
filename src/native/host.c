@@ -164,6 +164,9 @@ static GDExtensionObjectPtr create_instance(void *userdata, GDExtensionBool post
 static void free_instance(void *userdata, GDExtensionClassInstancePtr object)
 {
     Instance *instance = object;
+    if (instance->definition->events & INSTANCE_FREED_MASK) {
+        goose_host_lifecycle(instance->definition->id, instance->id, INSTANCE_FREED, 0, NULL);
+    }
     for (size_t i = 0; i < instance->definition->property_count; i++) {
         godot.destroy_variant(&instance->properties[i]);
     }
@@ -265,7 +268,8 @@ void goose_host_lifecycle(int64_t class_id, uint64_t object_id, int64_t event, d
         current_argument_count = argument != NULL;
         goose_project_event(class_id, object_id, event, delta, 0);
         goose_host_leave();
-    } else if (goose_host_running() && entering && (event == READY || event == EXIT_TREE || event == ENTER_TREE)) {
+    } else if (goose_host_running() && entering &&
+        (event == READY || event == EXIT_TREE || event == ENTER_TREE || event == INSTANCE_FREED)) {
         queue_event(class_id, object_id, event, 0, NULL, 0);
     }
 }
@@ -283,7 +287,8 @@ static void frame(void)
     while (events) {
         PendingEvent *event = events;
         events = event->next;
-        if ((event->event == EXIT_TREE || goose_host_object(event->object_id)) && goose_host_enter()) {
+        if ((event->event == EXIT_TREE || event->event == INSTANCE_FREED ||
+            goose_host_object(event->object_id)) && goose_host_enter()) {
             GDExtensionConstVariantPtr arguments[GOOSE_MAX_ARGUMENTS];
             for (size_t i = 0; i < event->argument_count; i++) {
                 arguments[i] = &event->arguments[i];
@@ -442,7 +447,8 @@ static void ptrcall_registered_method(void *userdata, GDExtensionClassInstancePt
 
 uint8_t goose_host_define_class(int64_t id, GooseBytes name, GooseBytes base, int64_t events)
 {
-    if (!defining || find_class(id) || name.len == 0 || base.len == 0 || (events & ~GOOSE_CALLBACKS)) {
+    if (!defining || find_class(id) || name.len == 0 || base.len == 0 ||
+        (events & ~(GOOSE_CALLBACKS | INSTANCE_FREED_MASK))) {
         return false;
     }
     Class *definition = calloc(1, sizeof(*definition));
