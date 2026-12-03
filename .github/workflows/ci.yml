@@ -26,6 +26,20 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Restore the public setup tool cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ${{ runner.temp }}/godot-goose-cache
+          key: goose-setup-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.lock') }}
+
+      - name: Verify the no-checkout setup path
+        env:
+          GODOT_GOOSE_CACHE_DIR: ${{ runner.temp }}/godot-goose-cache
+        shell: bash
+        run: |
+          python tools/package_sdk.py --source "$GITHUB_SHA" --version v0.0.1 --output "$RUNNER_TEMP/goose-sdk"
+          python tests/toolchain/bootstrap.py --assets "$RUNNER_TEMP/goose-sdk" --version v0.0.1
+
       - name: Install locked toolchain
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:

@@ -1,0 +1,106 @@
+#!/bin/sh
+set -eu
+
+fail() {
+    printf '%s\n' "Godot Goose: $*" >&2
+    exit 1
+}
+
+project=
+version=
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --version)
+            [ "$#" -ge 2 ] && [ -n "$2" ] || fail '--version needs a release tag or latest.'
+            version=$2
+            shift
+            ;;
+        -h|--help)
+            printf '%s\n' 'Usage: setup [project-folder] [--version vX.Y.Z|latest]' \
+                'Defaults to the current folder and its saved version, or the latest release.'
+            exit 0
+            ;;
+        -*) fail "Unknown option: $1" ;;
+        *)
+            [ -z "$project" ] || fail 'Pass one project folder.'
+            project=$1
+            ;;
+    esac
+    shift
+done
+project=${project:-.}
+case "$project" in /*) ;; *) project="$PWD/$project" ;; esac
+
+case "$(uname -s):$(uname -m)" in
+    Linux:x86_64) platform=linux-x64 ;;
+    Darwin:arm64) platform=macos-arm64 ;;
+    *) fail 'The shell setup supports Linux x86-64 and macOS arm64.' ;;
+esac
+if ! command -v "${CC:-cc}" >/dev/null 2>&1 && [ -z "${CC:-}" ]; then
+    fail 'Install GCC or Clang on Linux, or Xcode Command Line Tools on macOS.'
+fi
+if command -v sha256sum >/dev/null 2>&1; then
+    digest() { sha256sum < "$1"; }
+else
+    digest() { shasum -a 256 < "$1"; }
+fi
+verify() {
+    actual=$(digest "$1")
+    [ "${actual%% *}" = "$2" ] || fail "Checksum mismatch for ${1##*/}."
+}
+fetch() {
+    curl --fail --silent --show-error --location --retry 2 --connect-timeout 15 "$@"
+}
+
+if [ -z "$version" ] && [ -f "$project/godot-goose.version" ]; then
+    version=$(tr -d '\r' < "$project/godot-goose.version")
+    [ -n "$version" ] || fail 'The project version file is empty.'
+fi
+releases=${GODOT_GOOSE_RELEASES_URL:-https://github.com/aviorstudio/godot-goose/releases}
+if [ "${version:-latest}" = latest ]; then
+    selected=$(fetch --output /dev/null --write-out '%{url_effective}' "$releases/latest") ||
+        fail 'Could not find the latest published release.'
+    case "$selected" in
+        "$releases/tag/"*) version=${selected##*/} ;;
+        *) fail 'Could not find the latest published release.' ;;
+    esac
+fi
+printf '%s\n' "$version" | LC_ALL=C grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$' ||
+    fail 'Use a release tag such as v0.0.1.'
+
+cache=${GODOT_GOOSE_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/godot-goose}
+mkdir -p "$cache"
+scratch=$(mktemp -d "$cache/setup.XXXXXXXX")
+trap 'rm -rf -- "$scratch"' EXIT
+trap 'exit 1' HUP INT TERM
+
+asset="godot-goose-$version.tar.gz"
+base="$releases/download/$version"
+fetch "$base/checksums.txt" --output "$scratch/checksums.txt"
+expected=$(awk -v name="$asset" '$2 == name { count++; hash=$1 } END { if (count == 1) print hash }' "$scratch/checksums.txt")
+printf '%s\n' "$expected" | LC_ALL=C grep -Eq '^[a-f0-9]{64}$' ||
+    fail "Could not find a checksum for $asset."
+fetch "$base/$asset" --output "$scratch/$asset"
+verify "$scratch/$asset" "$expected"
+bundle="$scratch/bindings"
+mkdir "$bundle"
+tar -xzf "$scratch/$asset" -C "$bundle"
+manifest="$bundle/toolchains/$platform.txt"
+
+cmake_hash=$(awk -F '|' '$1 == "cmake" { print $2 }' "$manifest")
+cmake_url=$(awk -F '|' '$1 == "cmake" { print $3 }' "$manifest")
+cmake_bin=$(awk -F '|' '$1 == "cmake" { print $4 }' "$manifest")
+cmake="$cache/$cmake_hash/$cmake_bin"
+cmake_staging=
+if [ ! -x "$cmake" ]; then
+    printf '%s\n' 'Downloading CMake...'
+    fetch "$cmake_url" --output "$scratch/cmake.tar.gz"
+    verify "$scratch/cmake.tar.gz" "$cmake_hash"
+    cmake_staging="$scratch/cmake"
+    mkdir "$cmake_staging"
+    tar -xzf "$scratch/cmake.tar.gz" -C "$cmake_staging"
+    cmake="$cmake_staging/$cmake_bin"
+fi
+
+"$cmake" "-DPROJECT_DIR=$project" "-DGOOSE_VERSION=$version" "-DGOOSE_CACHE=$cache" \
+    "-DTOOLCHAIN=$manifest" "-DCMAKE_STAGING=$cmake_staging" -P "$bundle/tools/bootstrap.cmake"
