@@ -26,6 +26,7 @@ typedef struct {
 enum { GOOSE_MAX_ARGUMENTS = 8 };
 enum { READY, PROCESS, PHYSICS_PROCESS, EXIT_TREE, METHOD, ENTER_TREE, INPUT, DRAW, UNHANDLED_INPUT, EVENT_COUNT };
 enum { GOOSE_CALLBACKS = ((1 << EVENT_COUNT) - 1) & ~(1 << METHOD) };
+enum { INSTANCE_FREED = EVENT_COUNT, INSTANCE_FREED_MASK = 1 << INSTANCE_FREED };
 extern const char *const goose_event_names[EVENT_COUNT];
 bool goose_host_running(void);
 bool goose_host_enter(void);

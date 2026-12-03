@@ -9,6 +9,7 @@ let ENTER_TREE = 5;
 let INPUT = 6;
 let DRAW = 7;
 let UNHANDLED_INPUT = 8;
+let INSTANCE_FREED = 9;
 let READY_MASK = 1;
 let PROCESS_MASK = 2;
 let PHYSICS_PROCESS_MASK = 4;
@@ -17,6 +18,7 @@ let ENTER_TREE_MASK = 32;
 let INPUT_MASK = 64;
 let DRAW_MASK = 128;
 let UNHANDLED_INPUT_MASK = 256;
+let INSTANCE_FREED_MASK = 512;
 
 let TYPE_NIL:               u8 = 0;
 let TYPE_BOOL:              u8 = 1;

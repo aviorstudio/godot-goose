@@ -44,6 +44,12 @@ foreach(target IN ITEMS mover arena ${playable_examples} integration)
     endif()
 endforeach()
 
+add_test(NAME mover_reentry COMMAND "${GODOT_EXECUTABLE}" --headless --fixed-fps 60
+    --path "${CMAKE_CURRENT_BINARY_DIR}/mover" --script "${CMAKE_CURRENT_SOURCE_DIR}/tests/mover_reentry.gd"
+    --log-file "${CMAKE_CURRENT_BINARY_DIR}/mover-generated/reentry.log")
+set_tests_properties(mover_reentry PROPERTIES FIXTURES_REQUIRED mover_import TIMEOUT 45
+    PASS_REGULAR_EXPRESSION "Mover re-entry passed" FAIL_REGULAR_EXPRESSION "ERROR:")
+
 add_test(NAME script_debugger COMMAND "${GODOT_EXECUTABLE}" --headless
     --path "${CMAKE_CURRENT_BINARY_DIR}/integration"
     --script "${CMAKE_CURRENT_SOURCE_DIR}/tests/integration/debugger_probe.gd"
