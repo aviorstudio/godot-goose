@@ -10,7 +10,27 @@ The public API, type conversions, and binding generator live in Goose. The C ada
 
 Install a C toolchain for your platform. Use GCC or Clang on Linux x86-64, Visual Studio 2022 Build Tools with **Desktop development with C++** on Windows x64, or Xcode Command Line Tools on macOS arm64. Write game code in Goose.
 
-Install mise 2026.9.12 or later and run these commands from the repository checkout. Mise installs the same versions of Goose, Godot, CMake, and Ninja as CI. [Toolchain lockfile](mise.lock)
+Run setup from the root of an existing Godot project or from an empty folder for a new game. On Linux and macOS:
+
+```sh
+curl -fsSL https://aviorstudio.github.io/godot-goose/setup | sh
+```
+
+On Windows, run from PowerShell:
+
+```powershell
+$setup = Join-Path $env:TEMP 'godot-goose-setup.ps1'
+Invoke-WebRequest https://aviorstudio.github.io/godot-goose/setup.ps1 -OutFile $setup -ErrorAction Stop
+& $setup
+```
+
+Setup downloads the SDK from GitHub Releases, caches the pinned tools, and enables **Goose Build**. Open `project.godot` in the Godot editor printed by setup and press **Run Project**. A new project displays “Hello from Goose!” Edit `addons/goose_game/game.goose` and run again to rebuild. For an existing project, you can add a `GooseGame` node to a scene to try it.
+
+Commit `godot-goose.version` with the game. The same command uses that version on each checkout. New projects get the latest stable release. Use `sh -s -- --version v0.0.1` after the pipe or `-Version v0.0.1` in PowerShell to select a release. Pass `latest` explicitly to update a pin. You can pass a project folder after `sh -s --` or with `-ProjectDir` in PowerShell.
+
+### Set up from a bindings checkout
+
+Install mise 2026.9.12 or later and run these commands from the bindings repository. Mise installs the same versions of Goose, Godot, CMake, and Ninja as CI. [Toolchain lockfile](mise.lock)
 
 ```sh
 mise trust
@@ -24,9 +44,7 @@ For direct CMake setup, install Goose `v2026.4`, official single-precision Godot
 cmake -DPROJECT_DIR=../my-game -P tools/setup.cmake
 ```
 
-Open `../my-game/project.godot` in Godot and press **Run Project**. To launch the editor installed by mise, run `mise exec -- godot --editor --path ../my-game` with `Godot` as the executable name on macOS. The starter shows “Hello from Goose!” on screen. Edit `addons/goose_game/game.goose` for game code. **Run Project** builds the latest changes and shows Goose compiler diagnostics with source locations in the Output panel.
-
-Pass the directory of an existing `project.godot` to the setup command to add Goose. Enable **Goose Build** in **Project Settings → Plugins** for automatic builds. Add a `GooseGame` node to any scene to try it. Setup creates the build configuration and keeps existing scenes, project settings, and Goose source files.
+To launch the editor installed by mise, run `mise exec -- godot --editor --path ../my-game` with `Godot` as the executable name on macOS. When adding Goose to an existing project from a bindings checkout, enable **Goose Build** in **Project Settings → Plugins**.
 
 The minimum Godot version is 4.7. CI builds against 4.7.2 and also runs the Linux integration project on 4.7 and 4.8 RC1.
 
