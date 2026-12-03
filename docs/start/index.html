@@ -47,7 +47,7 @@
   <div class="listing"><div class="listing-bar"><strong><span class="terminal-icon" aria-hidden="true"></span>PowerShell</strong><button type="button" class="copy" data-copy aria-label="Copy PowerShell setup" title="Copy" hidden></button></div><pre tabindex="0"><code>$setup = Join-Path $env:TEMP 'godot-goose-setup.ps1'
 Invoke-WebRequest https://aviorstudio.github.io/godot-goose/setup.ps1 -OutFile $setup -ErrorAction Stop
 &amp; $setup</code></pre></div>
-  <p>Setup gets the latest stable release for a new project and saves its tag in <code>godot-goose.version</code>. Commit that file so other developers get the same release. To select a tag, use <code>sh -s -- --version v0.0.1</code> after the pipe or pass <code>-Version v0.0.1</code> to the PowerShell script.</p>
+  <p>Setup gets the latest stable release for a new project and saves its tag in <code>godot-goose.version</code>. Commit that file so other developers get the same release. To pin or upgrade to <a href="https://github.com/aviorstudio/godot-goose/releases/tag/v0.0.2">Godot Goose v0.0.2</a>, use <code>sh -s -- --version v0.0.2</code> after the pipe or pass <code>-Version v0.0.2</code> to the PowerShell script.</p>
 </section>
 <section>
   <h2 id="run">Run the project in Godot</h2>

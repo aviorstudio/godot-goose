@@ -26,7 +26,7 @@ Invoke-WebRequest https://aviorstudio.github.io/godot-goose/setup.ps1 -OutFile $
 
 Setup downloads the SDK from GitHub Releases, caches the pinned tools, and enables **Goose Build**. Open `project.godot` in the Godot editor printed by setup and press **Run Project**. A new project displays “Hello from Goose!” Edit `addons/goose_game/game.goose` and run again to rebuild. For an existing project, you can add a `GooseGame` node to a scene to try it.
 
-Commit `godot-goose.version` with the game. The same command uses that version on each checkout. New projects get the latest stable release. Use `sh -s -- --version v0.0.1` after the pipe or `-Version v0.0.1` in PowerShell to select a release. Pass `latest` explicitly to update a pin. You can pass a project folder after `sh -s --` or with `-ProjectDir` in PowerShell.
+Commit `godot-goose.version` with the game. The same command uses that version on each checkout. New projects get the latest stable release. To pin or upgrade to [Godot Goose v0.0.2](https://github.com/aviorstudio/godot-goose/releases/tag/v0.0.2), use `sh -s -- --version v0.0.2` after the pipe or `-Version v0.0.2` in PowerShell. Pass `latest` explicitly to update a pin. You can pass a project folder after `sh -s --` or with `-ProjectDir` in PowerShell.
 
 ### Set up from a bindings checkout
 
