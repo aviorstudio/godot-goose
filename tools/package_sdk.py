@@ -72,7 +72,7 @@ def package(source, version, output):
     output.mkdir(parents=True, exist_ok=True)
     asset = output / f"godot-goose-{version}.tar.gz"
     with tarfile.open(fileobj=io.BytesIO(source_archive)) as source_tar:
-        with asset.open("wb") as raw, gzip.GzipFile(filename="", fileobj=raw, mtime=0) as zipped:
+        with asset.open("wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as zipped:
             with tarfile.open(fileobj=zipped, mode="w") as release_tar:
                 for entry in source_tar:
                     release_tar.addfile(entry, source_tar.extractfile(entry) if entry.isfile() else None)

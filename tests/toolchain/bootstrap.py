@@ -28,20 +28,6 @@ def serve(assets, version):
                 self.send_response(302)
                 self.send_header("Location", f"/releases/tag/{version}")
                 self.end_headers()
-            elif self.path == f"/releases/tag/{version}":
-                self.send_response(200)
-                self.end_headers()
-            else:
-                super().do_GET()
-
-    downloadable = directory / "releases" / "download" / version
-    shutil.copytree(assets, downloadable)
-    class Handler(SimpleHTTPRequestHandler):
-        def do_GET(self):
-            if self.path == "/releases/latest":
-                self.send_response(302)
-                self.send_header("Location", f"/releases/tag/{version}")
-                self.end_headers()
                 return
             if self.path == f"/releases/tag/{version}":
                 self.send_response(200)
