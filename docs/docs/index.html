@@ -20,7 +20,7 @@
   <header class="masthead">
     <div class="wrap masthead-inner">
       <a class="brand" href="../" aria-label="godot-goose home"><img src="../assets/icon.svg" width="31" height="31" alt="">godot-goose</a>
-      <nav class="navigation" aria-label="Main navigation"><a href="../start/">Quickstart</a><a href="../docs/" aria-current="page">Docs</a><a href="https://github.com/aviorstudio/godot-goose">GitHub</a></nav>
+      <nav class="navigation" aria-label="Main navigation"><a href="../start/">Quickstart</a><a href="../docs/" aria-current="page">Docs</a><a href="../benchmarks/">Benchmarks</a><a href="https://github.com/aviorstudio/godot-goose">GitHub</a></nav>
     </div>
   </header>
   <main id="main">
@@ -104,7 +104,7 @@ goose_godot_add_project(my_game game.goose &quot;project.godot;main.tscn&quot;)<
 </section>
 <section>
   <h3 id="bindings">Bindings, methods, and signals</h3>
-<p>Goose contains the public API, conversions, and the generator for the <a href="https://github.com/aviorstudio/godot-goose/blob/v0.0.2/src/goose/engine.goose">typed engine wrappers</a>. The native C adapter supplies Godot callbacks and manages value lifetimes.</p><p>Use typed wrappers for common Godot methods or <code>godot::call</code> for other engine instance methods. Declare Inspector fields with <code>define_property</code> or pass a struct of typed defaults to <code>define_properties</code>. Use <code>define_resource_property</code> for typed resource references. <code>define_method</code> and <code>define_signal</code> accept up to eight typed arguments.</p>
+<p>Goose contains the public API, conversions, and the generator for the <a href="https://github.com/aviorstudio/godot-goose/blob/v0.0.2/src/goose/engine.goose">typed engine wrappers</a>. The native C adapter supplies Godot callbacks and manages value lifetimes.</p><p>Wrappers whose arguments and result are numbers, vectors, colors, one name or string, or core objects call the engine directly with ptrcall, without boxing Variants. In a method callback, read typed arguments with <code>argument_int</code>, <code>argument_float</code>, <code>argument_bool</code> and <code>argument_vector2</code>, and return with <code>return_int</code>, <code>return_float</code>, <code>return_bool</code> and <code>return_vector2</code>. See <a href="../benchmarks/">Benchmarks</a> for the measured cost.</p><p>Use typed wrappers for common Godot methods or <code>godot::call</code> for other engine instance methods. Declare Inspector fields with <code>define_property</code> or pass a struct of typed defaults to <code>define_properties</code>. Use <code>define_resource_property</code> for typed resource references. <code>define_method</code> and <code>define_signal</code> accept up to eight typed arguments.</p>
 <p><code>InstanceStates&lt;T&gt;</code> stores Goose state by Godot instance ID. Initialize the entry on the first <code>ENTER_TREE</code>, use <code>with_state</code> to update it, and subscribe to <code>INSTANCE_FREED_MASK</code> to release retained variants and remove the entry when the object is destroyed. The mover keeps its state when it leaves and re-enters the scene tree.</p>
 </section>
 </div>
