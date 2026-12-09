@@ -86,3 +86,8 @@ foreach(mode new existing)
         -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/toolchain/setup_project.cmake")
     set_tests_properties(setup_${mode}_project PROPERTIES TIMEOUT 150)
 endforeach()
+
+option(GODOT_BENCH "Build the benchmark extension" OFF)
+if(GODOT_BENCH)
+    goose_godot_add_project(bench benchmarks/bench.goose "")
+endif()

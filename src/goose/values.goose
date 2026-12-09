@@ -68,6 +68,18 @@ extern fn native_get(id: u64, key: u64) -> u64 = "goose_value_get";
 extern fn native_set(id: u64, key: u64, value: u64) -> bool = "goose_value_set";
 extern fn native_call(id: u64, method: const u8[:], arguments: const u64[:]) -> u64 = "goose_value_call";
 extern fn engine_call(method: u32, owner: u64, arguments: const u64[:]) -> u64 = "goose_engine_call";
+extern fn engine_typed(method: u32, owner: u64, ints: const i64[:], reals: const f64[:], text: const u8[:]) -> u64 =
+    "goose_engine_call_typed_void";
+extern fn engine_typed_out(method: u32, owner: u64, ints: const i64[:], reals: const f64[:], text: const u8[:],
+    out: f64[:]) -> u64 = "goose_engine_call_typed";
+extern fn native_argument_int(index: i64) -> i64 = "goose_host_argument_int";
+extern fn native_argument_float(index: i64) -> f64 = "goose_host_argument_float";
+extern fn native_argument_bool(index: i64) -> bool = "goose_host_argument_bool";
+extern fn native_argument_vector2(index: i64, out: f64[:]) -> bool = "goose_host_argument_vector2";
+extern fn native_return_int(value: i64) = "goose_host_return_int";
+extern fn native_return_float(value: f64) = "goose_host_return_float";
+extern fn native_return_bool(value: bool) = "goose_host_return_bool";
+extern fn native_return_vector2(x: f64, y: f64) = "goose_host_return_vector2";
 extern fn native_argument(index: i64) -> u64 = "goose_host_argument_at";
 extern fn native_return(value: u64) = "goose_host_return_variant";
 extern fn native_debug_point(source: const u8[:], line: i64, scope: const u8[:], locals: u64, force: bool) -> bool =
@@ -201,6 +213,19 @@ fn invoke(method: u32, owner: u64, arguments: const Variant[:]) -> Variant {
     return Variant { engine_call(method, owner, ids) };
 }
 
-fn argument_int() -> i64 { as_int(argument()) }
-fn return_int(value: i64) { return_value(box(value)); }
-fn return_bool(value: bool) { return_value(box(value)); }
+fn argument_int(index: i64) -> i64 { native_argument_int(index) }
+fn argument_int() -> i64 { native_argument_int(0) }
+fn argument_float(index: i64) -> f64 { native_argument_float(index) }
+fn argument_float() -> f64 { native_argument_float(0) }
+fn argument_bool(index: i64) -> bool { native_argument_bool(index) }
+fn argument_bool() -> bool { native_argument_bool(0) }
+fn argument_vector2(index: i64) -> Vector2 {
+    var out = [0.0, 0.0];
+    native_argument_vector2(index, out);
+    return Vector2 { out[0] as f32, out[1] as f32 };
+}
+fn argument_vector2() -> Vector2 { argument_vector2(0) }
+fn return_int(value: i64) { native_return_int(value); }
+fn return_bool(value: bool) { native_return_bool(value); }
+fn return_float(value: f64) { native_return_float(value); }
+fn return_vector2(value: Vector2) { native_return_vector2(value.x, value.y); }

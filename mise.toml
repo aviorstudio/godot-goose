@@ -37,3 +37,8 @@ run = [
     "cmake --build build --config Release --parallel 3",
     "ctest --test-dir build -C Release --output-on-failure",
 ]
+
+[tasks.bench]
+description = "Benchmark against gdext, godot-cpp and GDScript; never part of test"
+usage = 'arg "[args]..." var=true help="Arguments for benchmarks/run.py bench"'
+run = 'python3 benchmarks/run.py bench ${usage_args}'
