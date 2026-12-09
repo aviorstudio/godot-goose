@@ -6,7 +6,7 @@
   run.py bench [--rounds N]        build everything, run the suite, write results/<date>-<release>.json
   run.py suite [--rounds N] ...     interleaved rounds over all staged implementations, medians
 """
-import argparse, json, os, shutil, statistics, subprocess, sys, time
+import argparse, hashlib, json, os, shutil, statistics, subprocess, sys, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -79,14 +79,36 @@ def out(cmd):
         return "unavailable"
 
 
+def baseline_flags():
+    """Every implementation is built for the x86-64 baseline: no -march=native, no AVX-512. Zig's cc
+    defaults to the host CPU, so it is given an explicit target; other compilers get -march=x86-64."""
+    # Zig's cc defaults to the host CPU, and for Zig an explicit target is the baseline equivalent of
+    # -march=x86-64 -mtune=generic, which it does not accept.
+    zig = "zig" in subprocess.run(["cc", "--version"], capture_output=True, text=True).stdout.lower()
+    return ["-target", "x86_64-linux-gnu"] if zig else ["-march=x86-64", "-mtune=generic"]
+
+
+RUST_FLAGS = ""  # the default Rust target: x86-64, no target-cpu
+
+
+def probe(flags):
+    """The vector extensions a compiler enables with these flags, for the results file."""
+    try:
+        text = subprocess.run(["cc", *flags, "-E", "-dM", "-x", "c", "/dev/null"], capture_output=True, text=True).stdout
+    except OSError:
+        return "unknown"
+    return ",".join(f for f in ("SSE4_2", "AVX", "AVX2", "AVX512F") if "__%s__" % f in text) or "baseline"
+
+
 def build_goose():
-    sh(["cmake", "-S", ROOT, "-B", ROOT / "build" / "bench", "-G", "Ninja", "-DCMAKE_BUILD_TYPE=Release", "-DGODOT_BENCH=ON"])
+    sh(["cmake", "-S", ROOT, "-B", ROOT / "build" / "bench", "-G", "Ninja", "-DCMAKE_BUILD_TYPE=Release", "-DGODOT_BENCH=ON",
+        "-DCMAKE_C_FLAGS=" + " ".join(baseline_flags())])
     sh(["cmake", "--build", ROOT / "build" / "bench", "--target", "bench"])
     return ROOT / "build" / "bench" / "bench" / "bin" / "libbench.so"
 
 
 def build_rust():
-    env = dict(os.environ, CARGO_TARGET_DIR=str(CACHE / "rust-target"))
+    env = dict(os.environ, CARGO_TARGET_DIR=str(CACHE / "rust-target"), RUSTFLAGS=RUST_FLAGS)
     sh(["cargo", "build", "--release", "--locked", "--manifest-path", HERE / "reference" / "rust" / "Cargo.toml"], env=env)
     return CACHE / "rust-target" / "release" / "librust_bench.so"
 
@@ -100,10 +122,10 @@ def build_cpp():
     dump.mkdir(parents=True, exist_ok=True)
     if not (dump / "extension_api.json").exists():
         sh([GODOT, "--headless", "--dump-extension-api"], cwd=dump)
-    build = CACHE / "cpp-build"
+    build = CACHE / ("cpp-build-" + hashlib.sha1(str(HERE).encode()).hexdigest()[:8])  # CMake caches the source path
     sh(["cmake", "-S", HERE / "reference" / "cpp", "-B", build, "-G", "Ninja", "-DCMAKE_BUILD_TYPE=Release",
         "-DGODOT_CPP_DIR=" + str(cpp), "-DGODOT_API_DIR=" + str(dump),
-        *os.environ.get("BENCH_CPP_CMAKE_ARGS", "").split()])
+        "-DCMAKE_CXX_FLAGS=" + " ".join(baseline_flags()), *os.environ.get("BENCH_CPP_CMAKE_ARGS", "").split()])
     sh(["cmake", "--build", build])
     return next(build.glob("libcppbench*.so"))
 
@@ -129,6 +151,9 @@ def bench(a):
         "kernel": out(["uname", "-sr"]), "os": out(["sh", "-c", ". /etc/os-release; echo $PRETTY_NAME"]),
         "pinning": "taskset -c " + CPUS, "godot": out([GODOT, "--version"]), "goose": out(["goose", "--version"]),
         "cc": out(["cc", "--version"]),
+        "target_flags": {"godot-goose": "cc " + " ".join(baseline_flags()) + " (vector extensions: " + probe(baseline_flags()) + ")",
+                         "gdext": "rustc default target x86_64-unknown-linux-gnu, no target-cpu, RUSTFLAGS empty",
+                         "godot-cpp": "c++ " + " ".join(baseline_flags()) + " (vector extensions: " + probe(baseline_flags()) + ")",},
         "references": {"gdext": "godot 0.5.6 (api-4-7, lto fat)", "godot-cpp": "master " + GODOT_CPP_COMMIT[:7] +
                        " (template_release)", "gdscript": "Godot " + out([GODOT, "--version"])},
     }
@@ -162,9 +187,10 @@ LABELS = {
 COLUMNS = [("Goose", "godot-goose"), ("Rust", "gdext"), ("Cpp", "godot-cpp"), ("Gd", "GDScript")]
 
 
-def verdict(row):
+def verdict(row, only=None):
     g = row.get("Goose")
-    refs = [row[k]["median"] for k in ("Rust", "Cpp", "Gd") if k in row and row[k]["median"] > 0]
+    names = [only] if only else ["Rust", "Cpp", "Gd"]
+    refs = [row[k]["median"] for k in names if k in row and row[k]["median"] > 0]
     if not g or g["median"] < 0:
         return "not available", "n/a"
     if not refs:
@@ -188,13 +214,18 @@ def page(results_path):
         row = med.get(key)
         if not row:
             continue
-        text, cls = verdict(row)
         cells = ""
         for impl, _ in COLUMNS:
             d = row.get(impl)
             cells += "<td>%s</td>" % ("-" if not d else "n/a" if d["median"] < 0 else "%.1f" % d["median"] if d["median"] < 1000 else "%.0f" % d["median"])
-        rows.append("<tr><th scope=\"row\">%s</th>%s<td class=\"%s\">%s</td></tr>" % (escape(label), cells, cls, text))
+        for name in (None, "Rust", "Cpp", "Gd"):
+            text, cls = verdict(row, name)
+            cells += "<td class=\"%s\">%s</td>" % (cls, text)
+        rows.append("<tr><th scope=\"row\">%s</th>%s</tr>" % (escape(label), cells))
     head = "".join("<th>%s</th>" % n for _, n in COLUMNS)
+    flags = meta.get("target_flags", {})
+    extra = "<section>\n  <h2 id=\"flags\">Build flags and notes</h2>\n  <p>Every implementation is built for the generic x86-64 CPU, with no native tuning. The engine binary is the same for all of them. " + escape("; ".join("%s: %s" % kv for kv in flags.items())) + ".</p>\n"
+    extra += "".join("  <p>%s</p>\n" % escape(n) for n in meta.get("notes", [])) + "</section>\n"
     refs = meta.get("references", {})
     return """<section>
   <h2 id="method">Method</h2>
@@ -203,11 +234,11 @@ def page(results_path):
 </section>
 <section>
   <h2 id="results">Results</h2>
-  <table class="benchmarks"><thead><tr><th>Benchmark</th>%s<th>godot-goose against the best reference</th></tr></thead><tbody>
+  <table class="benchmarks"><thead><tr><th>Benchmark</th>%s<th>against the best</th><th>against gdext</th><th>against godot-cpp</th><th>against GDScript</th></tr></thead><tbody>
 %s
   </tbody></table>
 </section>
-<section>
+%s<section>
   <h2 id="rerun">Run it again</h2>
   <p>From a checkout of the bindings repository, with the pinned toolchain installed, run the benchmarks. They are never part of <code>mise run test</code>.</p>
   <div class="listing"><div class="listing-bar"><strong><span class="terminal-icon" aria-hidden="true"></span>Terminal</strong><button type="button" class="copy" data-copy aria-label="Copy command" title="Copy" hidden></button></div><pre tabindex="0"><code>mise run bench -- --rounds 7 --release v0.0.0</code></pre></div>
@@ -216,7 +247,7 @@ def page(results_path):
   <p>Each run writes <code>benchmarks/results/&lt;date&gt;-&lt;release&gt;.json</code> with the machine, OS, kernel, Godot, Goose and compiler versions, reference versions, commit, pinning, every raw sample, and the median, minimum and maximum of each metric. <code>python3 benchmarks/run.py page FILE</code> prints this page for a results file; <code>run.py stage IMPL LIBRARY</code> and <code>run.py once IMPL</code> stage and run a single implementation, and an implementation named <code>Goose@label</code> stages another build of the Goose harness for A/B runs.</p>
 </section>
 """ % (meta["date"], escape(meta["cpu"]), escape(meta["release"]), meta["commit"][:7], escape(meta["kernel"] + ", Godot " + meta["godot"]),
-       escape(meta["pinning"]), data["rounds"], escape(refs.get("gdext", "")), escape(refs.get("godot-cpp", "")), head, "\n".join(rows))
+       escape(meta["pinning"]), data["rounds"], escape(refs.get("gdext", "")), escape(refs.get("godot-cpp", "")), head, "\n".join(rows), extra)
 
 
 def main():
