@@ -1,0 +1,3 @@
+godot-cpp 8f5fd84 (master, "Sync with upstream 5ba7e0ac, 4.8-rc2")
+repo https://github.com/godotengine/godot-cpp
+Target engine Godot 4.7.2, bindings generated from its own --dump-extension-api

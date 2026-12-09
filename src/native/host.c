@@ -660,6 +660,83 @@ void goose_host_return_variant(uint64_t id)
     }
 }
 
+// Typed access to the current callback's arguments and result: no Variant handles are created.
+static bool argument_as(int64_t index, GDExtensionVariantType type, void *out)
+{
+    if (index < 0 || (size_t)index >= current_argument_count || godot.variant_type(current_arguments[index]) != type) {
+        return false;
+    }
+    godot.type_from_variant(type)(out, (GDExtensionVariantPtr)current_arguments[index]);
+    return true;
+}
+
+int64_t goose_host_argument_int(int64_t index)
+{
+    int64_t value = 0;
+    argument_as(index, GDEXTENSION_VARIANT_TYPE_INT, &value);
+    return value;
+}
+
+double goose_host_argument_float(int64_t index)
+{
+    double value = 0;
+    argument_as(index, GDEXTENSION_VARIANT_TYPE_FLOAT, &value);
+    return value;
+}
+
+uint8_t goose_host_argument_bool(int64_t index)
+{
+    GDExtensionBool value = false;
+    argument_as(index, GDEXTENSION_VARIANT_TYPE_BOOL, &value);
+    return value;
+}
+
+typedef struct {
+    double *data;
+    int64_t len;
+} GooseOutReals;
+
+uint8_t goose_host_argument_vector2(int64_t index, GooseOutReals out)
+{
+    float parts[2];
+    if (out.len < 2 || !argument_as(index, GDEXTENSION_VARIANT_TYPE_VECTOR2, parts)) {
+        return false;
+    }
+    out.data[0] = parts[0];
+    out.data[1] = parts[1];
+    return true;
+}
+
+static void return_typed(GDExtensionVariantType type, void *value)
+{
+    if (current_result) {
+        godot.destroy_variant(current_result);
+        godot.variant_from_type(type)(current_result, value);
+    }
+}
+
+void goose_host_return_int(int64_t value)
+{
+    return_typed(GDEXTENSION_VARIANT_TYPE_INT, &value);
+}
+
+void goose_host_return_float(double value)
+{
+    return_typed(GDEXTENSION_VARIANT_TYPE_FLOAT, &value);
+}
+
+void goose_host_return_bool(uint8_t value)
+{
+    GDExtensionBool flag = value;
+    return_typed(GDEXTENSION_VARIANT_TYPE_BOOL, &flag);
+}
+
+void goose_host_return_vector2(double x, double y)
+{
+    float parts[2] = { (float)x, (float)y };
+    return_typed(GDEXTENSION_VARIANT_TYPE_VECTOR2, parts);
+}
+
 static void initialize(void *userdata, GDExtensionInitializationLevel level)
 {
     if (level != GDEXTENSION_INITIALIZATION_SCENE || !goose_godot_load_api(lookup_api)) {

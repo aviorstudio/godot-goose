@@ -1,0 +1,14 @@
+config_version=5
+
+[application]
+config/name="godot-goose-bench"
+run/main_scene="res://driver.tscn"
+config/features=PackedStringArray("4.7")
+
+[debug]
+gdscript/warnings/exclude_addons=true
+gdscript/warnings/untyped_declaration=0
+
+[display]
+window/size/viewport_width=64
+window/size/viewport_height=64
